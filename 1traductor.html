@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f2a33">
+<title>Traductor de ventas · español y maya</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0f2a33; --paper:#edf3f1; --panel:#ffffff; --blue:#1e8c9e; --blue-d:#116574;
+  --jade:#0e5f5a; --chili:#d2452b; --line:#c9d9d6; --muted:#4d6a70;
+  --display:'Bricolage Grotesque',system-ui,sans-serif; --body:'Atkinson Hyperlegible',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5;min-height:100vh}
+.wrap{max-width:640px;margin:0 auto;padding:20px 16px 48px}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(2rem,8vw,3rem);line-height:1.05;margin:8px 0 20px;letter-spacing:-.02em}
+button,select,textarea{font:inherit;color:inherit}
+button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.hidden{display:none!important}
+
+/* pantalla de país */
+.pick select{width:100%;padding:14px;border:2px solid var(--ink);border-radius:10px;background:var(--panel);font-size:1.1rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 20px;border-radius:10px;border:2px solid var(--ink);background:var(--panel);cursor:pointer;font-weight:700}
+.btn.primary{background:var(--ink);color:#fff}
+.btn.blue{background:var(--blue-d);border-color:var(--blue-d);color:#fff}
+.btn:hover{filter:brightness(1.06)}
+.pick .btn{width:100%;margin-top:14px;font-size:1.1rem}
+.cgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:4px 0 8px}
+.srch{width:100%;padding:13px;border:2px solid var(--ink);border-radius:10px;background:var(--panel);font-size:1.05rem;margin-bottom:12px}
+.cc{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px 6px;min-height:104px;border:2px solid var(--line);border-radius:14px;background:var(--panel);cursor:pointer;text-align:center}
+.cc .fl{font-size:2.4rem;line-height:1}
+.cc .nm{font-size:.9rem;font-weight:700;line-height:1.2;word-break:break-word}
+.cc.on{border-color:var(--blue-d);box-shadow:4px 4px 0 var(--blue)}
+.cc:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+/* barra superior */
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.chip{font-weight:700}
+.link{background:none;border:0;text-decoration:underline;cursor:pointer;color:var(--blue-d);padding:6px}
+
+/* entrada */
+.input{position:relative}
+textarea{width:100%;min-height:130px;padding:14px 14px 70px;border:2px solid var(--ink);border-radius:14px;background:var(--panel);resize:vertical;font-size:1.15rem}
+.mic{position:absolute;right:12px;bottom:12px;width:56px;height:56px;border-radius:50%;border:0;background:var(--ink);color:#fff;cursor:pointer;display:grid;place-items:center}
+.mic svg{width:26px;height:26px;fill:currentColor}
+.mic.on{background:var(--chili)}
+.mic.on::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:3px solid var(--chili);animation:ring 1.2s ease-out infinite}
+@keyframes ring{from{transform:scale(.9);opacity:.9}to{transform:scale(1.35);opacity:0}}
+.state{position:absolute;left:16px;bottom:24px;font-weight:700;color:var(--chili)}
+.go{width:100%;margin-top:12px;font-size:1.1rem}
+
+/* resultados */
+#out{margin-top:20px;display:grid;gap:12px}
+.card{background:var(--panel);border:2px solid var(--ink);border-radius:14px;padding:14px 16px}
+.card.maya{border-color:var(--blue-d);box-shadow:6px 6px 0 var(--blue)}
+.card h2{font-family:var(--display);font-size:1.05rem;margin:0 0 6px}
+.card .t{font-size:1.3rem;font-weight:700;margin:0;word-break:break-word}
+.card .p{margin:6px 0 0;color:var(--muted)}
+.card .p b{color:var(--ink)}
+.card .miss{margin:0;color:var(--muted)}
+.row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.mini{padding:8px 14px;border-radius:8px;border:2px solid var(--ink);background:var(--panel);cursor:pointer;font-weight:700}
+.actions{display:grid;gap:10px;margin-top:6px}
+.err{color:var(--chili);font-weight:700}
+
+/* diálogo de idiomas */
+dialog{border:2px solid var(--ink);border-radius:14px;padding:16px;max-width:520px;width:calc(100% - 24px);background:var(--panel);color:var(--ink)}
+dialog::backdrop{background:rgba(15,42,51,.55)}
+.dh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.dh h2{font-family:var(--display);margin:0;font-size:1.2rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.grid button{padding:12px 8px;border:2px solid var(--line);border-radius:10px;background:var(--paper);cursor:pointer;font-weight:700}
+.grid button:hover{border-color:var(--blue)}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.btns .btn{font-size:1.1rem}
+/* precio */
+.pdisp{background:var(--ink);color:#fff;border-radius:14px;padding:14px 16px;text-align:center;margin-bottom:12px}
+.pmxn{font-size:1.1rem;opacity:.85;min-height:1.6em}
+.pbig{font-family:var(--display);font-weight:800;font-size:clamp(2.2rem,11vw,3.4rem);line-height:1.1;word-break:break-word}
+.plbl{display:block;font-weight:700;margin:4px 0}
+#pCur{width:100%;padding:12px;border:2px solid var(--ink);border-radius:10px;background:var(--panel);font-size:1.05rem;margin-bottom:12px}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.keys button{padding:16px 0;font-size:1.6rem;font-weight:700;border:2px solid var(--ink);border-radius:12px;background:var(--panel);cursor:pointer}
+.keys button:active{background:var(--line)}
+.keys .fn{background:var(--paper)}
+.pnote{margin:10px 0 0;font-size:.9rem;color:var(--muted)}
+#pSay{width:100%;margin-top:12px;font-size:1.05rem}
+.wrap{padding-bottom:96px}
+.sep{grid-column:1/-1;border-top:2px solid var(--line);margin:4px 0}
+.fab{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:20;width:58px;height:58px;padding:0;border-radius:50%;border:2px solid var(--ink);background:var(--panel);color:var(--ink);box-shadow:4px 4px 0 var(--ink);cursor:pointer;display:grid;place-items:center}
+.fab svg{width:28px;height:28px;fill:currentColor}
+.qrbox{display:grid;place-items:center;padding:12px;background:#fff;border:2px solid var(--ink);border-radius:12px;margin-bottom:10px;min-height:284px}
+.qrbox img,.qrbox canvas{max-width:100%;height:auto}
+.qrurl{word-break:break-all;font-size:.85rem;color:var(--muted);text-align:center;margin:0 0 12px}
+.qrbtns{display:grid;gap:8px}
+.qrbtns .btn{font-size:1.05rem}
+#printSheet{display:none}
+@media print{
+  body>*:not(#printSheet){display:none!important}
+  #printSheet{display:block;text-align:center;padding:24mm 12mm;color:#000;background:#fff}
+  #printSheet h1{font-size:28pt;margin:0 0 8mm}
+  #printSheet img{width:100mm;height:100mm}
+  #printSheet p{font-size:12pt;word-break:break-all}
+}
+/* ===== MODO VENTAS ===== */
+.bar{flex-wrap:wrap}
+.pill{font-size:.8rem;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--jade);color:#fff}
+.pill.off{background:var(--chili)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;position:sticky;top:0;z-index:10;background:var(--paper);padding:6px 0 10px;margin-bottom:6px}
+.tab{padding:13px 8px;min-height:52px;border:2px solid var(--ink);border-radius:12px;background:var(--panel);font-weight:700;cursor:pointer;font-size:1.02rem}
+.tab[aria-selected=true]{background:var(--ink);color:#fff}
+.sug{margin-top:18px;display:grid;gap:10px}
+.sugh{font-family:var(--display);font-size:1.2rem;margin:0}
+.sugq{margin:0;color:var(--muted)}
+.sugq b{color:var(--ink)}
+.alt{display:flex;gap:8px;flex-wrap:wrap}
+.alt .mini{font-weight:400;text-align:left}
+.rr{background:var(--panel);border:2px solid var(--jade);border-radius:14px;padding:12px 14px;box-shadow:4px 4px 0 var(--jade)}
+.rr .rt{font-size:1.25rem;font-weight:700;margin:0;word-break:break-word}
+.rr .rt.off{color:var(--muted);font-weight:400}
+.rr .rs{margin:4px 0 0;color:var(--muted);word-break:break-word}
+.rr.lib{border-color:var(--line);box-shadow:none}
+.rr.lib .rs{color:var(--ink);margin:0}
+.rr .rs.my{color:var(--blue-d);font-weight:700}
+.hint{margin:0;font-size:.92rem;color:var(--muted)}
+.tools{display:grid;gap:10px}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.cats::-webkit-scrollbar{display:none}
+.catb{flex:0 0 auto;padding:10px 15px;min-height:44px;border:2px solid var(--line);border-radius:99px;background:var(--panel);font-weight:700;cursor:pointer;white-space:nowrap}
+.catb[aria-pressed=true]{background:var(--blue-d);border-color:var(--blue-d);color:#fff}
+#plist{display:grid;gap:10px;margin-top:6px}
+details.ph{background:var(--panel);border:2px solid var(--ink);border-radius:14px}
+details.ph summary{list-style:none;cursor:pointer;padding:12px 16px;font-weight:700;font-size:1.05rem;display:flex;justify-content:space-between;gap:10px;align-items:center;min-height:56px}
+details.ph summary::-webkit-details-marker{display:none}
+details.ph summary::after{content:"▾";flex:none}
+details.ph[open] summary::after{content:"▴"}
+.ph .body{padding:0 12px 14px;display:grid;gap:10px}
+.tag{font-size:.72rem;font-weight:700;background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:2px 8px;color:var(--muted);margin-left:8px;white-space:nowrap}
+.tag.mine{background:var(--blue-d);color:#fff;border-color:var(--blue-d)}
+.addbtn{width:100%}
+.foot{display:grid;gap:10px;margin-top:20px;padding-top:14px;border-top:2px solid var(--line)}
+.mini{min-height:42px}
+.fld{display:block;font-weight:700;margin:14px 0 4px}
+.inp{width:100%;padding:12px;border:2px solid var(--ink);border-radius:10px;background:var(--panel);font-size:1.05rem}
+dialog textarea{padding:12px;min-height:120px;font-size:1.05rem}
+dialog .link{display:block;margin:12px auto 0}
+#showDlg{max-width:560px}
+.bigt{font-family:var(--display);font-weight:800;font-size:clamp(1.7rem,8vw,2.6rem);line-height:1.15;margin:10px 0;word-break:break-word}
+.bigs{color:var(--muted);margin:0 0 6px}
+.bigm{margin:6px 0 0;color:var(--blue-d);font-weight:700}
+#showSay{width:100%;font-size:1.3rem;margin-top:14px;min-height:60px}
+#showPrice{margin-top:10px}
+@media (prefers-reduced-motion:reduce){.mic.on::after{animation:none}}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- 1. País -->
+  <section id="pick" class="pick">
+    <h1 id="pickTitle"></h1>
+    <input type="search" id="search" class="srch" autocomplete="off">
+    <div class="cgrid" id="countryGrid"></div>
+  </section>
+
+  <!-- 2. Traductor -->
+  <section id="app" class="hidden">
+    <div class="bar">
+      <span class="chip" id="chip"></span>
+      <span class="pill off hidden" id="netPill">● Offline</span>
+      <button class="mini" id="changeBtn"></button>
+    </div>
+    <h1 id="appTitle"></h1>
+    <div class="tabs" role="tablist">
+      <button class="tab" id="tabT" role="tab" aria-selected="true" type="button">💬 Traducir</button>
+      <button class="tab" id="tabF" role="tab" aria-selected="false" type="button">🛍️ Frases de venta</button>
+    </div>
+
+    <div id="paneT">
+    <div class="input">
+      <textarea id="box" autocomplete="off"></textarea>
+      <span class="state" id="state" aria-live="polite"></span>
+      <button class="mic" id="mic" type="button" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4zm6-4a6 6 0 0 1-12 0H4a8 8 0 0 0 7 7.94V22h2v-3.06A8 8 0 0 0 20 11h-2z"/></svg>
+        <span class="hidden" id="micLbl"></span>
+      </button>
+    </div>
+    <div class="btns"><button class="btn blue" id="goBtn"></button><button class="btn" id="priceBtn"></button></div>
+
+    <div id="out" aria-live="polite"></div>
+    <div class="sug hidden" id="sug"></div>
+
+    <div class="actions hidden" id="actions">
+      <button class="btn" id="otherBtn"></button>
+      <button class="btn primary" id="dirBtn"></button>
+    </div>
+    </div><!-- /paneT -->
+
+    <div id="paneF" class="hidden">
+      <div class="tools">
+        <input type="search" id="fq" class="srch" style="margin:0" autocomplete="off" placeholder="🔍 Buscar frase">
+        <div class="cats" id="cats"></div>
+        <button class="btn blue addbtn" id="newBtn" type="button">➕ Nueva frase</button>
+      </div>
+      <div id="plist"></div>
+      <div class="foot">
+        <p class="hint" id="packNote"></p>
+        <button class="btn addbtn" id="packBtn" type="button">📥 Guardar respuestas sin conexión</button>
+        <div class="btns">
+          <button class="btn" id="expBtn" type="button">⬆️ Respaldar</button>
+          <button class="btn" id="impBtn" type="button">⬇️ Importar</button>
+        </div>
+        <p class="hint">Tus frases se guardan en este teléfono. Respáldalas de vez en cuando.</p>
+        <input type="file" id="impFile" accept="application/json,.json" class="hidden">
+      </div>
+    </div>
+  </section>
+</div>
+
+<button class="fab" id="fab" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm8-2h2v2h-2v-2zm4 0h2v2h-2v-2zm-2 2h2v2h-2v-2zm-2 2h2v2h-2v-2zm4 0h2v2h-2v-2zm-2 2h2v2h-2v-2z"/></svg></button>
+
+<dialog id="qrDlg">
+  <div class="dh"><h2 id="qrTitle"></h2><button class="mini" id="qrClose" aria-label="Cerrar">✕</button></div>
+  <div class="qrbox" id="qrBox"></div>
+  <p class="qrurl" id="qrUrl"></p>
+  <div class="qrbtns">
+    <button class="btn blue" id="qrPrint"></button>
+    <button class="btn" id="qrShare"></button>
+    <button class="btn" id="qrCopy"></button>
+  </div>
+</dialog>
+
+<div id="printSheet"><h1 id="psTitle"></h1><img id="psImg" alt="QR"><p id="psUrl"></p><p id="psHint"></p></div>
+
+<dialog id="priceDlg">
+  <div class="dh"><h2 id="priceTitle"></h2><button class="mini" id="priceClose" aria-label="Cerrar">✕</button></div>
+  <div class="pdisp" aria-live="polite"><div class="pmxn" id="pMxn"></div><div class="pbig" id="pBig"></div></div>
+  <label class="plbl" for="pCur" id="curLbl"></label>
+  <select id="pCur"></select>
+  <div class="keys" id="keys"></div>
+  <button class="btn blue" id="pSay"></button>
+  <p class="pnote" id="pNote"></p>
+</dialog>
+
+<dialog id="phDlg">
+  <div class="dh"><h2 id="phTitle"></h2><button class="mini" id="phClose" aria-label="Cerrar">✕</button></div>
+  <label class="fld" for="phB">Lo que dice el cliente (en español)</label>
+  <input class="inp" id="phB" maxlength="120" autocomplete="off" placeholder="¿Lo tiene en azul?">
+  <label class="fld" for="phBm">Eso mismo en maya (opcional)</label>
+  <input class="inp" id="phBm" maxlength="200" autocomplete="off">
+  <label class="fld" for="phC">Categoría</label>
+  <select class="inp" id="phC"></select>
+  <label class="fld" for="phR">Tus respuestas para vender (una por línea, en español)</label>
+  <textarea class="inp" id="phR" placeholder="Sí, lo tengo en azul y en rojo.&#10;Se lo traigo ahora mismo."></textarea>
+  <p class="err hidden" id="phErr"></p>
+  <button class="btn blue addbtn" id="phSave" type="button" style="margin-top:14px">💾 Guardar frase</button>
+  <button class="link hidden" id="phDel" type="button">🗑️ Eliminar frase</button>
+</dialog>
+
+<dialog id="myDlg">
+  <div class="dh"><h2>Maya</h2><button class="mini" id="myClose" aria-label="Cerrar">✕</button></div>
+  <p class="hint" id="myEs"></p>
+  <label class="fld" for="myIn">Cómo se dice en maya</label>
+  <input class="inp" id="myIn" maxlength="300" autocomplete="off">
+  <p class="hint" style="margin-top:8px">Conviene que lo revise un hablante de maya yucateco.</p>
+  <button class="btn blue addbtn" id="mySave" type="button" style="margin-top:14px">💾 Guardar</button>
+  <button class="link hidden" id="myDel" type="button">Quitar mi versión</button>
+</dialog>
+
+<dialog id="showDlg">
+  <div class="dh"><span class="pill" id="showTag"></span><button class="mini" id="showClose" aria-label="Cerrar">✕</button></div>
+  <p class="bigt" id="showTxt"></p>
+  <p class="bigs" id="showEs"></p>
+  <p class="bigm hidden" id="showMy"></p>
+  <button class="btn blue" id="showSay" type="button"></button>
+  <button class="btn addbtn hidden" id="showPrice" type="button"></button>
+</dialog>
+
+<dialog id="dlg">
+  <div class="dh"><h2 id="dlgTitle"></h2><button class="mini" id="dlgClose" aria-label="Cerrar">✕</button></div>
+  <div class="grid" id="langGrid"></div>
+</dialog>
+
+<script>
+/* ===== CONFIGURACIÓN ===== */
+// Cambia esta URL por la del directorio publicado. Recibe ?lang=xx con el idioma en que se ven los textos.
+const DIRECTORY_URL = "https://proyectosolaronline.github.io/cenotes-artesanias-gastronomia-y-arqueologia-maya-yucatan/";
+
+/* ===== IDIOMAS: [código, voz, código para traducir] ===== */
+const LANGS = [
+  ['es','es-ES','es'],['en','en-US','en'],['fr','fr-FR','fr'],['pt','pt-BR','pt'],['de','de-DE','de'],
+  ['it','it-IT','it'],['zh','zh-CN','zh-CN'],['ja','ja-JP','ja'],['ko','ko-KR','ko'],['ar','ar-SA','ar'],
+  ['ru','ru-RU','ru'],['hi','hi-IN','hi'],['tr','tr-TR','tr'],['nl','nl-NL','nl'],['pl','pl-PL','pl'],
+  ['uk','uk-UA','uk'],['sv','sv-SE','sv'],['vi','vi-VN','vi'],['id','id-ID','id'],['th','th-TH','th'],['he','he-IL','he']
+];
+LANGS.push(
+  ['sq','sq-AL','sq'],['hy','hy-AM','hy'],['az','az-AZ','az'],['bn','bn-BD','bn'],['bs','bs-BA','bs'],['bg','bg-BG','bg'],
+  ['cs','cs-CZ','cs'],['da','da-DK','da'],['el','el-GR','el'],['et','et-EE','et'],['fa','fa-IR','fa'],['fi','fi-FI','fi'],
+  ['hr','hr-HR','hr'],['hu','hu-HU','hu'],['is','is-IS','is'],['ka','ka-GE','ka'],['km','km-KH','km'],['lo','lo-LA','lo'],
+  ['lt','lt-LT','lt'],['lv','lv-LV','lv'],['mk','mk-MK','mk'],['mn','mn-MN','mn'],['ms','ms-MY','ms'],['mt','mt-MT','mt'],
+  ['my','my-MM','my'],['ne','ne-NP','ne'],['no','nb-NO','no'],['ro','ro-RO','ro'],['si','si-LK','si'],['sk','sk-SK','sk'],
+  ['sl','sl-SI','sl'],['so','so-SO','so'],['sr','sr-RS','sr'],['sw','sw-TZ','sw'],['ur','ur-PK','ur'],['uz','uz-UZ','uz'],['am','am-ET','am']
+);
+const L = Object.fromEntries(LANGS.map(x => [x[0], {speech:x[1], api:x[2]}]));
+
+/* ===== TODOS LOS PAÍSES: código, idioma, moneda y (opcional) voz. Sin jerarquías: se muestran en orden alfabético ===== */
+const DATA = `AD es EUR es-ES
+AE ar AED
+AF fa AFN
+AG en XCD
+AL sq ALL
+AM hy AMD
+AO pt AOA
+AR es ARS
+AT de EUR de-AT
+AU en AUD
+AZ az AZN
+BA bs BAM
+BB en BBD
+BD bn BDT
+BE fr EUR fr-BE
+BF fr XOF
+BG bg EUR
+BH ar BHD
+BI fr BIF
+BJ fr XOF
+BN ms BND
+BO es BOB
+BR pt BRL
+BS en BSD
+BT en BTN
+BW en BWP
+BY ru BYN
+BZ en BZD
+CA en CAD
+CD fr CDF
+CF fr XAF
+CG fr XAF
+CH de CHF de-CH
+CI fr XOF
+CL es CLP
+CM fr XAF
+CN zh CNY
+CO es COP
+CR es CRC
+CU es CUP
+CV pt CVE
+CY el EUR
+CZ cs CZK
+DE de EUR
+DJ fr DJF
+DK da DKK
+DM en XCD
+DO es DOP
+DZ ar DZD
+EC es USD
+EE et EUR
+EG ar EGP
+ER ar ERN
+ES es EUR
+ET am ETB
+FI fi EUR
+FJ en FJD
+FM en USD
+FR fr EUR
+GA fr XAF
+GB en GBP
+GD en XCD
+GE ka GEL
+GH en GHS
+GM en GMD
+GN fr GNF
+GQ es XAF es-ES
+GR el EUR
+GT es GTQ
+GW pt XOF
+GY en GYD
+HK zh HKD zh-HK
+HN es HNL
+HR hr EUR
+HT fr HTG
+HU hu HUF
+ID id IDR
+IE en EUR
+IL he ILS
+IN hi INR
+IQ ar IQD
+IR fa IRR
+IS is ISK
+IT it EUR
+JM en JMD
+JO ar JOD
+JP ja JPY
+KE en KES
+KG ru KGS
+KH km KHR
+KI en AUD
+KM fr KMF
+KN en XCD
+KP ko KPW ko-KR
+KR ko KRW
+KW ar KWD
+KZ ru KZT
+LA lo LAK
+LB ar LBP
+LC en XCD
+LI de CHF de-CH
+LK si LKR
+LR en LRD
+LS en LSL
+LT lt EUR
+LU fr EUR fr-FR
+LV lv EUR
+LY ar LYD
+MA ar MAD
+MC fr EUR
+MD ro MDL
+ME sr EUR
+MG fr MGA
+MH en USD
+MK mk MKD
+ML fr XOF
+MM my MMK
+MN mn MNT
+MR ar MRU
+MT mt EUR
+MU en MUR
+MV en MVR
+MW en MWK
+MX es MXN
+MY ms MYR
+MZ pt MZN
+NA en NAD
+NE fr XOF
+NG en NGN
+NI es NIO
+NL nl EUR
+NO no NOK
+NP ne NPR
+NR en AUD
+NZ en NZD
+OM ar OMR
+PA es USD
+PE es PEN
+PG en PGK
+PH en PHP
+PK ur PKR
+PL pl PLN
+PR es USD
+PS ar ILS
+PT pt EUR pt-PT
+PW en USD
+PY es PYG
+QA ar QAR
+RO ro RON
+RS sr RSD
+RU ru RUB
+RW fr RWF
+SA ar SAR
+SB en SBD
+SC en SCR
+SD ar SDG
+SE sv SEK
+SG en SGD
+SI sl EUR
+SK sk EUR
+SL en SLE
+SM it EUR
+SN fr XOF
+SO so SOS
+SR nl SRD
+SS en SSP
+ST pt STN
+SV es USD
+SY ar SYP
+SZ en SZL
+TD fr XAF
+TG fr XOF
+TH th THB
+TJ ru TJS
+TL pt USD
+TM ru TMT
+TN ar TND
+TO en TOP
+TR tr TRY
+TT en TTD
+TV en AUD
+TW zh TWD zh-TW
+TZ sw TZS
+UA uk UAH
+UG en UGX
+US en USD
+UY es UYU
+UZ uz UZS
+VA it EUR
+VC en XCD
+VE es VES
+VN vi VND
+VU en VUV
+WS en WST
+XK sq EUR
+YE ar YER
+ZA en ZAR
+ZM en ZMW
+ZW en ZWG`;
+const COUNTRIES = [], CUR = {};
+const EN_LOC = ['US','GB','CA','AU','IE','NZ','ZA','IN','PH','SG','NG','KE','GH'];
+const AR_LOC = ['EG','AE','MA','DZ','TN','IQ','JO','KW','LB','OM','QA','SA','BH','YE','SY','LY','SD','PS'];
+DATA.trim().split('\n').forEach(line => {
+  const [cc, lang, cur, loc] = line.trim().split(/\s+/);
+  let sp = loc;
+  if (!sp) sp = lang === 'es' ? 'es-' + cc : lang === 'en' ? (EN_LOC.includes(cc) ? 'en-' + cc : 'en-US') : lang === 'ar' ? (AR_LOC.includes(cc) ? 'ar-' + cc : 'ar-SA') : L[lang].speech;
+  COUNTRIES.push([cc, lang, sp]); CUR[cc] = cur;
+});
+
+/* ===== TEXTOS DE LA INTERFAZ =====
+ 0 país · 1 comenzar · 2 placeholder · 3 hablar · 4 escuchando · 5 traducir · 6 otro idioma · 7 directorio
+ 8 texto · 9 pronunciación · 10 cambiar país · 11 traduciendo · 12 elige idioma · 13 escuchar · 14 sin maya · 15 error · 16 sin dictado · 17 título */
+const UI = {
+ es:["¿Desde qué país nos visitas?","Comenzar","Escribe o habla aquí","Hablar","Escuchando…","Traducir","Traducir a otro idioma","Ver directorio","Texto","Pronunciación","Cambiar país","Traduciendo…","Elige el idioma","Escuchar","Esta frase aún no está en el diccionario maya.","No se pudo traducir. Revisa tu conexión.","Tu navegador no permite dictado. Escribe el texto.","Traductor"],
+ en:["Which country are you visiting from?","Start","Type or speak here","Speak","Listening…","Translate","Translate to another language","View directory","Text","Pronunciation","Change country","Translating…","Choose a language","Listen","This phrase is not in the Maya dictionary yet.","Could not translate. Check your connection.","Your browser has no dictation. Type the text.","Translator"],
+ fr:["Depuis quel pays nous visitez-vous ?","Commencer","Écrivez ou parlez ici","Parler","J’écoute…","Traduire","Traduire dans une autre langue","Voir l’annuaire","Texte","Prononciation","Changer de pays","Traduction…","Choisissez la langue","Écouter","Cette phrase n’est pas encore dans le dictionnaire maya.","Traduction impossible. Vérifiez votre connexion.","Votre navigateur ne gère pas la dictée. Écrivez le texte.","Traducteur"],
+ pt:["De que país você nos visita?","Começar","Escreva ou fale aqui","Falar","Ouvindo…","Traduzir","Traduzir para outro idioma","Ver diretório","Texto","Pronúncia","Trocar país","Traduzindo…","Escolha o idioma","Ouvir","Esta frase ainda não está no dicionário maia.","Não foi possível traduzir. Verifique sua conexão.","Seu navegador não permite ditado. Escreva o texto.","Tradutor"],
+ de:["Aus welchem Land besuchen Sie uns?","Starten","Hier schreiben oder sprechen","Sprechen","Ich höre zu…","Übersetzen","In andere Sprache übersetzen","Verzeichnis ansehen","Text","Aussprache","Land ändern","Übersetze…","Sprache wählen","Anhören","Dieser Satz fehlt noch im Maya-Wörterbuch.","Übersetzung fehlgeschlagen. Prüfen Sie die Verbindung.","Ihr Browser unterstützt kein Diktieren. Tippen Sie den Text.","Übersetzer"],
+ it:["Da quale paese ci visiti?","Inizia","Scrivi o parla qui","Parla","Ascolto…","Traduci","Traduci in un’altra lingua","Vedi elenco","Testo","Pronuncia","Cambia paese","Traduzione…","Scegli la lingua","Ascolta","Questa frase non è ancora nel dizionario maya.","Traduzione non riuscita. Controlla la connessione.","Il browser non supporta il dettato. Scrivi il testo.","Traduttore"],
+ zh:["您来自哪个国家？","开始","在此输入或说话","说话","正在聆听…","翻译","翻译成其他语言","查看名录","文字","发音","更换国家","翻译中…","选择语言","收听","玛雅语词典中暂无此句。","翻译失败，请检查网络。","您的浏览器不支持语音输入，请输入文字。","翻译器"],
+ ja:["どちらの国からお越しですか？","開始","ここに入力または話す","話す","聞いています…","翻訳","他の言語に翻訳","ディレクトリを見る","テキスト","発音","国を変更","翻訳中…","言語を選択","聞く","この文はマヤ語辞書にまだありません。","翻訳できませんでした。接続を確認してください。","お使いのブラウザは音声入力に対応していません。入力してください。","翻訳"],
+ ko:["어느 나라에서 오셨나요?","시작","여기에 입력하거나 말하세요","말하기","듣는 중…","번역","다른 언어로 번역","디렉터리 보기","텍스트","발음","국가 변경","번역 중…","언어 선택","듣기","이 문장은 아직 마야어 사전에 없습니다.","번역하지 못했습니다. 연결을 확인하세요.","브라우저가 음성 입력을 지원하지 않습니다. 텍스트를 입력하세요.","번역기"],
+ ar:["من أي بلد تزورنا؟","ابدأ","اكتب أو تحدث هنا","تحدث","جارٍ الاستماع…","ترجم","ترجم إلى لغة أخرى","عرض الدليل","النص","النطق","تغيير البلد","جارٍ الترجمة…","اختر اللغة","استمع","هذه الجملة غير موجودة بعد في قاموس المايا.","تعذرت الترجمة. تحقق من الاتصال.","متصفحك لا يدعم الإملاء. اكتب النص.","المترجم"],
+ ru:["Из какой вы страны?","Начать","Пишите или говорите здесь","Говорить","Слушаю…","Перевести","Перевести на другой язык","Открыть каталог","Текст","Произношение","Сменить страну","Перевожу…","Выберите язык","Слушать","Этой фразы пока нет в словаре майя.","Не удалось перевести. Проверьте соединение.","Браузер не поддерживает диктовку. Введите текст.","Переводчик"],
+ hi:["आप किस देश से आए हैं?","शुरू करें","यहाँ लिखें या बोलें","बोलें","सुन रहे हैं…","अनुवाद करें","दूसरी भाषा में अनुवाद करें","निर्देशिका देखें","पाठ","उच्चारण","देश बदलें","अनुवाद हो रहा है…","भाषा चुनें","सुनें","यह वाक्य अभी माया शब्दकोश में नहीं है।","अनुवाद नहीं हो सका। कनेक्शन जांचें।","आपका ब्राउज़र बोलकर लिखना नहीं देता। पाठ लिखें।","अनुवादक"]
+};
+
+/* Textos del precio: 18 precio · 19 decir en voz alta · 20 tipo de cambio de referencia · 21 sin conexión · 22 moneda */
+const UI2 = {
+ es:["Precio","Decir en voz alta","Tipo de cambio de referencia","Sin conexión: solo se muestran pesos","Moneda"],
+ en:["Price","Say aloud","Reference exchange rate","Offline: showing pesos only","Currency"],
+ fr:["Prix","Dire à voix haute","Taux de change indicatif","Hors ligne : pesos uniquement","Devise"],
+ pt:["Preço","Dizer em voz alta","Taxa de câmbio de referência","Sem conexão: só pesos","Moeda"],
+ de:["Preis","Laut vorlesen","Richtwert für den Wechselkurs","Offline: nur Pesos","Währung"],
+ it:["Prezzo","Dire a voce alta","Tasso di cambio indicativo","Offline: solo pesos","Valuta"],
+ zh:["价格","朗读","参考汇率","离线：仅显示比索","货币"],
+ ja:["価格","読み上げ","参考為替レート","オフライン：ペソのみ表示","通貨"],
+ ko:["가격","소리 내어 읽기","참고 환율","오프라인: 페소만 표시","통화"],
+ ar:["السعر","قل بصوت عالٍ","سعر صرف استرشادي","دون اتصال: يظهر البيزو فقط","العملة"],
+ ru:["Цена","Произнести вслух","Ориентировочный курс","Нет сети: только песо","Валюта"],
+ hi:["कीमत","ज़ोर से बोलें","संदर्भ विनिमय दर","ऑफ़लाइन: केवल पेसो दिखाए जा रहे हैं","मुद्रा"]
+};
+Object.keys(UI2).forEach(k => UI[k].push(...UI2[k]));
+
+/* Textos nuevos: 23 regresar · 24 buscar país */
+const UI3 = {
+ es:["Regresar","Buscar país"], en:["Back","Search country"], fr:["Retour","Rechercher un pays"], pt:["Voltar","Buscar país"],
+ de:["Zurück","Land suchen"], it:["Indietro","Cerca paese"], zh:["返回","搜索国家"], ja:["戻る","国を検索"],
+ ko:["뒤로","국가 검색"], ar:["رجوع","ابحث عن بلد"], ru:["Назад","Найти страну"], hi:["वापस","देश खोजें"]
+};
+Object.keys(UI3).forEach(k => UI[k].push(...UI3[k]));
+/* Textos del QR: 25 compartir por QR · 26 imprimir QR · 27 compartir · 28 copiar enlace · 29 enlace copiado · 30 escanea */
+const UI4 = {
+ es:["Compartir por QR","Imprimir QR","Compartir","Copiar enlace","Enlace copiado","Escanea el código para abrir el traductor"],
+ en:["Share by QR","Print QR","Share","Copy link","Link copied","Scan the code to open the translator"],
+ fr:["Partager par QR","Imprimer le QR","Partager","Copier le lien","Lien copié","Scannez le code pour ouvrir le traducteur"],
+ pt:["Compartilhar por QR","Imprimir QR","Compartilhar","Copiar link","Link copiado","Escaneie o código para abrir o tradutor"],
+ de:["Per QR teilen","QR drucken","Teilen","Link kopieren","Link kopiert","Code scannen, um den Übersetzer zu öffnen"],
+ it:["Condividi con QR","Stampa QR","Condividi","Copia link","Link copiato","Scansiona il codice per aprire il traduttore"],
+ zh:["二维码分享","打印二维码","分享","复制链接","链接已复制","扫描二维码打开翻译器"],
+ ja:["QRで共有","QRを印刷","共有","リンクをコピー","リンクをコピーしました","コードを読み取って翻訳を開く"],
+ ko:["QR로 공유","QR 인쇄","공유","링크 복사","링크 복사됨","코드를 스캔해 번역기를 여세요"],
+ ar:["مشاركة عبر QR","طباعة QR","مشاركة","نسخ الرابط","تم نسخ الرابط","امسح الرمز لفتح المترجم"],
+ ru:["Поделиться по QR","Печать QR","Поделиться","Копировать ссылку","Ссылка скопирована","Отсканируйте код, чтобы открыть переводчик"],
+ hi:["QR से साझा करें","QR प्रिंट करें","साझा करें","लिंक कॉपी करें","लिंक कॉपी हुआ","अनुवादक खोलने के लिए कोड स्कैन करें"]
+};
+Object.keys(UI4).forEach(k => UI[k].push(...UI4[k]));
+/* "Regresar" para los idiomas que aún no tienen la interfaz completa */
+const BACKX = {tr:'Geri',nl:'Terug',pl:'Wstecz',uk:'Назад',sv:'Tillbaka',vi:'Quay lại',id:'Kembali',th:'กลับ',he:'חזרה',sq:'Kthehu',hy:'Հետ',az:'Geri',bn:'ফিরে যান',bs:'Nazad',bg:'Назад',cs:'Zpět',da:'Tilbage',el:'Πίσω',et:'Tagasi',fa:'بازگشت',fi:'Takaisin',hr:'Natrag',hu:'Vissza',is:'Til baka',ka:'უკან',km:'ត្រឡប់ក្រោយ',lo:'ກັບຄືນ',lt:'Atgal',lv:'Atpakaļ',mk:'Назад',mn:'Буцах',ms:'Kembali',mt:'Lura',my:'နောက်သို့',ne:'फर्कनुहोस्',no:'Tilbake',ro:'Înapoi',si:'ආපසු',sk:'Späť',sl:'Nazaj',so:'Dib u noqo',sr:'Назад',sw:'Rudi',ur:'واپس',uz:'Orqaga',am:'ተመለስ'};
+
+/* ===== DICCIONARIO MAYA (offline) — PENDIENTE DE REVISIÓN por un hablante de maya yucateco ===== */
+const MAYA = {
+ "hola":"Bix a beel","como estas":"Bix a beel","buenos dias":"Ma'alob k'iin","buenas tardes":"Ma'alob k'iin",
+ "buenas noches":"Ma'alob áak'ab","bien":"Ma'alob","muy bien":"Jach ma'alob","gracias":"Dios bo'otik",
+ "muchas gracias":"Dios bo'otik","si":"Ja'","no":"Ma'","agua":"Ja'","comida":"Jaan","casa":"Naj",
+ "ayuda":"Áantaj","te quiero":"Ta yaabiltech","tengo hambre":"Yaan in wi'ij"
+};
+const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[¿?¡!.,;:]/g,'').replace(/\s+/g,' ').trim();
+Object.assign(MAYA, {"cuanto cuesta":"Bajux","cuanto vale":"Bajux","cuanto es":"Bajux","bienvenido":"Ma'alob a taal"});
+
+/* localStorage seguro (si el navegador lo bloquea, la app sigue funcionando sin guardar) */
+function lsGet(k, d){ try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch(e){ return d; } }
+function lsSet(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch(e){ return false; } }
+
+/* Maya agregado por el usuario: se guarda en este teléfono y tiene prioridad sobre el diccionario base */
+const MY_USER = lsGet('trad_maya', {});
+function mayaFor(es){
+  const n = norm(es); if (!n) return null;
+  const m = n.replace(/ (esto|eso|este|esta|eso otro)$/, '');
+  return MY_USER[n] || MAYA[n] || MY_USER[m] || MAYA[m] || null;
+}
+function setMaya(es, my){
+  const n = norm(es); if (!n) return true;
+  if (my) MY_USER[n] = my; else delete MY_USER[n];
+  return lsSet('trad_maya', MY_USER);
+}
+function toMaya(es){
+  const v = mayaFor(es); if (v) return v;
+  const m = norm(es).match(/^me llamo (.+)$/);
+  if (m) return "In k'aaba' " + es.trim().replace(/^me llamo\s+/i,'');
+  return null;
+}
+/* respeluración aproximada para lectores hispanohablantes */
+function pron(t){
+  return t.toLowerCase().replace(/(ts|ch|k|p|t)'/g,'$1').replace(/([aeiouáéíóú])'/g,'$1·').replace(/'/g,'')
+    .replace(/x/g,'sh').replace(/j/g,'h').replace(/á/g,'a').replace(/é/g,'e').replace(/í/g,'i').replace(/ó/g,'o').replace(/ú/g,'u');
+}
+
+/* ===== ESTADO ===== */
+const $ = id => document.getElementById(id);
+let uiLang = 'en', country = null, srcLang = 'es', srcSpeech = 'es-MX', lastText = '', rec = null, listening = false;
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const t = i => (UI[uiLang] || UI.en)[i];
+
+function setUI(lang){
+  uiLang = UI[lang] ? lang : 'en';
+  document.documentElement.lang = lang;
+  document.documentElement.dir = ['ar','fa','ur','he'].includes(lang) ? 'rtl' : 'ltr';
+  $('pickTitle').textContent = t(0);
+  $('search').placeholder = '🔍 ' + t(24);
+  $('box').placeholder = t(2);
+  $('mic').setAttribute('aria-label', t(3));
+  $('goBtn').textContent = t(5);
+  $('otherBtn').textContent = t(6);
+  $('dirBtn').textContent = t(7);
+  $('changeBtn').textContent = '← ' + (BACKX[lang] || t(23));
+  $('appTitle').textContent = t(17);
+  $('dlgTitle').textContent = t(12);
+  $('priceBtn').textContent = '🔢 ' + t(18);
+  $('priceTitle').textContent = t(18);
+  $('pSay').textContent = '🔊 ' + t(19);
+  $('curLbl').textContent = t(22);
+  $('fab').setAttribute('aria-label', t(25)); $('fab').title = t(25);
+  $('qrTitle').textContent = t(25);
+  $('qrPrint').textContent = '🖨️ ' + t(26);
+  $('qrShare').textContent = t(27);
+  $('qrCopy').textContent = t(28);
+}
+
+/* ===== PANTALLA DE PAÍS: todos los países, en orden alfabético y sin jerarquías ===== */
+const flagOf = c => String.fromCodePoint(...[...c].map(x => 127397 + x.charCodeAt(0)));
+const BROWSER_LANG = (navigator.language || 'en');
+
+function openApp(cc){
+  const c = COUNTRIES.find(x => x[0] === cc); if (!c) return;
+  country = c[0]; srcLang = c[1]; srcSpeech = c[2];
+  setUI(srcLang);
+  let lname = srcLang;
+  try { lname = new Intl.DisplayNames([srcLang], {type:'language'}).of(srcSpeech); }
+  catch(e){ try { lname = new Intl.DisplayNames([srcLang], {type:'language'}).of(srcLang); } catch(e2){} }
+  $('chip').textContent = flagOf(country) + ' ' + lname;
+  $('pick').classList.add('hidden'); $('app').classList.remove('hidden');
+  $('out').innerHTML = ''; $('actions').classList.add('hidden'); $('box').value = '';
+  $('sug').innerHTML = ''; $('sug').classList.add('hidden'); lastEs = ''; $('fq').value = ''; curCat = 'all';
+  switchTab('T');
+  window.scrollTo(0, 0);
+  startMic(); // al tocar el país se abre la app y el micrófono queda activo
+}
+
+/* Arriba, en este orden: inglés, alemán, francés, coreano, chino, hindi. Abajo: todos los demás países en orden alfabético */
+const FEATURED = ['US','DE','FR','KR','CN','IN'];
+
+(function initCountries(){
+  setUI(BROWSER_LANG.split('-')[0]);
+  let names; try { names = new Intl.DisplayNames([BROWSER_LANG], {type:'region'}); } catch(e){ names = {of:c=>c}; }
+  const grid = $('countryGrid');
+  const addCard = (cc, label, search) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'cc'; b.dataset.c = cc; b.dataset.n = search.toLowerCase();
+    const f = document.createElement('span'); f.className = 'fl'; f.textContent = flagOf(cc);
+    const n = document.createElement('span'); n.className = 'nm'; n.textContent = label;
+    b.appendChild(f); b.appendChild(n);
+    b.addEventListener('click', () => openApp(cc));
+    grid.appendChild(b);
+  };
+  FEATURED.forEach(cc => {
+    const c = COUNTRIES.find(x => x[0] === cc); if (!c) return;
+    let ln = c[1]; try { ln = new Intl.DisplayNames([c[1]], {type:'language'}).of(c[1]); } catch(e){}
+    addCard(cc, ln.charAt(0).toUpperCase() + ln.slice(1), ln + ' ' + (names.of(cc) || cc));
+  });
+  const sep = document.createElement('div'); sep.className = 'sep'; sep.id = 'sep'; grid.appendChild(sep);
+  COUNTRIES.filter(c => !FEATURED.includes(c[0]))
+    .map(c => ({c:c[0], name:names.of(c[0]) || c[0]}))
+    .sort((a,b) => a.name.localeCompare(b.name, BROWSER_LANG))
+    .forEach(i => addCard(i.c, i.name, i.name));
+  $('search').addEventListener('input', e => {
+    const q = e.target.value.trim().toLowerCase();
+    $('sep').classList.toggle('hidden', !!q);
+    grid.querySelectorAll('.cc').forEach(b => b.classList.toggle('hidden', !!q && !b.dataset.n.includes(q)));
+  });
+})();
+
+/* Regresar: vuelve a la lista de países (en el idioma del navegador) para elegir de nuevo */
+$('changeBtn').addEventListener('click', () => {
+  stopMic(); lastEs = ''; $('app').classList.add('hidden'); $('pick').classList.remove('hidden');
+  setUI(BROWSER_LANG.split('-')[0]);
+  window.scrollTo(0, 0);
+});
+
+/* ===== VOZ A TEXTO ===== */
+function setMic(on){
+  listening = on; $('mic').classList.toggle('on', on); $('mic').setAttribute('aria-pressed', on);
+  $('state').textContent = on ? t(4) : '';
+}
+function startMic(){
+  if (!SR){ $('state').textContent = t(16); $('state').style.color = 'var(--muted)'; return; }
+  try {
+    rec = new SR(); rec.lang = srcSpeech; rec.interimResults = true; rec.continuous = false;
+    rec.onresult = e => { let s = ''; for (const r of e.results) s += r[0].transcript; $('box').value = s; };
+    rec.onerror = () => setMic(false);
+    rec.onend = () => { setMic(false); if ($('box').value.trim()) doTranslate(); };
+    rec.start(); setMic(true);
+  } catch(e){ setMic(false); }
+}
+function stopMic(){ try { rec && rec.stop(); } catch(e){} setMic(false); }
+$('mic').addEventListener('click', () => listening ? stopMic() : startMic());
+
+/* ===== TRADUCCIÓN ===== */
+const decode = s => { const x = document.createElement('textarea'); x.innerHTML = s; return x.value; };
+async function mm(q, from, to){
+  const r = await fetch('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(q.slice(0,480)) + '&langpair=' + from + '|' + to);
+  const j = await r.json();
+  if (!j.responseData || !j.responseData.translatedText || Number(j.responseStatus) !== 200) throw new Error('mm');
+  return decode(j.responseData.translatedText);
+}
+function speak(text, lang){
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = lang; speechSynthesis.speak(u); } catch(e){}
+}
+function card(title, text, speechLang, opts = {}){
+  const d = document.createElement('div'); d.className = 'card' + (opts.maya ? ' maya' : '');
+  const h = document.createElement('h2'); h.textContent = title; d.appendChild(h);
+  const row = document.createElement('div'); row.className = 'row';
+  if (!text){
+    const p = document.createElement('p'); p.className = 'miss'; p.textContent = t(14); d.appendChild(p);
+  } else {
+    const p = document.createElement('p'); p.className = 't'; p.textContent = text; d.appendChild(p);
+    if (opts.pron){
+      const q = document.createElement('p'); q.className = 'p';
+      const b = document.createElement('b'); b.textContent = t(9) + ': ';
+      q.appendChild(b); q.appendChild(document.createTextNode(opts.pron)); d.appendChild(q);
+    }
+    const bt = document.createElement('button'); bt.className = 'mini'; bt.type = 'button'; bt.textContent = '🔊 ' + t(13);
+    bt.addEventListener('click', () => speak(opts.pron || text, speechLang));
+    row.appendChild(bt);
+  }
+  (opts.extra || []).forEach(x => {
+    const b = document.createElement('button'); b.className = 'mini'; b.type = 'button'; b.textContent = x[0];
+    b.addEventListener('click', x[1]); row.appendChild(b);
+  });
+  if (row.children.length) d.appendChild(row);
+  return d;
+}
+function langName(code){
+  try { return new Intl.DisplayNames([uiLang], {type:'language'}).of(L[code].speech.split('-')[0]); } catch(e){ return code; }
+}
+
+async function doTranslate(){
+  const src = $('box').value.trim(); if (!src) return;
+  stopMic(); lastText = src;
+  const out = $('out'); out.innerHTML = ''; $('actions').classList.add('hidden'); $('sug').classList.add('hidden');
+  const wait = document.createElement('p'); wait.textContent = t(11); out.appendChild(wait);
+  try {
+    const es = srcLang === 'es' ? src : await mm(src, L[srcLang].api, 'es');
+    showResult(es);
+  } catch(e){
+    out.innerHTML = ''; const p = document.createElement('p'); p.className = 'err'; p.textContent = t(15); out.appendChild(p);
+  }
+}
+$('goBtn').addEventListener('click', doTranslate);
+
+/* ===== MODO VENTAS =====
+   Cada frase = lo que dice el comprador + respuestas para vender.
+   Las respuestas se muestran traducidas al idioma del cliente (inglés viene incluido; el resto se guarda al usarse).
+   Lo que crea el usuario vive en localStorage y funciona sin conexión. */
+let lastEs = '', curMayaEl = null, curCat = 'all', sugList = [], sugIdx = 0, editing = null, editSrc = null, myTarget = '', curShow = null;
+
+const CATS = [['precio','💰 Precio'],['regateo','🤝 Descuento'],['pago','💳 Pago'],['producto','🧺 Producto'],['comida','🌮 Comida'],['envio','📦 Envío'],['venta','⭐ Venta extra'],['trato','👋 Trato'],['mine','✍️ Mis frases']];
+const CAT_NAME = Object.fromEntries(CATS);
+
+/* [id, categoría, lo que dice el comprador, palabras clave, [[respuesta es, respuesta en]...], acción] */
+const PH_RAW = [
+ ['p1','precio','¿Cuánto cuesta?','cuant,cuest,preci,costo',[
+  ['Con gusto. Le muestro el precio en su moneda.',"Happy to. I'll show you the price in your currency."],
+  ['El precio es por pieza y ya incluye todo.','The price is per piece and everything is included.']],'price'],
+ ['p2','precio','¿Es precio fijo?','fijo,negoci,regate',[
+  ['Sí, es precio fijo porque cada pieza es hecha a mano.','Yes, the price is fixed because each piece is handmade.'],
+  ['Si lleva varias piezas, le hago un buen precio.',"If you take several pieces, I'll give you a good price."]]],
+ ['p3','precio','¿Cuánto cuesta si llevo varios?','varios,varias,mayoreo,paquete,docena,cuantos',[
+  ['Si lleva dos, le doy un descuento. Si lleva tres, un precio aún mejor.',"Take two and I'll give you a discount; take three and the price is even better."],
+  ['Dígame cuántas quiere y le calculo el total.',"Tell me how many you want and I'll work out the total."]],'price'],
+ ['r1','regateo','¿Me puede dar un descuento?','descuent,rebaj,barato,mejor precio,ultimo precio',[
+  ['Si lleva dos piezas, con gusto le hago un descuento.',"If you take two pieces, I'll gladly give you a discount."],
+  ['Le puedo bajar un poco, pero no mucho: es trabajo artesanal.',"I can lower it a little, but not by much; it's handmade work."],
+  ['Este es mi mejor precio, se lo prometo.','This is my best price, I promise.']]],
+ ['r2','regateo','Es muy caro','caro,costoso,demasiado',[
+  ['Lo entiendo. Cada pieza lleva muchas horas de trabajo a mano.','I understand. Each piece takes many hours of handwork.'],
+  ['¿Cuánto le gustaría pagar? Veamos qué podemos hacer.',"How much would you like to pay? Let's see what we can do."],
+  ['Tengo piezas más pequeñas y más económicas. ¿Se las muestro?','I have smaller, more affordable pieces. Shall I show you?']]],
+ ['r3','regateo','Lo voy a pensar','pensar,despues,mas tarde,otro dia,vuelvo,regreso',[
+  ['Claro, aquí estaré. Si regresa hoy, le respeto este precio.',"Of course, I'll be here. If you come back today, I'll keep this price."],
+  ['Le doy mi contacto por si quiere comprar después.',"I'll give you my contact in case you want to buy later."]]],
+ ['r4','regateo','Lo vi más barato en otro lado','otro lado,otra tienda,otro puesto,mercado,mas barato en',[
+  ['Lo entiendo. Aquí cada pieza es hecha a mano y la calidad se nota.','I understand. Here each piece is handmade, and the quality shows.'],
+  ['Compare con calma. Si regresa, le respeto este precio.',"Take your time comparing. If you come back, I'll honor this price."]]],
+ ['g1','pago','¿Aceptan tarjeta?','tarjeta,credito,debito,visa,mastercard',[
+  ['Sí, aceptamos tarjeta de crédito y débito.','Yes, we accept credit and debit cards.'],
+  ['Solo aceptamos efectivo, lo siento.',"We only accept cash, I'm sorry."],
+  ['Aceptamos transferencia o pago con código QR.','We accept bank transfer or QR code payment.']]],
+ ['g2','pago','¿Aceptan dólares?','dolar,euro,moneda,divisa,pesos',[
+  ['Sí, aceptamos dólares. El cambio se calcula con el tipo de cambio del día.',"Yes, we accept dollars. Change is calculated at today's exchange rate."],
+  ['Preferimos pesos mexicanos. Le muestro el precio en su moneda.',"We prefer Mexican pesos. I'll show you the price in your currency."]],'price'],
+ ['g3','pago','¿Dónde hay un cajero?','cajero,retirar,sacar dinero,banco',[
+  ['Hay un cajero cerca. Yo le indico y le guardo su pieza.',"There's an ATM nearby. I'll point the way and hold your piece for you."]]],
+ ['g4','pago','¿Me da un recibo?','recibo,factura,comprobante,ticket',[
+  ['Claro, ahora mismo le doy su recibo.',"Of course, I'll give you your receipt right now."]]],
+ ['m1','producto','¿Es hecho a mano?','a mano,artesan,original,autentic,fabrica',[
+  ['Sí, todo está hecho a mano en Yucatán por familias artesanas.','Yes, everything is handmade in Yucatán by artisan families.'],
+  ['Es una pieza única: no hay dos iguales.',"It's a one-of-a-kind piece: no two are alike."]]],
+ ['m2','producto','¿De qué material está hecho?','material,hecho de,hecha de,hecho con,hecha con,tela,madera,barro',[
+  ['Está hecho con materiales naturales de la región.',"It's made with natural materials from the region."],
+  ['Si quiere, le explico cómo se hace.',"If you like, I can explain how it's made."]]],
+ ['m3','producto','¿Lo tiene en otro color o tamaño?','color,tamano,talla,mas grande,mas chico,mas pequeno',[
+  ['Sí, permítame mostrarle otros colores y tamaños.','Yes, let me show you other colors and sizes.'],
+  ['Es el único que tengo, pero puedo hacerlo por encargo.',"It's the only one I have, but I can make one to order."]]],
+ ['m4','producto','¿Puedo tocarlo o probármelo?','tocar,probar,probarm,mostrar,de cerca',[
+  ['Claro, puede tocarlo y probárselo.','Of course, you can touch it and try it on.'],
+  ['Si quiere, se lo muestro más de cerca.',"If you like, I'll show it to you up close."]]],
+ ['m5','producto','¿Qué me recomienda?','recomien,sugier,popular,tipico,regalo,lo mejor',[
+  ['Esto es lo más popular entre nuestros visitantes.','This is the most popular among our visitors.'],
+  ['¿Es para usted o para regalo? Así le recomiendo mejor.','Is it for you or a gift? That way I can recommend better.']]],
+ ['m6','producto','¿Puedo tomar una foto?','foto,fotograf,video,grabar',[
+  ['Sí, puede tomar fotos. Si algo le gusta, con gusto se lo preparo.',"Yes, you can take photos. If you like something, I'll gladly prepare it for you."],
+  ['Por favor, pida permiso antes de fotografiar a las personas.','Please ask permission before photographing people.']]],
+ ['c1','comida','¿Es picante?','picante,picoso,chile,salsa',[
+  ['Podemos prepararlo sin picante.','We can prepare it without spice.'],
+  ['La salsa va aparte, usted decide cuánto.','The salsa comes on the side; you decide how much.']]],
+ ['c2','comida','Tengo alergia','alergi,gluten,lactosa,nueces,cacahuate,intoleran',[
+  ['Gracias por avisarme. Dígame a qué es alérgico y reviso los ingredientes.',"Thank you for telling me. Tell me what you're allergic to and I'll check the ingredients."]]],
+ ['c3','comida','¿Tienen opciones vegetarianas?','vegetarian,vegano,sin carne',[
+  ['Déjeme revisar qué opciones sin carne tenemos.','Let me check which meat-free options we have.']]],
+ ['c4','comida','¿Qué lleva este platillo?','que lleva,ingrediente,que es esto,que tiene,platillo',[
+  ['Se lo explico: le digo los ingredientes y cómo se prepara.',"Let me explain: I'll tell you the ingredients and how it's prepared."],
+  ['Es un platillo típico de Yucatán. Le recomiendo probarlo.',"It's a typical Yucatecan dish. I recommend trying it."]]],
+ ['e1','envio','¿Lo pueden enviar a mi país?','enviar,envio,mandar,paqueteria,mi pais,correo',[
+  ['Sí, podemos enviarlo. El costo depende del peso y del destino.','Yes, we can ship it. The cost depends on weight and destination.'],
+  ['También puedo empacarlo bien para su maleta.','I can also pack it well for your suitcase.']]],
+ ['e2','envio','¿Me lo pueden envolver para regalo?','envolver,empacar,empaque,maleta,romper,regalo',[
+  ['Con gusto se lo envuelvo para regalo.',"I'll gladly gift-wrap it for you."],
+  ['Se lo empaco bien para que viaje seguro.',"I'll pack it well so it travels safely."]]],
+ ['v1','venta','Ya elegí lo que quería','ya elegi,es todo,nada mas,ya termine,ya tengo todo',[
+  ['¿Le gustaría ver algo más pequeño para regalo?','Would you like to see something smaller for a gift?'],
+  ['Si lleva dos, le hago un mejor precio.',"If you take two, I'll give you a better price."]]],
+ ['v2','venta','Me lo llevo','me lo llevo,me la llevo,lo quiero,lo compro,me quedo,quiero comprar,quiero este',[
+  ['¡Excelente! Se lo preparo ahora mismo.',"Excellent! I'll get it ready right now."],
+  ['Le muestro el total en su moneda. ¿Paga con tarjeta o en efectivo?',"I'll show you the total in your currency. Will you pay by card or cash?"]],'price'],
+ ['v3','venta','Solo estoy mirando','mirando,viendo,curiosear,solo veo,solo vengo',[
+  ['Claro, con calma. Si necesita algo, aquí estoy.',"Of course, take your time. If you need anything, I'm here."],
+  ['¡Bienvenido! Pase y mire con confianza.','Welcome! Come in and look around freely.']]],
+ ['t1','trato','Hola, buenos días','hola,buenos dias,buenas tardes,buenas noches,que tal',[
+  ['¡Bienvenido! ¿En qué le puedo ayudar?','Welcome! How can I help you?'],
+  ['¡Muy buenas! Pase, está en su casa.','Hello! Come in, make yourself at home.']]],
+ ['t2','trato','Gracias, adiós','gracia,adios,hasta luego,nos vemos',[
+  ['¡Muchas gracias por su visita! Que disfrute Yucatán.','Thank you so much for visiting! Enjoy Yucatán.'],
+  ['Vuelva pronto, aquí lo esperamos.',"Come back soon, we'll be waiting for you."]]],
+ ['t3','trato','¿Dónde está el baño?','bano,sanitario,toilet',[
+  ['El baño está por allá. Yo le indico con gusto.',"The restroom is over there. I'll gladly show you."]]],
+ ['t4','trato','¿Tienen agua?','agua,bebida,refresco',[
+  ['Sí, tenemos agua y bebidas frías.','Yes, we have water and cold drinks.']]]
+];
+const BASE = PH_RAW.map(x => ({id:x[0], cat:x[1], b:x[2], kw:x[3].split(','), r:x[4].map(y => ({es:y[0], en:y[1]})), act:x[5] || '', own:false}));
+let CUSTOM = lsGet('trad_custom', []);
+const allPh = () => CUSTOM.concat(BASE);
+
+const STOP = new Set(['para','esta','este','esto','como','donde','tiene','tienen','puede','pueden','quiero','favor','hola','pero','porque','mucho','algo','cual','tambien']);
+function makeKw(b){
+  return [...new Set(norm(b).split(' ').filter(w => w.length > 3 && !STOP.has(w)).map(w => w.length > 6 ? w.slice(0, w.length - 2) : w))];
+}
+
+/* ---- traducción de las respuestas al idioma del cliente (con caché en localStorage) ---- */
+let TR = lsGet('trad_tr', {});
+const trKey = r => srcLang + '|' + r.es;
+function cachedTr(r){
+  if (srcLang === 'es') return r.es;
+  if (srcLang === 'en' && r.en) return r.en;
+  return TR[trKey(r)] || '';
+}
+async function fetchTr(r){
+  const txt = await mm(r.es, 'es', L[srcLang].api);
+  if (/MYMEMORY WARNING/i.test(txt)) throw new Error('quota');
+  TR[trKey(r)] = txt;
+  const ks = Object.keys(TR);
+  if (ks.length > 1500) ks.slice(0, 300).forEach(k => delete TR[k]);
+  lsSet('trad_tr', TR);
+  return txt;
+}
+async function getTr(r){
+  const c = cachedTr(r); if (c) return {text:c, ok:true};
+  if (navigator.onLine !== false){ try { return {text: await fetchTr(r), ok:true}; } catch(e){} }
+  return {text:r.es, ok:false};
+}
+async function sayReply(r){ const x = await getTr(r); speak(x.text, x.ok ? srcSpeech : 'es-MX'); }
+
+async function showReply(r, p){
+  $('showTag').textContent = langName(srcLang);
+  $('showTxt').textContent = t(11); $('showEs').textContent = ''; $('showMy').classList.add('hidden');
+  $('showSay').textContent = '🔊 ' + t(13);
+  $('showPrice').textContent = '🔢 ' + t(18); $('showPrice').classList.toggle('hidden', p.act !== 'price');
+  curShow = null;
+  if (!$('showDlg').open) $('showDlg').showModal();
+  const x = await getTr(r);
+  curShow = x;
+  $('showTxt').textContent = x.text;
+  $('showEs').textContent = x.ok ? (srcLang === 'es' ? '' : r.es) : r.es + '  ·  Sin conexión: no hay traducción guardada, se muestra en español.';
+  const my = mayaFor(r.es);
+  if (my){ $('showMy').textContent = 'Maya: ' + my; $('showMy').classList.remove('hidden'); }
+}
+$('showSay').addEventListener('click', () => { if (curShow) speak(curShow.text, curShow.ok ? srcSpeech : 'es-MX'); });
+$('showPrice').addEventListener('click', () => { $('showDlg').close(); openPrice(); });
+$('showClose').addEventListener('click', () => $('showDlg').close());
+
+/* ---- reconocer qué pregunta el comprador ---- */
+function matchPh(es){
+  const n = norm(es); if (!n) return [];
+  const words = new Set(n.split(' ').filter(w => w.length > 3));
+  return allPh().map(p => {
+    let s = 0;
+    p.kw.forEach(k => { if (k && n.includes(k)) s += 2; });
+    norm(p.b).split(' ').forEach(w => { if (w.length > 3 && words.has(w)) s += 1; });
+    if (n === norm(p.b)) s += 10;
+    return {p, s};
+  }).filter(x => x.s >= 2).sort((a, b) => b.s - a.s).map(x => x.p);
+}
+
+/* ---- fila de respuesta (sirve en sugerencias y en la biblioteca) ---- */
+function mkBtn(label, fn){
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'mini'; b.textContent = label;
+  b.addEventListener('click', fn); return b;
+}
+function replyRow(r, p, now){
+  const d = document.createElement('div'); d.className = 'rr' + (now ? '' : ' lib');
+  let tt = null;
+  if (now){ tt = document.createElement('p'); tt.className = 'rt'; tt.textContent = t(11); d.appendChild(tt); }
+  if (!(now && srcLang === 'es')){
+    const es = document.createElement('p'); es.className = 'rs'; es.textContent = (now ? 'ES · ' : '') + r.es; d.appendChild(es);
+  }
+  if (!now){
+    const my = mayaFor(r.es);
+    if (my){ const m = document.createElement('p'); m.className = 'rs my'; m.textContent = 'Maya: ' + my; d.appendChild(m); }
+  }
+  const row = document.createElement('div'); row.className = 'row';
+  row.appendChild(mkBtn('📱 Mostrar', () => showReply(r, p)));
+  row.appendChild(mkBtn('🔊', () => sayReply(r)));
+  if (p.act === 'price') row.appendChild(mkBtn('🔢', openPrice));
+  if (!now) row.appendChild(mkBtn('✏️ Maya', () => openMaya(r.es)));
+  d.appendChild(row);
+  if (now) getTr(r).then(x => { tt.textContent = x.text; if (!x.ok) tt.classList.add('off'); });
+  return d;
+}
+
+/* ---- pestaña Traducir: resultado + sugerencias ---- */
+function mayaCard(es){
+  const my = toMaya(es);
+  return card('Maya', my, 'es-MX', {maya:true, pron: my ? pron(my) : '', extra:[['✏️ Maya', () => openMaya(es)]]});
+}
+function showResult(es){
+  lastEs = es;
+  const out = $('out'); out.innerHTML = '';
+  out.appendChild(card(langName('es'), es, 'es-MX', {extra:[['💾 Guardar frase', () => openPhEditor(null, {b:es})]]}));
+  curMayaEl = mayaCard(es); out.appendChild(curMayaEl);
+  const extra = document.createElement('div'); extra.id = 'extra'; extra.style.display = 'grid'; extra.style.gap = '12px'; out.appendChild(extra);
+  sugList = matchPh(es).slice(0, 3); sugIdx = 0; renderSug();
+  $('actions').classList.remove('hidden');
+}
+function renderSug(){
+  const box = $('sug'); box.innerHTML = '';
+  if (!lastEs){ box.classList.add('hidden'); return; }
+  box.classList.remove('hidden');
+  const h = document.createElement('h2'); h.className = 'sugh'; h.textContent = '🛍️ Responder al cliente'; box.appendChild(h);
+  if (!sugList.length){
+    const q = document.createElement('p'); q.className = 'sugq'; q.textContent = 'No encontré una frase parecida. Elige una respuesta en tus frases o guarda esta pregunta con su respuesta.'; box.appendChild(q);
+  } else {
+    const p = sugList[sugIdx];
+    const q = document.createElement('p'); q.className = 'sugq'; q.appendChild(document.createTextNode('El cliente parece preguntar: '));
+    const b = document.createElement('b'); b.textContent = p.b; q.appendChild(b); box.appendChild(q);
+    if (sugList.length > 1){
+      const alt = document.createElement('div'); alt.className = 'alt';
+      sugList.forEach((x, i) => { if (i !== sugIdx) alt.appendChild(mkBtn('o: ' + x.b, () => { sugIdx = i; renderSug(); })); });
+      box.appendChild(alt);
+    }
+    p.r.slice(0, 4).forEach(r => box.appendChild(replyRow(r, p, true)));
+  }
+  const more = document.createElement('button'); more.type = 'button'; more.className = 'btn'; more.textContent = '📚 Ver todas las frases de venta';
+  more.addEventListener('click', () => switchTab('F')); box.appendChild(more);
+}
+
+/* ---- pestañas ---- */
+function switchTab(k){
+  const f = k === 'F';
+  $('paneT').classList.toggle('hidden', f); $('paneF').classList.toggle('hidden', !f);
+  $('tabT').setAttribute('aria-selected', String(!f)); $('tabF').setAttribute('aria-selected', String(f));
+  if (f){ stopMic(); renderCats(); renderLib(); }
+  window.scrollTo(0, 0);
+}
+$('tabT').addEventListener('click', () => switchTab('T'));
+$('tabF').addEventListener('click', () => switchTab('F'));
+
+/* ---- pestaña Frases: biblioteca ---- */
+function renderCats(){
+  const box = $('cats'); box.innerHTML = '';
+  [['all','Todas']].concat(CATS).forEach(c => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'catb'; b.textContent = c[1];
+    b.setAttribute('aria-pressed', String(c[0] === curCat));
+    b.addEventListener('click', () => { curCat = c[0]; renderCats(); renderLib(); });
+    box.appendChild(b);
+  });
+}
+function phItem(p, isOpen){
+  const d = document.createElement('details'); d.className = 'ph'; d.dataset.id = p.id; d.open = isOpen;
+  const s = document.createElement('summary');
+  const sp = document.createElement('span'); sp.textContent = p.b;
+  const tag = document.createElement('span'); tag.className = 'tag' + (p.own ? ' mine' : '');
+  tag.textContent = p.own ? 'Mía' : (CAT_NAME[p.cat] || '').replace(/^\S+\s/, '');
+  sp.appendChild(tag); s.appendChild(sp); d.appendChild(s);
+  const body = document.createElement('div'); body.className = 'body';
+  const my = mayaFor(p.b);
+  const mp = document.createElement('p'); mp.className = 'hint'; mp.textContent = 'Cliente en maya: ' + (my || '—'); body.appendChild(mp);
+  const mr = document.createElement('div'); mr.className = 'row'; mr.style.marginTop = '0';
+  mr.appendChild(mkBtn('✏️ Maya', () => openMaya(p.b)));
+  mr.appendChild(mkBtn(p.own ? '✏️ Editar frase' : '📝 Copiar y editar', () => p.own ? openPhEditor(p) : openPhEditor(null, p)));
+  body.appendChild(mr);
+  p.r.forEach(r => body.appendChild(replyRow(r, p, false)));
+  d.appendChild(body);
+  return d;
+}
+function renderLib(){
+  const q = norm($('fq').value || '');
+  const list = $('plist');
+  const open = new Set([...list.querySelectorAll('details[open]')].map(x => x.dataset.id));
+  list.innerHTML = '';
+  const items = allPh().filter(p => {
+    if (curCat === 'mine' ? !p.own : (curCat !== 'all' && p.cat !== curCat)) return false;
+    return !q || norm(p.b).includes(q) || p.r.some(r => norm(r.es).includes(q));
+  });
+  if (!items.length){
+    const e = document.createElement('p'); e.className = 'hint'; e.style.padding = '14px 2px';
+    e.textContent = curCat === 'mine' ? 'Aún no tienes frases propias. Toca “Nueva frase” para crear la primera.' : 'No hay frases con esa búsqueda.';
+    list.appendChild(e);
+  }
+  items.forEach(p => list.appendChild(phItem(p, open.has(p.id))));
+  updatePackNote();
+}
+$('fq').addEventListener('input', renderLib);
+
+/* ---- respuestas sin conexión ---- */
+const allReplies = () => { const a = []; allPh().forEach(p => p.r.forEach(r => a.push(r))); return a; };
+function updatePackNote(){
+  if (srcLang === 'es'){ $('packNote').textContent = 'El cliente habla español: no hace falta descargar traducciones.'; $('packBtn').classList.add('hidden'); return; }
+  $('packBtn').classList.remove('hidden');
+  const reps = allReplies(), have = reps.filter(cachedTr).length;
+  $('packNote').textContent = 'Respuestas listas sin internet en ' + langName(srcLang) + ': ' + have + ' de ' + reps.length + '.';
+}
+$('packBtn').addEventListener('click', async () => {
+  if (navigator.onLine === false){ $('packNote').textContent = 'Necesitas conexión a internet para descargar las traducciones.'; return; }
+  const btn = $('packBtn'), todo = allReplies().filter(r => !cachedTr(r));
+  let ok = 0, fail = 0;
+  btn.disabled = true;
+  for (const r of todo){
+    btn.textContent = '⏳ ' + ok + ' / ' + todo.length;
+    try { await fetchTr(r); ok++; } catch(e){ if (++fail >= 3) break; }
+  }
+  loadRates();
+  btn.disabled = false; btn.textContent = '📥 Guardar respuestas sin conexión';
+  updatePackNote();
+  if (fail) $('packNote').textContent += ' El servicio de traducción no respondió; intenta de nuevo más tarde.';
+});
+
+/* ---- crear / editar frases ---- */
+function openPhEditor(p, pre){
+  editing = p; editSrc = p || pre || {};
+  const src = editSrc;
+  $('phTitle').textContent = p ? 'Editar frase' : 'Nueva frase';
+  const sel = $('phC'); sel.innerHTML = '';
+  CATS.filter(c => c[0] !== 'mine').forEach(c => { const o = document.createElement('option'); o.value = c[0]; o.textContent = c[1]; sel.appendChild(o); });
+  sel.value = src.cat && src.cat !== 'mine' ? src.cat : 'producto';
+  $('phB').value = src.b || '';
+  $('phBm').value = src.b ? (mayaFor(src.b) || '') : '';
+  $('phR').value = (src.r || []).map(r => r.es).join('\n');
+  $('phDel').classList.toggle('hidden', !p);
+  $('phErr').classList.add('hidden');
+  $('phDlg').showModal();
+}
+$('newBtn').addEventListener('click', () => openPhEditor(null));
+$('phClose').addEventListener('click', () => $('phDlg').close());
+$('phSave').addEventListener('click', () => {
+  const b = $('phB').value.trim(), reps = $('phR').value.split('\n').map(x => x.trim()).filter(Boolean);
+  const err = $('phErr');
+  if (!b || !reps.length){ err.textContent = 'Escribe lo que dice el cliente y al menos una respuesta.'; err.classList.remove('hidden'); return; }
+  const en = {}; ((editSrc && editSrc.r) || []).forEach(r => { if (r.en) en[r.es] = r.en; });
+  const obj = {id: editing ? editing.id : 'c' + Date.now(), cat: $('phC').value, b, kw: makeKw(b), r: reps.map(es => en[es] ? {es, en:en[es]} : {es}), own: true};
+  const next = CUSTOM.slice();
+  const i = editing ? next.findIndex(x => x.id === editing.id) : -1;
+  if (i >= 0) next[i] = obj; else next.unshift(obj);
+  if (!lsSet('trad_custom', next)){ err.textContent = 'Este navegador no permite guardar datos. Revisa que no estés en modo privado.'; err.classList.remove('hidden'); return; }
+  CUSTOM = next;
+  const bm = $('phBm').value.trim();
+  if (bm) setMaya(b, bm);
+  $('phDlg').close();
+  curCat = 'all'; $('fq').value = '';
+  if (!$('paneF').classList.contains('hidden')){ renderCats(); renderLib(); }
+  if (lastEs){ sugList = matchPh(lastEs).slice(0, 3); sugIdx = 0; renderSug(); }
+});
+$('phDel').addEventListener('click', () => {
+  if (!editing || !confirm('¿Eliminar esta frase?')) return;
+  CUSTOM = CUSTOM.filter(x => x.id !== editing.id); lsSet('trad_custom', CUSTOM);
+  $('phDlg').close(); renderLib();
+  if (lastEs){ sugList = matchPh(lastEs).slice(0, 3); sugIdx = 0; renderSug(); }
+});
+
+/* ---- agregar / corregir maya de cualquier frase ---- */
+function openMaya(es){
+  myTarget = es; $('myEs').textContent = es; $('myIn').value = mayaFor(es) || '';
+  $('myDel').classList.toggle('hidden', !MY_USER[norm(es)]);
+  $('myDlg').showModal();
+}
+function refreshMaya(){
+  if (lastEs && curMayaEl && curMayaEl.isConnected){ const n = mayaCard(lastEs); curMayaEl.replaceWith(n); curMayaEl = n; }
+  if (!$('paneF').classList.contains('hidden')) renderLib();
+}
+$('myClose').addEventListener('click', () => $('myDlg').close());
+$('mySave').addEventListener('click', () => { setMaya(myTarget, $('myIn').value.trim()); $('myDlg').close(); refreshMaya(); });
+$('myDel').addEventListener('click', () => { setMaya(myTarget, ''); $('myDlg').close(); refreshMaya(); });
+
+/* ---- respaldo ---- */
+$('expBtn').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify({v:1, custom:CUSTOM, maya:MY_USER}, null, 1)], {type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'mis-frases-traductor.json';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+});
+$('impBtn').addEventListener('click', () => $('impFile').click());
+$('impFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text()), ids = new Set(CUSTOM.map(x => x.id)); let n = 0;
+    (Array.isArray(d.custom) ? d.custom : []).forEach(x => {
+      if (!x || typeof x.b !== 'string' || !x.b.trim() || !Array.isArray(x.r)) return;
+      const r = x.r.filter(y => y && typeof y.es === 'string' && y.es.trim()).map(y => typeof y.en === 'string' ? {es:y.es.trim(), en:y.en} : {es:y.es.trim()});
+      if (!r.length) return;
+      let id = typeof x.id === 'string' ? x.id : 'c' + Date.now() + n;
+      if (ids.has(id)) return;
+      ids.add(id); n++;
+      CUSTOM.push({id, cat: CAT_NAME[x.cat] && x.cat !== 'mine' ? x.cat : 'producto', b:x.b.trim(), kw:makeKw(x.b), r, own:true});
+    });
+    if (d.maya && typeof d.maya === 'object') Object.keys(d.maya).forEach(k => { if (typeof d.maya[k] === 'string' && !MY_USER[k]) MY_USER[k] = d.maya[k]; });
+    lsSet('trad_custom', CUSTOM); lsSet('trad_maya', MY_USER);
+    renderCats(); renderLib();
+    $('packNote').textContent = 'Se importaron ' + n + ' frases.';
+  } catch(err){ $('packNote').textContent = 'No se pudo leer ese archivo.'; }
+});
+
+/* ---- aviso de conexión ---- */
+function netUpdate(){ $('netPill').classList.toggle('hidden', navigator.onLine !== false); }
+addEventListener('online', netUpdate); addEventListener('offline', netUpdate); netUpdate();
+
+/* ===== TRADUCIR A OTRO IDIOMA ===== */
+$('otherBtn').addEventListener('click', () => {
+  const g = $('langGrid'); g.innerHTML = '';
+  LANGS.filter(l => l[0] !== srcLang).forEach(l => {
+    const b = document.createElement('button'); b.textContent = langName(l[0]);
+    b.addEventListener('click', async () => {
+      $('dlg').close();
+      const extra = $('extra'); extra.innerHTML = ''; const w = document.createElement('p'); w.textContent = t(11); extra.appendChild(w);
+      try {
+        const tr = await mm(lastText, L[srcLang].api, l[2]);
+        extra.innerHTML = ''; extra.appendChild(card(langName(l[0]), tr, l[1]));
+        extra.scrollIntoView({behavior:'smooth', block:'nearest'});
+      } catch(e){ extra.innerHTML = ''; const p = document.createElement('p'); p.className = 'err'; p.textContent = t(15); extra.appendChild(p); }
+    });
+    g.appendChild(b);
+  });
+  $('dlg').showModal();
+});
+$('dlgClose').addEventListener('click', () => $('dlg').close());
+
+/* ===== PRECIO / NÚMEROS: el vendedor teclea pesos y el turista ve su moneda ===== */
+let pAmt = '', RATES = null, RATES_TS = null;
+
+async function loadRates(){
+  try { const c = JSON.parse(localStorage.getItem('trad_rates') || 'null'); if (c && c.r){ RATES = c.r; RATES_TS = c.t; } } catch(e){}
+  try {
+    const r = await fetch('https://open.er-api.com/v6/latest/MXN'); const j = await r.json();
+    if (j.result === 'success' && j.rates){ RATES = j.rates; RATES_TS = Date.now(); try { localStorage.setItem('trad_rates', JSON.stringify({r:RATES, t:RATES_TS})); } catch(e){} }
+  } catch(e){}
+}
+function money(v, cur, display){
+  try { return new Intl.NumberFormat(srcSpeech, {style:'currency', currency:cur, currencyDisplay: display || 'symbol'}).format(v); }
+  catch(e){ return v + ' ' + cur; }
+}
+function converted(){
+  const n = Number(pAmt || 0), cur = $('pCur').value;
+  if (cur === 'MXN' || !RATES || !RATES[cur]) return {n, cur:'MXN', v:n, ok: cur === 'MXN'};
+  return {n, cur, v:n * RATES[cur], ok:true};
+}
+function renderPrice(){
+  const c = converted();
+  $('pMxn').textContent = money(c.n, 'MXN', 'code');
+  $('pBig').textContent = (c.cur === 'MXN' ? '' : '≈ ') + money(c.v, c.cur);
+  if (RATES && RATES_TS){
+    let d = ''; try { d = new Date(RATES_TS).toLocaleDateString(srcSpeech); } catch(e){}
+    $('pNote').textContent = t(20) + (d ? ' · ' + d : '');
+  } else { $('pNote').textContent = t(21); }
+}
+(function buildKeys(){
+  const k = $('keys');
+  ['7','8','9','4','5','6','1','2','3','C','0','⌫'].forEach(x => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = x;
+    if (x === 'C' || x === '⌫') b.className = 'fn';
+    b.addEventListener('click', () => {
+      if (x === 'C') pAmt = '';
+      else if (x === '⌫') pAmt = pAmt.slice(0, -1);
+      else if (pAmt.length < 7 && !(pAmt === '' && x === '0')) pAmt += x;
+      renderPrice();
+    });
+    k.appendChild(b);
+  });
+})();
+$('priceBtn').addEventListener('click', openPrice);
+async function openPrice(){
+  const mine = CUR[country] || 'USD';
+  const codes = [...new Set([mine, 'MXN', 'USD', 'EUR', 'GBP', 'CAD', 'JPY', 'CNY', 'KRW', 'BRL', 'AUD', 'INR', ...Object.values(CUR)])];
+  let dn = null; try { dn = new Intl.DisplayNames([uiLang], {type:'currency'}); } catch(e){}
+  const sel = $('pCur'); sel.innerHTML = '';
+  codes.forEach(c => { const o = document.createElement('option'); o.value = c; o.textContent = c + ' · ' + ((dn && dn.of(c)) || c); sel.appendChild(o); });
+  sel.value = mine;
+  pAmt = ''; renderPrice(); $('priceDlg').showModal();
+  await loadRates(); renderPrice();
+}
+$('pCur').addEventListener('change', renderPrice);
+$('priceClose').addEventListener('click', () => $('priceDlg').close());
+$('pSay').addEventListener('click', () => {
+  const c = converted();
+  let txt = money(c.n, 'MXN', 'name');
+  if (c.cur !== 'MXN') txt += ', ' + money(c.v, c.cur, 'name');
+  speak(txt, srcSpeech);
+});
+
+/* ===== BOTÓN FLOTANTE: COMPARTIR POR QR E IMPRIMIR ===== */
+// Si lo dejas vacío, el QR usa la dirección de esta misma página. Pon aquí tu enlace de GitHub Pages si quieres fijarlo.
+const SHARE_URL = "";
+const shareUrl = () => SHARE_URL || location.href.split(/[?#]/)[0];
+
+function drawQr(){
+  const box = $('qrBox'); box.innerHTML = '';
+  const url = shareUrl(); $('qrUrl').textContent = url;
+  if (typeof QRCode === 'undefined'){ box.textContent = url; return; } // sin conexión: se ve el enlace
+  new QRCode(box, {text:url, width:260, height:260, correctLevel:QRCode.CorrectLevel.M});
+}
+function qrSrc(){
+  const cv = $('qrBox').querySelector('canvas'); if (cv) return cv.toDataURL('image/png');
+  const im = $('qrBox').querySelector('img'); return im ? im.src : '';
+}
+$('fab').addEventListener('click', () => {
+  drawQr();
+  $('qrShare').classList.toggle('hidden', !navigator.share);
+  $('qrCopy').textContent = t(28);
+  $('qrDlg').showModal();
+});
+$('qrClose').addEventListener('click', () => $('qrDlg').close());
+$('qrCopy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(shareUrl()); $('qrCopy').textContent = '✓ ' + t(29); setTimeout(() => { $('qrCopy').textContent = t(28); }, 2000); } catch(e){}
+});
+$('qrShare').addEventListener('click', () => { try { navigator.share({title:t(17), url:shareUrl()}); } catch(e){} });
+$('qrPrint').addEventListener('click', () => {
+  const src = qrSrc(); if (!src) return;
+  $('psTitle').textContent = t(17); $('psImg').src = src; $('psUrl').textContent = shareUrl(); $('psHint').textContent = t(30);
+  setTimeout(() => window.print(), 150);
+});
+
+/* ===== DIRECTORIO: envía el idioma en que se ven los textos ===== */
+$('dirBtn').addEventListener('click', () => {
+  const code = (L[uiLang] || L.en).api;
+  window.open(DIRECTORY_URL + '?lang=' + encodeURIComponent(code), '_blank', 'noopener');
+});
+
+/* ===== USO SIN CONEXIÓN: service worker (archivo sw.js junto a esta página) + copia de la página y la librería QR ===== */
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+(function precache(){
+  if (!('caches' in window) || !/^https?:$/.test(location.protocol)) return;
+  const here = location.href.split(/[?#]/)[0], qr = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
+  caches.open('trad-v1').then(c => [here, qr].forEach(u =>
+    fetch(u, {mode: u === here ? 'same-origin' : 'no-cors'}).then(r => c.put(u, r)).catch(() => {})
+  )).catch(() => {});
+})();
+</script>
+</body>
+</html>
