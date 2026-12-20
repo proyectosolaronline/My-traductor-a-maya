@@ -763,5 +763,302 @@ function closeCommerce(e) {
 
 init();
 </script>
+ <script src="frases-db.js"></script>
+<script>
+function initOfflineMode() {
+  const CATEGORIAS = {
+    "🛒 Compras y regateo": [
+      "¿Cuánto cuesta?", "¿Qué es esto?", "¿Es hecho a mano?", "¿De qué material está hecho?",
+      "¿Puede bajar el precio?", "¿Tiene otro color?", "¿Acepta tarjeta?", "¿Cuánto pesa?"
+    ],
+    "👋 Saludos y cortesía": [
+      "Hola", "Buenos días", "Buenas tardes", "Buenas noches", "Adiós",
+      "Por favor", "Muchas gracias", "Sí", "No", "Perdón",
+      "¿Cómo estás?", "Bien", "Mal", "Mucho gusto"
+    ],
+    "🚻 Necesidades básicas": [
+      "Agua", "Comida", "¿Dónde está el baño?", "Ayuda", "Necesito ayuda",
+      "No entiendo", "¿Puede repetir?", "¿Habla inglés?"
+    ],
+    "🎨 Artesanías y cultura": [
+      "¿Qué artesanía es esta?", "¿De qué región es?", "¿Quién lo hizo?",
+      "¿Cuánto tiempo tardó?", "¿Es de barro?", "¿Es de madera?",
+      "¿Es de tela?", "¿Es de piedra?", "¿Es de plata?"
+    ],
+    "💳 Pago y transporte": [
+      "¿Dónde puedo pagar?", "¿Hay cajero?", "¿Dónde está el taxi?",
+      "¿Cuánto cuesta el taxi?", "¿Dónde está el autobús?", "¿Me puede llamar un taxi?"
+    ]
+  };
+
+  function getFrasesUsuario() {
+    try { return JSON.parse(localStorage.getItem("frasesUsuario")) || {}; } catch(e) { return {}; }
+  }
+  function saveFrasesUsuario(obj) {
+    try { localStorage.setItem("frasesUsuario", JSON.stringify(obj)); } catch(e) {}
+  }
+  function getLangCode() {
+    return (typeof currentLang !== "undefined" && currentLang) ? currentLang.code : "en";
+  }
+  function getLangName() {
+    return (typeof currentLang !== "undefined" && currentLang) ? currentLang.name : "English";
+  }
+  function getMaya(fraseEs) {
+    if (window.FRASES_DB && window.FRASES_DB[fraseEs] && window.FRASES_DB[fraseEs].yua) {
+      return window.FRASES_DB[fraseEs].yua;
+    }
+    if (typeof mayaDe === "function") {
+      return mayaDe(fraseEs, "es") || "";
+    }
+    return "";
+  }
+  function getTourist(fraseEs, langCode) {
+    if (window.FRASES_DB && window.FRASES_DB[fraseEs] && window.FRASES_DB[fraseEs][langCode]) {
+      return window.FRASES_DB[fraseEs][langCode];
+    }
+    if (langCode === "es") return fraseEs;
+    if (typeof cacheMaya === "function") {
+      const c = cacheMaya();
+      if (c[langCode + "|" + fraseEs]) return c[langCode + "|" + fraseEs];
+    }
+    return fraseEs;
+  }
+  function speakMaya(text) {
+    if (typeof speakWithLang === "function") speakWithLang(text, "es-MX");
+  }
+  function speakEs(text) {
+    if (typeof speakWithLang === "function") speakWithLang(text, "es-MX");
+  }
+
+  let offlineModal = null;
+  let offlineScreen = null;
+  let onlineModal = null;
+  let lastTranslatedEs = "";
+  let lastTranslatedMaya = "";
+  let lastInputText = "";
+
+  function createModal(id) {
+    let m = document.getElementById(id);
+    if (m) return m;
+    m = document.createElement("div");
+    m.id = id;
+    m.style.cssText = "display:none;position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:9999;align-items:flex-end;";
+    document.body.appendChild(m);
+    m.addEventListener("click", function(e) { if (e.target === m) m.style.display = "none"; });
+    return m;
+  }
+
+  function showOfflinePrompt() {
+    const lang = getLangCode();
+    const msg = {
+      en: "We're offline. Do you want to switch to commercial phrases mode?",
+      fr: "Nous sommes hors ligne. Voulez-vous passer en mode phrases commerciales ?",
+      de: "Wir sind offline. Möchten Sie in den Modus für Handelsphrasen wechseln?",
+      ja: "オフラインです。商用フレーズモードに切り替えますか？",
+      ko: "오프라인입니다. 상업 문구 모드로 전환하시겠습니까?",
+      hi: "हम ऑफ़लाइन हैं। क्या आप व्यावसायिक वाक्यांश मोड में जाना चाहते हैं?",
+      "zh-CN": "我们离线了。您想切换到商业短语模式吗？",
+      ru: "Мы офлайн. Хотите перейти в режим коммерческих фраз?",
+      tr: "Çevrimdışıyız. Ticari ifadeler moduna geçmek ister misiniz?",
+      pt: "Estamos offline. Quer passar para o modo de frases comerciais?",
+      it: "Siamo offline. Vuoi passare alla modalità frasi commerciali?",
+      ar: "نحن غير متصلين. هل تريد التبديل إلى وضع العبارات التجارية؟",
+      nl: "We zijn offline. Wilt u overschakelen naar de modus voor handelszinnen?",
+      sv: "Vi är offline. Vill du byta till läget för kommersiella fraser?"
+    };
+    const text = msg[lang] || msg.en;
+
+    offlineModal = createModal("offlinePromptModal");
+    offlineModal.innerHTML = `
+      <div style="background:#fff;width:100%;max-height:80vh;border-radius:24px 24px 0 0;padding:20px 16px 30px;overflow-y:auto;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
+        <h3 style="font-size:16px;margin:0 0 14px;color:#1a3a2a;font-weight:800;">📴 ${text}</h3>
+        <div style="display:flex;gap:10px;">
+          <button id="offlineYes" style="flex:1;padding:14px;border:none;border-radius:14px;font-size:15px;font-weight:700;background:#1a3a2a;color:#fff;cursor:pointer;">✓ Yes</button>
+          <button id="offlineNo" style="flex:1;padding:14px;border:none;border-radius:14px;font-size:15px;font-weight:700;background:#f0ebe3;color:#1a3a2a;cursor:pointer;">✗ No</button>
+        </div>
+      </div>
+    `;
+    offlineModal.style.display = "flex";
+    document.getElementById("offlineYes").onclick = () => {
+      offlineModal.style.display = "none";
+      openCommercialMode();
+    };
+    document.getElementById("offlineNo").onclick = () => {
+      offlineModal.style.display = "none";
+    };
+  }
+
+  function openCommercialMode() {
+    offlineScreen = createModal("commercialModeScreen");
+    const lang = getLangCode();
+    const langName = getLangName();
+
+    offlineScreen.innerHTML = `
+      <div style="background:#f7f3ec;width:100%;height:100%;max-height:100vh;overflow-y:auto;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
+        <div style="background:#1a3a2a;color:#fff;padding:14px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:10;">
+          <div style="width:40px;height:40px;background:#d4a843;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;color:#1a3a2a;">M</div>
+          <div style="font-size:16px;font-weight:700;">Modo comercial · ${langName}</div>
+          <button id="closeCommercial" style="margin-left:auto;background:rgba(255,255,255,0.15);border:none;color:#fff;padding:8px 14px;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer;">↩ Regresar</button>
+        </div>
+        <div id="commercialContent" style="padding:16px;"></div>
+      </div>
+    `;
+    offlineScreen.style.display = "flex";
+    document.getElementById("closeCommercial").onclick = () => {
+      offlineScreen.style.display = "none";
+    };
+    renderCategories();
+  }
+
+  function renderCategories() {
+    const lang = getLangCode();
+    const content = document.getElementById("commercialContent");
+    if (!content) return;
+    content.innerHTML = `<div style="font-size:20px;font-weight:800;color:#1a3a2a;margin-bottom:4px;">Select a category</div>
+      <div style="font-size:13px;color:#8a7f6d;margin-bottom:16px;">Chichén Itzá · Artesanías</div>`;
+
+    Object.keys(CATEGORIAS).forEach(cat => {
+      const card = document.createElement("div");
+      card.style.cssText = "background:#fff;border-radius:20px;padding:18px;margin-bottom:12px;box-shadow:0 2px 10px rgba(26,58,42,0.06);cursor:pointer;";
+      card.innerHTML = `<div style="font-size:16px;font-weight:700;color:#1a3a2a;">${cat}</div>`;
+      card.onclick = () => renderPhrases(cat);
+      content.appendChild(card);
+    });
+
+    const addCard = document.createElement("div");
+    addCard.style.cssText = "background:#fff;border-radius:20px;padding:18px;margin-bottom:12px;box-shadow:0 2px 10px rgba(26,58,42,0.06);cursor:pointer;border:1.5px dashed #1a3a2a;";
+    addCard.innerHTML = `<div style="font-size:16px;font-weight:700;color:#1a3a2a;">➕ Add new phrase</div>`;
+    addCard.onclick = () => renderAddPhrase();
+    content.appendChild(addCard);
+  }
+
+  function renderPhrases(cat) {
+    const content = document.getElementById("commercialContent");
+    if (!content) return;
+    const lang = getLangCode();
+    content.innerHTML = `<div style="font-size:20px;font-weight:800;color:#1a3a2a;margin-bottom:4px;">${cat}</div>
+      <div style="font-size:13px;color:#8a7f6d;margin-bottom:16px;">Tap a phrase to see details</div>`;
+
+    const frases = CATEGORIAS[cat] || [];
+    frases.forEach(esPhrase => {
+      const touristPhrase = getTourist(esPhrase, lang);
+      const mayaPhrase = getMaya(esPhrase);
+      const card = document.createElement("div");
+      card.style.cssText = "background:#fff;border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:0 2px 10px rgba(26,58,42,0.06);";
+      card.innerHTML = `
+        <div style="font-size:16px;font-weight:700;color:#1a3a2a;margin-bottom:4px;">${touristPhrase}</div>
+        <div style="font-size:13px;color:#8a7f6d;">${esPhrase}</div>
+        <div style="font-size:13px;color:#8a6d1f;margin-top:2px;">${mayaPhrase}</div>
+        <div style="display:flex;gap:8px;margin-top:10px;">
+          <button class="listen-es" style="flex:1;padding:10px;border:1.5px solid #d8cdb8;border-radius:12px;background:#faf7f2;font-size:13px;font-weight:600;cursor:pointer;">🔊 ES</button>
+          <button class="listen-maya" style="flex:1;padding:10px;border:1.5px solid #e8d8b0;border-radius:12px;background:#fdf8ec;font-size:13px;font-weight:600;cursor:pointer;color:#8a6d1f;">🔊 Maya</button>
+        </div>
+      `;
+      card.querySelector(".listen-es").onclick = (e) => { e.stopPropagation(); speakEs(esPhrase); };
+      card.querySelector(".listen-maya").onclick = (e) => { e.stopPropagation(); speakMaya(mayaPhrase); };
+      content.appendChild(card);
+    });
+
+    const backBtn = document.createElement("button");
+    backBtn.textContent = "↩ Regresar";
+    backBtn.style.cssText = "width:100%;padding:14px;border:1.5px solid #1a3a2a;border-radius:14px;background:#fff;color:#1a3a2a;font-size:15px;font-weight:700;cursor:pointer;margin-top:8px;";
+    backBtn.onclick = () => renderCategories();
+    content.appendChild(backBtn);
+  }
+
+  function renderAddPhrase() {
+    const content = document.getElementById("commercialContent");
+    if (!content) return;
+    content.innerHTML = `
+      <div style="font-size:20px;font-weight:800;color:#1a3a2a;margin-bottom:16px;">➕ Add new phrase</div>
+      <div style="background:#fff;border-radius:20px;padding:16px;margin-bottom:12px;">
+        <label style="font-size:13px;color:#8a7f6d;display:block;margin-bottom:6px;">Phrase in Spanish</label>
+        <textarea id="newPhraseEs" style="width:100%;min-height:80px;padding:12px;border:1.5px solid #d8cdb8;border-radius:12px;font-size:16px;font-family:inherit;resize:vertical;" placeholder="Escribe la frase en español..."></textarea>
+        <button id="saveNewPhrase" style="width:100%;padding:14px;border:none;border-radius:14px;font-size:15px;font-weight:700;background:#1a3a2a;color:#fff;cursor:pointer;margin-top:12px;">Guardar frase</button>
+      </div>
+      <button id="backFromAdd" style="width:100%;padding:14px;border:1.5px solid #1a3a2a;border-radius:14px;background:#fff;color:#1a3a2a;font-size:15px;font-weight:700;cursor:pointer;">↩ Regresar</button>
+    `;
+    document.getElementById("backFromAdd").onclick = () => renderCategories();
+    document.getElementById("saveNewPhrase").onclick = async () => {
+      const esPhrase = document.getElementById("newPhraseEs").value.trim();
+      if (!esPhrase) return;
+      const userFrases = getFrasesUsuario();
+      userFrases[esPhrase] = { es: esPhrase };
+      saveFrasesUsuario(userFrases);
+
+      if (navigator.onLine && typeof pedir === "function") {
+        const lang = getLangCode();
+        try {
+          if (lang !== "es") {
+            const tr = await pedir(esPhrase, "es", lang);
+            userFrases[esPhrase][lang] = tr;
+          }
+          const maya = await pedir(esPhrase, "es", "yua");
+          userFrases[esPhrase].yua = maya;
+          saveFrasesUsuario(userFrases);
+        } catch(e) {}
+      }
+      alert("Frase guardada");
+      renderCategories();
+    };
+  }
+
+  window.addEventListener("offline", () => {
+    lastTranslatedEs = (document.getElementById("resultEs") && document.getElementById("resultEs").textContent) || "";
+    lastTranslatedMaya = (document.getElementById("resultMaya") && document.getElementById("resultMaya").textContent) || "";
+    lastInputText = (document.getElementById("inputText") && document.getElementById("inputText").value) || "";
+    showOfflinePrompt();
+  });
+
+  window.addEventListener("online", () => {
+    const lang = getLangCode();
+    const msg = {
+      en: "We're back online. Do you want to return to normal translator mode?",
+      fr: "Nous sommes de retour en ligne. Voulez-vous revenir au mode traducteur normal ?",
+      de: "Wir sind wieder online. Möchten Sie in den normalen Übersetzermodus zurückkehren?",
+      ja: "オンラインに戻りました。通常の翻訳モードに戻りますか？",
+      ko: "다시 온라인 상태입니다. 일반 번역 모드로 돌아가시겠습니까?",
+      hi: "हम फिर से ऑनलाइन हैं। क्या आप सामान्य अनुवादक मोड पर लौटना चाहते हैं?",
+      "zh-CN": "我们重新上线了。您想返回普通翻译模式吗？",
+      ru: "Мы снова онлайн. Хотите вернуться в обычный режим переводчика?",
+      tr: "Tekrar çevrimiçiyiz. Normal çevirmen moduna dönmek ister misiniz?",
+      pt: "Estamos online novamente. Quer voltar ao modo tradutor normal?",
+      it: "Siamo di nuovo online. Vuoi tornare alla modalità traduttore normale?",
+      ar: "عدنا إلى الاتصال. هل تريد العودة إلى وضع المترجم العادي؟",
+      nl: "We zijn weer online. Wilt u terugkeren naar de normale vertalermodus?",
+      sv: "Vi är online igen. Vill du återgå till normalt översättarläge?"
+    };
+    const text = msg[lang] || msg.en;
+
+    onlineModal = createModal("onlinePromptModal");
+    onlineModal.innerHTML = `
+      <div style="background:#fff;width:100%;max-height:80vh;border-radius:24px 24px 0 0;padding:20px 16px 30px;overflow-y:auto;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
+        <h3 style="font-size:16px;margin:0 0 14px;color:#1a3a2a;font-weight:800;">🌐 ${text}</h3>
+        <div style="display:flex;gap:10px;">
+          <button id="onlineYes" style="flex:1;padding:14px;border:none;border-radius:14px;font-size:15px;font-weight:700;background:#1a3a2a;color:#fff;cursor:pointer;">✓ Yes</button>
+          <button id="onlineNo" style="flex:1;padding:14px;border:none;border-radius:14px;font-size:15px;font-weight:700;background:#f0ebe3;color:#1a3a2a;cursor:pointer;">✗ No</button>
+        </div>
+      </div>
+    `;
+    onlineModal.style.display = "flex";
+    document.getElementById("onlineYes").onclick = () => {
+      onlineModal.style.display = "none";
+      if (offlineScreen) offlineScreen.style.display = "none";
+      const inputEl = document.getElementById("inputText");
+      if (inputEl && lastInputText) {
+        inputEl.value = lastInputText;
+      }
+      if (typeof doTranslate === "function" && inputEl && inputEl.value.trim()) {
+        doTranslate();
+      }
+    };
+    document.getElementById("onlineNo").onclick = () => {
+      onlineModal.style.display = "none";
+    };
+  });
+}
+
+initOfflineMode();
+</script>
 </body>
 </html>
