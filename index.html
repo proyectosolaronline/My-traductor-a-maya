@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1a3a2a">
+<title>Traductor Maya — Turista</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #f7f3ec; color: #2c2c2c; min-height: 100vh;
+    overscroll-behavior: none;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .screen { display: none; min-height: 100vh; flex-direction: column; }
+  .screen.active { display: flex; animation: fadeSlide 0.25s ease; }
+  @keyframes fadeSlide { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .header {
+    background: #1a3a2a; color: #fff; padding: 14px 16px;
+    display: flex; align-items: center; gap: 12px;
+    position: sticky; top: 0; z-index: 10;
+    padding-top: calc(14px + env(safe-area-inset-top));
+  }
+  .logo {
+    width: 40px; height: 40px; background: #d4a843; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 18px; color: #1a3a2a; flex-shrink: 0;
+  }
+  .logo-text { font-size: 16px; font-weight: 700; letter-spacing: 0.3px; }
+  .back-btn {
+    margin-left: auto; background: rgba(255,255,255,0.15);
+    border: none; color: #fff; padding: 8px 14px; border-radius: 20px;
+    font-size: 13px; cursor: pointer; font-weight: 600;
+  }
+  .back-btn:active { background: rgba(255,255,255,0.3); }
+
+  .home-content { padding: 18px 16px 24px; flex: 1; }
+  .home-title { font-size: 20px; font-weight: 800; color: #1a3a2a; margin-bottom: 4px; }
+  .home-subtitle { font-size: 13px; color: #8a7f6d; margin-bottom: 16px; }
+  .flags-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .flag-card {
+    background: #fff; border-radius: 20px; padding: 18px 12px;
+    box-shadow: 0 2px 10px rgba(26,58,42,0.06); cursor: pointer;
+    text-align: center; transition: transform 0.12s;
+  }
+  .flag-card:active { transform: scale(0.96); }
+  .flag-emoji { font-size: 46px; line-height: 1; margin-bottom: 8px; }
+  .flag-lang { font-size: 15px; font-weight: 700; color: #1a3a2a; }
+  .flag-country { font-size: 12px; color: #8a7f6d; margin-top: 2px; }
+  .btn-other-main {
+    width: 100%; margin-top: 14px; padding: 16px;
+    background: #fff; color: #1a3a2a; border: 1.5px solid #1a3a2a;
+    border-radius: 16px; font-size: 15px; font-weight: 700; cursor: pointer;
+  }
+  .btn-other-main:active { background: #f0ebe3; }
+
+  .capture-content { padding: 16px; flex: 1; display: flex; flex-direction: column; gap: 12px; }
+  .lang-banner {
+    background: #fff; border-radius: 18px; padding: 14px 16px;
+    display: flex; align-items: center; gap: 12px;
+    box-shadow: 0 2px 8px rgba(26,58,42,0.05);
+  }
+  .lang-banner .flag-emoji { font-size: 34px; margin: 0; }
+  .lang-banner-info { flex: 1; }
+  .lang-banner-name { font-size: 15px; font-weight: 700; color: #1a3a2a; }
+  .lang-banner-country { font-size: 12px; color: #8a7f6d; }
+  .btn-es {
+    background: #d4a843; color: #1a3a2a; border: none;
+    padding: 8px 12px; border-radius: 20px; font-size: 12px;
+    font-weight: 700; cursor: pointer;
+  }
+  .btn-es:active { opacity: 0.7; }
+
+  .input-panel {
+    background: #fff; border-radius: 20px; padding: 16px;
+    box-shadow: 0 2px 10px rgba(26,58,42,0.06);
+  }
+  .input-panel textarea {
+    width: 100%; min-height: 120px; border: none; outline: none;
+    font-size: 17px; line-height: 1.5; resize: vertical;
+    background: transparent; color: #2c2c2c; font-family: inherit;
+  }
+  .input-panel textarea::placeholder { color: #bbb; }
+
+  .action-row { display: flex; gap: 10px; margin-top: 10px; }
+  .btn {
+    flex: 1; padding: 14px; border: none; border-radius: 14px;
+    font-size: 15px; font-weight: 700; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn:active { opacity: 0.7; }
+  .btn-voice { background: #e8f0e8; color: #1a3a2a; }
+  .btn-voice.recording { background: #c0392b; color: #fff; animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.6;} }
+  .btn-translate { background: #1a3a2a; color: #fff; }
+  .status { text-align: center; font-size: 12px; color: #a89b87; padding: 6px; min-height: 24px; }
+
+  .result-content { padding: 16px; flex: 1; display: flex; flex-direction: column; gap: 12px; }
+  .result-block {
+    background: #fff; border-radius: 20px; padding: 16px;
+    box-shadow: 0 2px 10px rgba(26,58,42,0.06);
+  }
+  .result-label {
+    font-size: 11px; color: #a89b87; text-transform: uppercase;
+    letter-spacing: 0.8px; margin-bottom: 8px; font-weight: 700;
+  }
+  .result-label.es { color: #1a3a2a; }
+  .result-label.maya { color: #d4a843; }
+  .result-text {
+    font-size: 19px; line-height: 1.5; color: #1a3a2a;
+    min-height: 44px; word-break: break-word;
+  }
+  .result-text.empty { color: #bbb; font-style: italic; font-size: 15px; }
+  .result-text.maya-text { color: #8a6d1f; }
+  .result-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .btn-small {
+    flex: 1; min-width: 90px; padding: 10px; border: 1.5px solid #d8cdb8;
+    border-radius: 12px; background: #faf7f2; font-size: 13px;
+    cursor: pointer; color: #2c2c2c; font-weight: 600;
+  }
+  .btn-small:active { background: #e8e0d0; }
+  .btn-small.other { border-color: #d4a843; color: #8a6d1f; background: #fdf8ec; }
+  .btn-commerce {
+    background: #fff; color: #1a3a2a; width: 100%;
+    padding: 16px; border: 1.5px solid #1a3a2a; border-radius: 16px;
+    font-size: 15px; font-weight: 700; cursor: pointer;
+  }
+  .btn-commerce:active { background: #f0ebe3; }
+
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.5); z-index: 100;
+    align-items: flex-end;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: #fff; width: 100%; max-height: 78vh;
+    border-radius: 24px 24px 0 0; padding: 20px 16px 30px;
+    overflow-y: auto; animation: slideUp 0.25s ease;
+    padding-bottom: calc(30px + env(safe-area-inset-bottom));
+  }
+  @keyframes slideUp { from{transform:translateY(100%);} to{transform:translateY(0);} }
+  .modal h3 { font-size: 16px; margin-bottom: 14px; color: #1a3a2a; font-weight: 800; }
+  .modal-header-row {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 14px;
+  }
+  .modal-header-row h3 { margin: 0; flex: 1; }
+  .modal-back-btn {
+    background: #f0ebe3; border: none; color: #1a3a2a;
+    padding: 8px 14px; border-radius: 20px; font-size: 13px;
+    font-weight: 700; cursor: pointer;
+  }
+  .modal-back-btn:active { background: #e0d8c8; }
+
+  .lang-option {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 12px; border-radius: 14px;
+    cursor: pointer; border-bottom: 1px solid #f0ebe3;
+  }
+  .lang-option:active { background: #f7f3ec; }
+  .lang-flag {
+    width: 44px; height: 44px; border-radius: 12px;
+    background: #f0ebe3; display: flex; align-items: center;
+    justify-content: center; font-size: 24px; flex-shrink: 0;
+  }
+  .lang-info { flex: 1; }
+  .lang-name { font-size: 15px; font-weight: 700; color: #1a3a2a; }
+  .lang-country { font-size: 12px; color: #8a7f6d; }
+
+  .phrase-item {
+    padding: 12px; border-radius: 14px; cursor: pointer;
+    border-bottom: 1px solid #f0ebe3;
+  }
+  .phrase-item:active { background: #f7f3ec; }
+  .phrase-tourist { font-weight: 700; color: #1a3a2a; font-size: 15px; margin-bottom: 3px; }
+  .phrase-es { font-size: 13px; color: #8a7f6d; }
+  .phrase-maya { font-size: 13px; color: #8a6d1f; margin-top: 2px; }
+
+  .temp-result-text {
+    font-size: 20px; line-height: 1.5; color: #1a3a2a;
+    padding: 14px; background: #f7f3ec; border-radius: 14px;
+    min-height: 60px; word-break: break-word; margin-bottom: 14px;
+  }
+  .temp-actions { display: flex; gap: 10px; }
+
+  .loading {
+    display: inline-block; width: 14px; height: 14px;
+    border: 2px solid #d8cdb8; border-top-color: #1a3a2a;
+    border-radius: 50%; animation: spin 0.7s linear infinite;
+    vertical-align: middle; margin-right: 6px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<!-- ================= PANTALLA 1 ================= -->
+<div class="screen active" id="screenHome">
+  <div class="header">
+    <div class="logo">M</div>
+    <div class="logo-text">Traductor Maya</div>
+  </div>
+  <div class="home-content">
+    <div class="home-title">Select your country or language</div>
+    <div class="home-subtitle">Chichén Itzá · Artesanías</div>
+    <div class="flags-grid" id="flagsGrid"></div>
+    <button class="btn-other-main" onclick="openOtherModal()">🌐 Other languages / countries</button>
+  </div>
+</div>
+
+<!-- ================= PANTALLA 2 ================= -->
+<div class="screen" id="screenCapture">
+  <div class="header">
+    <div class="logo">M</div>
+    <div class="logo-text">Traductor Maya</div>
+    <button class="back-btn" onclick="goHome()">↩ Regresar</button>
+  </div>
+  <div class="capture-content">
+    <div class="lang-banner">
+      <div class="flag-emoji" id="bannerFlag"></div>
+      <div class="lang-banner-info">
+        <div class="lang-banner-name" id="bannerName"></div>
+        <div class="lang-banner-country" id="bannerCountry"></div>
+      </div>
+      <button class="btn-es" onclick="switchToSpanish()">ES</button>
+    </div>
+    <div class="input-panel">
+      <textarea id="inputText" placeholder="Write or speak..." rows="3"></textarea>
+      <div class="action-row">
+        <button class="btn btn-voice" id="voiceBtn" onclick="toggleVoice()">🎤 Hablar</button>
+        <button class="btn btn-translate" onclick="doTranslate()">Traducir →</button>
+      </div>
+    </div>
+    <div class="status" id="status">Write or speak in your language</div>
+  </div>
+</div>
+
+<!-- ================= PANTALLA 3 ================= -->
+<div class="screen" id="screenResult">
+  <div class="header">
+    <div class="logo">M</div>
+    <div class="logo-text">Traductor Maya</div>
+    <button class="back-btn" onclick="backToCapture()">↩ Regresar</button>
+  </div>
+  <div class="result-content">
+    <div class="result-block">
+      <div class="result-label es">Spanish</div>
+      <div class="result-text empty" id="resultEs">...</div>
+      <div class="result-actions">
+        <button class="btn-small" onclick="speakText('resultEs')">🔊 Escuchar</button>
+        <button class="btn-small" onclick="copyText('resultEs')">📋 Copiar</button>
+        <button class="btn-small other" onclick="otherLangFromBlock('resultEs')">🌐 Otro idioma</button>
+      </div>
+    </div>
+    <div class="result-block">
+      <div class="result-label maya">Maya Yucateco</div>
+      <div class="result-text maya-text empty" id="resultMaya">...</div>
+      <div class="result-actions">
+        <button class="btn-small" onclick="speakText('resultMaya')">🔊 Escuchar</button>
+        <button class="btn-small" onclick="copyText('resultMaya')">📋 Copiar</button>
+        <button class="btn-small other" onclick="otherLangFromBlock('resultMaya')">🌐 Otro idioma</button>
+      </div>
+    </div>
+    <button class="btn-commerce" onclick="openCommerce()">🛒 Phrases for trading</button>
+  </div>
+</div>
+
+<!-- ===== MODAL OTROS IDIOMAS ===== -->
+<div class="modal-overlay" id="otherModal" onclick="closeOtherModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header-row">
+      <h3>Other languages / countries</h3>
+      <button class="modal-back-btn" onclick="closeOtherModal()">↩ Regresar</button>
+    </div>
+    <div id="otherList"></div>
+  </div>
+</div>
+
+<!-- ===== MODAL FRASES COMERCIALES ===== -->
+<div class="modal-overlay" id="commerceModal" onclick="closeCommerce(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header-row">
+      <h3>Phrases for trading</h3>
+      <button class="modal-back-btn" onclick="closeCommerce()">↩ Regresar</button>
+    </div>
+    <div id="commerceList"></div>
+  </div>
+</div>
+
+<!-- ===== MODAL SELECCIÓN IDIOMA PARA TRADUCIR BLOQUE ===== -->
+<div class="modal-overlay" id="blockLangModal" onclick="closeBlockLang(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header-row">
+      <h3>Translate to another language</h3>
+      <button class="modal-back-btn" onclick="closeBlockLang()">↩ Regresar</button>
+    </div>
+    <div id="blockLangList"></div>
+  </div>
+</div>
+
+<!-- ===== MODAL RESULTADO TEMPORAL ===== -->
+<div class="modal-overlay" id="tempResultModal" onclick="closeTempResult(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header-row">
+      <h3 id="tempResultTitle">Result</h3>
+    </div>
+    <div class="temp-result-text" id="tempResultText">...</div>
+    <div class="temp-actions">
+      <button class="btn-small" onclick="speakTempResult()">🔊 Escuchar</button>
+      <button class="btn-small" onclick="closeTempResult()">↩ Regresar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============ CORPUS MAYA ============
+const corpus = {
+  "hola": "ba'ax ka wa'alik",
+  "buenos días": "ma'alob k'iin",
+  "buenas tardes": "ma'alob k'iin",
+  "buenas noches": "ma'alob ak'ab",
+  "gracias": "dyos bo'otik",
+  "muchas gracias": "dyos bo'otik",
+  "adiós": "ka xi'ik tech",
+  "sí": "he'el", "no": "ma'",
+  "por favor": "páa'tik",
+  "cómo estás": "bix yanikech",
+  "bien": "ma'alob", "mal": "k'aas",
+  "qué": "ba'ax", "dónde": "tu'ux",
+  "cuándo": "báa'ax k'iin", "quién": "máax",
+  "agua": "ha'", "comida": "hanal",
+  "casa": "otoch", "familia": "ch'i'ibal",
+  "amigo": "amigo", "amor": "yaabil",
+  "sol": "k'iin", "luna": "u'uj",
+  "lluvia": "cháak", "viento": "ik'",
+  "fuego": "k'áak'", "tierra": "lu'um",
+  "cielo": "ka'an", "mar": "k'a'an ja'",
+  "perro": "peek'", "gato": "mis",
+  "pájaro": "ch'íich'", "árbol": "che'",
+  "flor": "nikte'", "maíz": "ixim",
+  "frijol": "bu'ul", "calabaza": "k'úum",
+  "chile": "ik", "sal": "ta'ab",
+  "dinero": "taak'in", "mercado": "k'íiwik",
+  "trabajo": "meeyaj", "escuela": "k'áaxbil naj",
+  "maestro": "ka'anbesaj", "estudiante": "ka'anbal",
+  "libro": "ju'un", "mesa": "mesa",
+  "silla": "k'áanche'", "puerta": "beel",
+  "cama": "k'áan", "ropa": "nook'",
+  "zapato": "xanab", "camino": "beel",
+  "ciudad": "kaaj", "pueblo": "kaaj",
+  "médico": "ts'o'ok", "enfermo": "k'oha'an",
+  "medicina": "ts'aak", "dolor": "k'iinam",
+  "feliz": "ki'imak", "triste": "ok'om",
+  "enojado": "k'áax", "cansado": "ka'anal",
+  "hambre": "wi'ij", "sed": "uk'ah",
+  "calor": "chokoj", "frío": "ke'el",
+  "grande": "nojoch", "pequeño": "chichan",
+  "bueno": "ma'alob", "malo": "k'aas",
+  "nuevo": "túumben", "viejo": "úuchben",
+  "rápido": "chikbeel", "lento": "k'áan",
+  "aquí": "te'elo'", "allá": "te'elo'",
+  "ahora": "bejla'e'", "mañana": "sa'atal",
+  "ayer": "jo'olje'", "hoy": "bejla'e'",
+  "uno": "jun", "dos": "ka'", "tres": "ox",
+  "cuatro": "kan", "cinco": "jo'",
+  "diez": "lajun", "veinte": "jun tu'ul",
+  "bienvenido": "jeen ya' na' squien yo'",
+  "pase usted": "cwiñom 'u",
+  "con permiso": "catsein tman tsoomi cwiñoyá",
+  "mi nombre es": "ja' jndyu' ya",
+  "mucho gusto": "ki'imak in wóol",
+  "lo siento": "ok'om in wóol",
+  "no entiendo": "ma' in na'atik",
+  "cuánto cuesta": "buka'aj ku tojol",
+  "qué es esto": "ba'ax lela'",
+  "es hecho a mano": "pa'ax ku beetik",
+  "de qué material está hecho": "ba'ax ku beetik",
+  "puede bajar el precio": "buka'aj ka wóol",
+  "tiene otro color": "yan u la'ak' boonil",
+  "acepta tarjeta": "ku ch'a'ik tarjeta",
+  "dónde está el baño": "tu'ux yan baño",
+  "cuánto pesa": "buka'aj u weenil"
+};
+const reverseCorpus = {};
+for (const [es, yua] of Object.entries(corpus)) {
+  const k = yua.toLowerCase().trim();
+  if (!reverseCorpus[k]) reverseCorpus[k] = es;
+}
+
+// ============ IDIOMAS ============
+const mainLanguages = [
+  { code: "en", name: "English", country: "United States", flag: "🇺🇸" },
+  { code: "fr", name: "Français", country: "France", flag: "🇫🇷" },
+  { code: "de", name: "Deutsch", country: "Deutschland", flag: "🇩🇪" },
+  { code: "ja", name: "日本語", country: "日本", flag: "🇯🇵" },
+  { code: "ko", name: "한국어", country: "대한민국", flag: "🇰🇷" },
+  { code: "hi", name: "हिन्दी", country: "भारत", flag: "🇮🇳" },
+  { code: "zh", name: "中文", country: "中国", flag: "🇨🇳" },
+  { code: "ru", name: "Русский", country: "Россия", flag: "🇷🇺" }
+];
+const otherLanguages = [
+  { code: "es", name: "Español", country: "México", flag: "🇲🇽" },
+  { code: "yua", name: "Maya Yucateco", country: "México (Yucatán)", flag: "🇲🇽" },
+  { code: "pt", name: "Português", country: "Brasil", flag: "🇧🇷" },
+  { code: "it", name: "Italiano", country: "Italia", flag: "🇮🇹" },
+  { code: "ar", name: "العربية", country: "السعودية", flag: "🇸🇦" },
+  { code: "nl", name: "Nederlands", country: "Nederland", flag: "🇳🇱" },
+  { code: "sv", name: "Svenska", country: "Sverige", flag: "🇸🇪" },
+  { code: "tr", name: "Türkçe", country: "Türkiye", flag: "🇹🇷" }
+];
+const commercePhrases = [
+  { es: "¿Cuánto cuesta?", key: "cuánto cuesta" },
+  { es: "¿Qué es esto?", key: "qué es esto" },
+  { es: "¿Es hecho a mano?", key: "es hecho a mano" },
+  { es: "¿De qué material está hecho?", key: "de qué material está hecho" },
+  { es: "¿Puede bajar el precio?", key: "puede bajar el precio" },
+  { es: "¿Tiene otro color?", key: "tiene otro color" },
+  { es: "¿Acepta tarjeta?", key: "acepta tarjeta" },
+  { es: "¿Dónde está el baño?", key: "dónde está el baño" },
+  { es: "¿Cuánto pesa?", key: "cuánto pesa" },
+  { es: "Muchas gracias", key: "muchas gracias" }
+];
+
+// ============ ESTADO ============
+let recognition = null;
+let isRecording = false;
+let currentLang = null;
+let blockSourceId = null;
+
+// ============ VOCES TTS ============
+let voicesLoaded = false;
+
+function initVoices() {
+  return new Promise(resolve => {
+    if (voicesLoaded && speechSynthesis.getVoices().length) {
+      resolve(speechSynthesis.getVoices());
+      return;
+    }
+    const check = () => {
+      const voices = speechSynthesis.getVoices();
+      if (voices.length) { voicesLoaded = true; resolve(voices); }
+    };
+    check();
+    speechSynthesis.addEventListener('voiceschanged', check, { once: true });
+    setTimeout(() => { voicesLoaded = true; resolve(speechSynthesis.getVoices()); }, 1500);
+  });
+}
+
+function detectLang(text) {
+  if (/[\u3040-\u309F\u30A0-\u30FF]/.test(text)) return "ja-JP";
+  if (/[\uAC00-\uD7AF]/.test(text)) return "ko-KR";
+  if (/[\u0400-\u04FF]/.test(text)) return "ru-RU";
+  if (/[\u4E00-\u9FFF]/.test(text)) return "zh-CN";
+  if (/[\u0900-\u097F]/.test(text)) return "hi-IN";
+  if (/[\u0600-\u06FF]/.test(text)) return "ar-SA";
+  return "es-MX";
+}
+
+async function speakWithLang(text, lang) {
+  if (!text || text === "..." || text.includes("[Aproximado]")) return;
+  if (!window.speechSynthesis) return;
+  await initVoices();
+  speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = lang;
+  utter.rate = 0.9;
+  const voices = speechSynthesis.getVoices();
+  const prefix = lang.split('-')[0];
+  let voice = voices.find(v => v.lang === lang)
+           || voices.find(v => v.lang.startsWith(prefix))
+           || voices.find(v => v.lang.replace('_', '-').startsWith(prefix));
+  if (voice) utter.voice = voice;
+  else document.getElementById("status").textContent = "Voz " + lang + " no disponible en este dispositivo";
+  speechSynthesis.speak(utter);
+}
+
+// ============ INIT ============
+function init() {
+  buildFlags();
+  checkSpeechSupport();
+}
+
+function buildFlags() {
+  const grid = document.getElementById("flagsGrid");
+  grid.innerHTML = "";
+  mainLanguages.forEach(lang => {
+    const card = document.createElement("div");
+    card.className = "flag-card";
+    card.innerHTML = `
+      <div class="flag-emoji">${lang.flag}</div>
+      <div class="flag-lang">${lang.name}</div>
+      <div class="flag-country">${lang.country}</div>
+    `;
+    card.onclick = () => selectLanguage(lang);
+    grid.appendChild(card);
+  });
+}
+
+function buildOtherList() {
+  const list = document.getElementById("otherList");
+  list.innerHTML = "";
+  otherLanguages.forEach(lang => {
+    const div = document.createElement("div");
+    div.className = "lang-option";
+    div.innerHTML = `
+      <div class="lang-flag">${lang.flag}</div>
+      <div class="lang-info">
+        <div class="lang-name">${lang.name}</div>
+        <div class="lang-country">${lang.country}</div>
+      </div>
+    `;
+    div.onclick = () => {
+      closeOtherModal();
+      selectLanguage(lang);
+    };
+    list.appendChild(div);
+  });
+}
+
+function selectLanguage(lang) {
+  currentLang = lang;
+  document.getElementById("bannerFlag").textContent = lang.flag;
+  document.getElementById("bannerName").textContent = lang.name;
+  document.getElementById("bannerCountry").textContent = lang.country;
+  document.getElementById("inputText").placeholder = "Write or speak in " + lang.name + "...";
+  document.getElementById("inputText").value = "";
+  document.getElementById("status").textContent = "Write or speak in " + lang.name;
+  document.getElementById("screenHome").classList.remove("active");
+  document.getElementById("screenCapture").classList.add("active");
+}
+
+function goHome() {
+  stopVoice();
+  document.getElementById("screenCapture").classList.remove("active");
+  document.getElementById("screenHome").classList.add("active");
+}
+
+function backToCapture() {
+  document.getElementById("screenResult").classList.remove("active");
+  document.getElementById("screenCapture").classList.add("active");
+}
+
+function switchToSpanish() {
+  const es = otherLanguages.find(l => l.code === "es");
+  if (es) {
+    currentLang = es;
+    document.getElementById("bannerFlag").textContent = es.flag;
+    document.getElementById("bannerName").textContent = es.name;
+    document.getElementById("bannerCountry").textContent = es.country;
+    document.getElementById("inputText").placeholder = "Escribe o habla en español...";
+    document.getElementById("status").textContent = "Escribe o habla en Español";
+  }
+}
+
+function openOtherModal() {
+  buildOtherList();
+  document.getElementById("otherModal").classList.add("open");
+}
+function closeOtherModal(e) {
+  if (e && e.target !== e.currentTarget) return;
+  document.getElementById("otherModal").classList.remove("open");
+}
+
+// ============ TRADUCCIÓN PRINCIPAL ============
+async function doTranslate() {
+  const input = document.getElementById("inputText").value.trim();
+  if (!input) {
+    document.getElementById("status").textContent = "Write or speak first";
+    return;
+  }
+  document.getElementById("status").innerHTML = '<span class="loading"></span>Translating...';
+
+  let esText = "";
+  if (currentLang.code === "es") {
+    esText = input;
+  } else if (currentLang.code === "yua") {
+    esText = translateMayaToEs(input);
+  } else {
+    try { esText = await translateToSpanish(input, currentLang.code); }
+    catch (e) { esText = input; }
+  }
+
+  const mayaText = translateEsToMaya(esText);
+  showResult(esText, mayaText);
+}
+
+async function translateToSpanish(text, srcCode) {
+  if (srcCode === "es") return text;
+  const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${srcCode}|es`;
+  const res = await fetch(url);
+  const data = await res.json();
+  if (data && data.responseData && data.responseData.translatedText) {
+    return data.responseData.translatedText;
+  }
+  return text;
+}
+
+function translateEsToMaya(text) {
+  const lower = text.toLowerCase().trim();
+  if (corpus[lower]) return corpus[lower];
+  const words = lower.split(/\s+/);
+  const translated = words.map(w => {
+    const clean = w.replace(/[.,!?;:¿¡]/g, "");
+    const punct = w.match(/[.,!?;:¿¡]/g)?.join("") || "";
+    const found = corpus[clean];
+    return found ? found + punct : w;
+  });
+  const result = translated.join(" ");
+  if (result === lower) return "[Aproximado] " + text;
+  return result;
+}
+
+function translateMayaToEs(text) {
+  const lower = text.toLowerCase().trim();
+  if (reverseCorpus[lower]) return reverseCorpus[lower];
+  const words = lower.split(/\s+/);
+  const translated = words.map(w => {
+    const clean = w.replace(/[.,!?;:]/g, "");
+    return reverseCorpus[clean] || w;
+  });
+  return translated.join(" ");
+}
+
+function showResult(esText, mayaText) {
+  const elEs = document.getElementById("resultEs");
+  const elMaya = document.getElementById("resultMaya");
+  elEs.textContent = esText;
+  elEs.classList.remove("empty");
+  elMaya.textContent = mayaText;
+  elMaya.classList.remove("empty");
+  document.getElementById("screenCapture").classList.remove("active");
+  document.getElementById("screenResult").classList.add("active");
+}
+
+// ============ "OTRO IDIOMA" DESDE UN BLOQUE ============
+function otherLangFromBlock(blockId) {
+  blockSourceId = blockId;
+  buildBlockLangList();
+  document.getElementById("blockLangModal").classList.add("open");
+}
+
+function buildBlockLangList() {
+  const list = document.getElementById("blockLangList");
+  list.innerHTML = "";
+  const all = [...mainLanguages, ...otherLanguages.filter(l => l.code !== "yua")];
+  all.forEach(lang => {
+    if (lang.code === "yua") return;
+    const div = document.createElement("div");
+    div.className = "lang-option";
+    div.innerHTML = `
+      <div class="lang-flag">${lang.flag}</div>
+      <div class="lang-info">
+        <div class="lang-name">${lang.name}</div>
+        <div class="lang-country">${lang.country}</div>
+      </div>
+    `;
+    div.onclick = () => {
+      closeBlockLang();
+      translateBlockTo(lang);
+    };
+    list.appendChild(div);
+  });
+}
+
+function closeBlockLang(e) {
+  if (e && e.target !== e.currentTarget) return;
+  document.getElementById("blockLangModal").classList.remove("open");
+}
+
+async function translateBlockTo(lang) {
+  const originalText = document.getElementById(blockSourceId).textContent.trim();
+  if (!originalText || originalText === "...") return;
+
+  const sourceIsMaya = blockSourceId === "resultMaya";
+
+  document.getElementById("tempResultTitle").textContent = lang.name + " " + lang.flag;
+  document.getElementById("tempResultText").innerHTML = '<span class="loading"></span>Translating...';
+  document.getElementById("tempResultModal").classList.add("open");
+
+  let resultText = originalText;
+
+  try {
+    if (sourceIsMaya) {
+      const esIntermediate = translateMayaToEs(originalText);
+      if (lang.code === "es") {
+        resultText = esIntermediate;
+      } else {
+        resultText = await translateFromSpanish(esIntermediate, lang.code);
+      }
+    } else {
+      if (lang.code === "es") {
+        resultText = originalText;
+      } else {
+        resultText = await translateFromSpanish(originalText, lang.code);
+      }
+    }
+  } catch (e) {
+    resultText = originalText;
+  }
+
+  document.getElementById("tempResultText").textContent = resultText;
+  document.getElementById("tempResultTitle").textContent = lang.name + " " + lang.flag;
+}
+
+async function translateFromSpanish(text, targetCode) {
+  const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=es|${targetCode}`;
+  const res = await fetch(url);
+  const data = await res.json();
+  if (data && data.responseData && data.responseData.translatedText) {
+    return data.responseData.translatedText;
+  }
+  return text;
+}
+
+function closeTempResult(e) {
+  if (e && e.target !== e.currentTarget) return;
+  document.getElementById("tempResultModal").classList.remove("open");
+}
+
+function speakTempResult() {
+  const text = document.getElementById("tempResultText").textContent;
+  if (!text || text === "...") return;
+  const lang = detectLang(text);
+  speakWithLang(text, lang);
+}
+
+// ============ VOZ ============
+function checkSpeechSupport() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    const btn = document.getElementById("voiceBtn");
+    btn.disabled = true;
+    btn.textContent = "🎤 No soportado";
+    btn.style.opacity = "0.5";
+  }
+}
+
+function toggleVoice() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return;
+  if (isRecording) { stopVoice(); return; }
+  recognition = new SR();
+  const localeMap = { en: "en-US", fr: "fr-FR", de: "de-DE", ja: "ja-JP", ko: "ko-KR", hi: "hi-IN", zh: "zh-CN", ru: "ru-RU", es: "es-MX", yua: "es-MX", pt: "pt-BR", it: "it-IT", ar: "ar-SA", nl: "nl-NL", sv: "sv-SE", tr: "tr-TR" };
+  recognition.lang = localeMap[currentLang.code] || "en-US";
+  recognition.continuous = false;
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+
+  recognition.onstart = () => {
+    isRecording = true;
+    document.getElementById("voiceBtn").classList.add("recording");
+    document.getElementById("voiceBtn").textContent = "⏹ Detener";
+    document.getElementById("status").textContent = "Listening...";
+  };
+  recognition.onresult = (event) => {
+    const transcript = event.results[0][0].transcript;
+    document.getElementById("inputText").value = transcript;
+    document.getElementById("status").textContent = "Recognized. Translating in 3s...";
+    stopVoice();
+    setTimeout(() => {
+      if (document.getElementById("inputText").value.trim()) doTranslate();
+    }, 3000);
+  };
+  recognition.onerror = (event) => {
+    document.getElementById("status").textContent = "Voice error: " + event.error;
+    stopVoice();
+  };
+  recognition.onend = () => { if (isRecording) stopVoice(); };
+  recognition.start();
+}
+
+function stopVoice() {
+  isRecording = false;
+  if (recognition) { try { recognition.stop(); } catch(e) {} }
+  const btn = document.getElementById("voiceBtn");
+  if (btn) {
+    btn.classList.remove("recording");
+    btn.textContent = "🎤 Hablar";
+  }
+}
+
+// ============ TTS / COPIAR ============
+function speakText(elementId) {
+  const text = document.getElementById(elementId).textContent;
+  if (!text || text === "...") return;
+  if (elementId === "resultMaya") {
+    speakWithLang(text, "es-MX");
+    return;
+  }
+  const lang = detectLang(text);
+  speakWithLang(text, lang);
+}
+
+function copyText(elementId) {
+  const text = document.getElementById(elementId).textContent;
+  if (!text || text === "...") return;
+  navigator.clipboard.writeText(text).then(() => {
+    document.getElementById("status").textContent = "Copiado";
+  }).catch(() => {});
+}
+
+// ============ FRASES COMERCIALES ============
+async function openCommerce() {
+  const list = document.getElementById("commerceList");
+  list.innerHTML = '<div style="padding:14px;text-align:center;color:#a89b87;">Cargando frases...</div>';
+  document.getElementById("commerceModal").classList.add("open");
+
+  const touristLang = currentLang && currentLang.code !== "es" ? currentLang.code : null;
+  const items = [];
+
+  // Traducir todas las frases al idioma del turista en paralelo
+  for (const p of commercePhrases) {
+    let touristPhrase = p.es;
+    if (touristLang) {
+      try {
+        touristPhrase = await translateFromSpanish(p.es, touristLang);
+      } catch (e) {
+        touristPhrase = p.es;
+      }
+    }
+    const mayaPhrase = corpus[p.key] || "";
+    items.push({ es: p.es, tourist: touristPhrase, maya: mayaPhrase, key: p.key });
+  }
+
+  list.innerHTML = "";
+  items.forEach(item => {
+    const div = document.createElement("div");
+    div.className = "phrase-item";
+    div.innerHTML = `
+      <div class="phrase-tourist">${item.tourist}</div>
+      <div class="phrase-es">${item.es}</div>
+      <div class="phrase-maya">${item.maya}</div>
+    `;
+    div.onclick = () => {
+      document.getElementById("commerceModal").classList.remove("open");
+      document.getElementById("inputText").value = item.es;
+      if (!currentLang || currentLang.code !== "es") {
+        switchToSpanish();
+      }
+      document.getElementById("screenResult").classList.remove("active");
+      document.getElementById("screenCapture").classList.add("active");
+      document.getElementById("status").textContent = "Phrase selected. Tap Traducir →";
+    };
+    list.appendChild(div);
+  });
+}
+
+function closeCommerce(e) {
+  if (e && e.target !== e.currentTarget) return;
+  document.getElementById("commerceModal").classList.remove("open");
+}
+
+// ============ INICIO ============
+init();
+</script>
+</body>
+</html>
