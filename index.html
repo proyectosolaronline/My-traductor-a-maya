@@ -233,7 +233,24 @@ body.com-open .net-banner{display:none}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
-
+/* ===== TRADUCCIÓN EXPRÉS (botón flotante) ===== */
+.tx-fab{position:fixed;left:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:96;width:56px;height:56px;border-radius:50%;border:0;background:var(--pri);color:var(--on-pri);font-size:24px;display:grid;place-items:center;box-shadow:0 8px 22px rgba(3,20,28,.38)}
+.tx-fab:active{transform:scale(.94)}
+body.offline .tx-fab{bottom:calc(76px + env(safe-area-inset-bottom))}
+body.com-open .tx-fab{display:none}
+.tx-langs{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.tx-lang{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:16px;border:1px solid var(--line);background:var(--surface);font-weight:700;font-size:15px}
+.tx-lang span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tx-swap{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--sun);color:var(--on-sun);font-size:20px;font-weight:800}
+.tx-in{display:block;width:100%;min-height:96px;padding:12px 14px;border-radius:18px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font-size:19px;line-height:1.35;resize:vertical;outline:0}
+.tx-in:focus{border-color:var(--cenote)}
+.tx-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.tx-row .chip{flex:1 1 auto;justify-content:center}
+.chip.rec{background:var(--huipil);color:#fff;border-color:transparent}
+.tx-go{width:100%;height:52px;border-radius:16px;font-size:16px}
+.tx-out{margin:12px 0 0}
+.tx-out:empty::before{content:attr(data-ph);color:var(--mut);font-size:15px;font-weight:500}
+.chip.tx-wa{background:#25D366;color:#073b1c;border-color:transparent}
 /* ===== ajustes mobile first ===== */
 .flag-card,.cat-tile,.lang-option{cursor:pointer}
 body:not(.offline) #screenHome{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
@@ -399,7 +416,37 @@ body:not(.offline) #screenHome{padding-bottom:calc(14px + env(safe-area-inset-bo
     </div>
   </div>
 </div>
-
+<!-- ===== TRADUCCIÓN EXPRÉS (botón flotante) ===== -->
+<button class="tx-fab" id="txFab" onclick="txOpen()" aria-label="Traducción exprés">🔁</button>
+<div class="sheet-ov" id="txModal" onclick="if(event.target===this)txClose()">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div id="txMain">
+      <div class="sheet-head"><h3 id="txTitle"></h3><button class="icon-btn" onclick="txClose()">✕</button></div>
+      <div class="tx-langs">
+        <div class="tx-lang"><span id="txSrcFlag"></span><span id="txSrcName"></span></div>
+        <button class="tx-swap" onclick="txSwap()">⇄</button>
+        <div class="tx-lang"><span id="txDstFlag"></span><span id="txDstName"></span></div>
+      </div>
+      <textarea class="tx-in" id="txIn" rows="3"></textarea>
+      <div class="tx-row">
+        <button class="chip" id="txPaste" onclick="txPaste()"></button>
+        <button class="chip" id="txMic" onclick="txVoice()"></button>
+        <button class="chip" id="txOther" onclick="txPickOpen()"></button>
+      </div>
+      <button class="btn-main tx-go" id="txGo" onclick="txTranslate()"></button>
+      <div class="temp-text tx-out" id="txOut"></div>
+      <div class="tx-row">
+        <button class="chip" id="txListen" onclick="txListen()"></button>
+        <button class="chip" id="txCopy" onclick="txCopy()"></button>
+        <button class="chip tx-wa" id="txWa" onclick="txWhatsapp()"></button>
+      </div>
+    </div>
+    <div id="txPick" style="display:none">
+      <div class="sheet-head"><h3 id="txPickTitle"></h3><button class="icon-btn" onclick="txPickClose()">↩</button></div>
+      <div id="txPickList"></div>
+    </div>
+  </div>
+</div>
 <script src="frases-db.js"></script>
 <script src="i18n.js"></script>
 <script>
@@ -842,7 +889,140 @@ function fallbackCopy(txt, done) {
   try { document.execCommand("copy"); done(); } catch (e) {}
   ta.remove();
 }
+/* ================= TRADUCCIÓN EXPRÉS (botón flotante) ================= */
+const TXL = {
+  es: { title:"Traducción exprés", paste:"Pegar", speak:"Hablar", stop:"Detener", other:"Otro idioma", go:"Traducir",
+        listen:"Escuchar", copy:"Copiar", wa:"WhatsApp", ph:"Escribe, pega o habla...", copied:"Copiado",
+        empty:"Escribe o pega un texto", noclip:"Mantén presionado el cuadro y pega", offline:"Sin internet: no se pudo traducir",
+        err:"No se pudo traducir", nomic:"Voz no disponible en este navegador", none:"Aquí aparecerá la traducción" },
+  en: { title:"Express translation", paste:"Paste", speak:"Speak", stop:"Stop", other:"Other language", go:"Translate",
+        listen:"Listen", copy:"Copy", wa:"WhatsApp", ph:"Type, paste or speak...", copied:"Copied",
+        empty:"Type or paste some text", noclip:"Long-press the box and paste", offline:"No internet: could not translate",
+        err:"Could not translate", nomic:"Voice not available in this browser", none:"The translation will appear here" }
+};
+const txT = k => (TXL[uiCode()] || TXL.en)[k];
+let txSrc = null, txDst = null, txSync, txRec = null, txRecOn = false, txTimer = null, txBusy = false, txResult = "";
 
+function txOpen() {
+  stopVoice();
+  if (txSync !== touristLang) {   // cambió el idioma elegido en la pantalla principal
+    txSync = touristLang;
+    const f = (touristLang && touristLang.code !== "es") ? touristLang : mainLanguages[0];
+    txSrc = f; txDst = otherLanguages.find(l => l.code === "es");
+    $("txIn").value = ""; txSet("");
+  }
+  txLabels(); txShow();
+  $("txModal").classList.add("open");
+}
+function txClose() {
+  clearTimeout(txTimer); txStopVoice(); txPickClose();
+  $("txModal").classList.remove("open");
+}
+function txLabels() {
+  $("txTitle").textContent = "🔁 " + txT("title");
+  $("txIn").placeholder = txT("ph");
+  $("txPaste").textContent = "📋 " + txT("paste");
+  $("txOther").textContent = "🌐 " + txT("other");
+  $("txGo").textContent = txT("go") + " →";
+  $("txListen").textContent = "🔊 " + txT("listen");
+  $("txCopy").textContent = "📋 " + txT("copy");
+  $("txWa").textContent = "💬 " + txT("wa");
+  $("txPickTitle").textContent = txT("other");
+  $("txOut").dataset.ph = txT("none");
+  txMicUI();
+}
+function txShow() {
+  $("txSrcFlag").textContent = txSrc.flag; $("txSrcName").textContent = txSrc.name;
+  $("txDstFlag").textContent = txDst.flag; $("txDstName").textContent = txDst.name;
+}
+function txSet(text) { txResult = text || ""; $("txOut").textContent = txResult; }
+function txSwap() {
+  txStopVoice(); clearTimeout(txTimer);
+  const a = txSrc; txSrc = txDst; txDst = a;
+  txSet(""); txShow();
+}
+function txPickOpen() {
+  const list = $("txPickList"); list.textContent = "";
+  mainLanguages.concat(otherLanguages.filter(l => l.code !== "es")).forEach(lang => {
+    const d = langRow(lang);
+    d.onclick = () => {
+      if (txSrc.code === "es") txDst = lang; else txSrc = lang;
+      txSet(""); txShow(); txPickClose();
+    };
+    list.append(d);
+  });
+  $("txMain").style.display = "none"; $("txPick").style.display = "";
+}
+function txPickClose() { $("txPick").style.display = "none"; $("txMain").style.display = ""; }
+
+async function txPaste() {
+  try {
+    const s = await navigator.clipboard.readText();
+    if (!s || !s.trim()) { toast(txT("empty")); return; }
+    $("txIn").value = s.trim();
+    txTranslate();
+  } catch (e) { $("txIn").focus(); toast(txT("noclip")); }
+}
+async function txTranslate() {
+  clearTimeout(txTimer); txStopVoice();
+  const text = $("txIn").value.trim();
+  if (!text) { toast(txT("empty")); return; }
+  if (txBusy) return;
+  txBusy = true; $("txGo").disabled = true; txSet("");
+  try {
+    let out = "", key = "";
+    try { key = localLookup(text, txSrc.code); } catch (e) {}
+    if (key) out = txDst.code === "es" ? key : (entryFor(key)[txDst.code] || "");
+    if (!out) out = await tr(text, txSrc.code, txDst.code);
+    txSet(out);
+  } catch (e) {
+    toast(txT(navigator.onLine === false || (e && e.message === "offline") ? "offline" : "err"));
+  } finally { txBusy = false; $("txGo").disabled = false; }
+}
+function txMicUI() {
+  $("txMic").classList.toggle("rec", txRecOn);
+  $("txMic").textContent = "🎤 " + txT(txRecOn ? "stop" : "speak");
+}
+function txVoice() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { toast(txT("nomic")); return; }
+  if (txRecOn) { txStopVoice(); return; }
+  clearTimeout(txTimer);
+  txRec = new SR();
+  txRec.lang = LOCALE[txSrc.code] || "en-US";
+  txRec.continuous = false; txRec.interimResults = false; txRec.maxAlternatives = 1;
+  txRec.onstart = () => { txRecOn = true; txMicUI(); };
+  txRec.onresult = ev => {
+    $("txIn").value = ev.results[0][0].transcript;
+    txStopVoice();
+    clearTimeout(txTimer);
+    txTimer = setTimeout(() => {
+      if ($("txModal").classList.contains("open") && $("txIn").value.trim()) txTranslate();
+    }, 3000);
+  };
+  txRec.onerror = () => txStopVoice();
+  txRec.onend = () => { if (txRecOn) txStopVoice(); };
+  try { txRec.start(); } catch (e) { txStopVoice(); }
+}
+function txStopVoice() {
+  txRecOn = false;
+  if (txRec) { try { txRec.stop(); } catch (e) {} }
+  txMicUI();
+}
+function txListen() { if (txResult) speak(txResult, LOCALE[txDst.code] || "es-MX"); }
+function txCopy() {
+  if (!txResult) { toast(txT("none")); return; }
+  const done = () => toast(txT("copied"));
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txResult).then(done).catch(() => fallbackCopy(txResult, done));
+  } else fallbackCopy(txResult, done);
+}
+function txWhatsapp() {   // envía SOLO la traducción; el contacto se elige dentro de WhatsApp
+  if (!txResult) { toast(txT("none")); return; }
+  const url = "https://wa.me/?text=" + encodeURIComponent(txResult);
+  if (!window.open(url, "_blank")) location.href = url;
+}
+$("txIn").addEventListener("input", () => clearTimeout(txTimer));
 /* ================= MODO FRASES COMERCIALES ================= */
 function openCommercial() {
   $("commercialScreen").classList.add("open");
