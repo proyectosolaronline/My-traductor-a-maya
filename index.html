@@ -250,7 +250,13 @@ body.com-open .tx-fab{display:none}
 .tx-out{margin:12px 0 0}
 .tx-out:empty::before{content:attr(data-ph);color:var(--mut);font-size:15px;font-weight:500}
 .chip.tx-wa{background:#25D366;color:#073b1c;border-color:transparent}
-/* ===== ajustes mobile first ===== */
+#txModal .sheet{height:100dvh;max-height:100dvh;border-radius:0;padding:0 16px calc(20px + env(safe-area-inset-bottom))}
+#txModal .sheet::before{display:none}
+#txModal .sheet-head{position:sticky;top:0;z-index:2;justify-content:flex-start;background:var(--bg);margin:0 -16px 10px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
+#txModal .tx-in{min-height:130px}
+#txModal .tx-row{display:grid;grid-template-columns:repeat(3,1fr)}
+#txModal .tx-row .chip{height:auto;min-height:52px;padding:6px;justify-content:center;text-align:center;line-height:1.2}
+  /* ===== ajustes mobile first ===== */
 .flag-card,.cat-tile,.lang-option{cursor:pointer}
 body:not(.offline) #screenHome{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
 /* banner con foto */
@@ -420,8 +426,7 @@ body:not(.offline) #screenHome{padding-bottom:calc(14px + env(safe-area-inset-bo
 <div class="sheet-ov" id="txModal" onclick="if(event.target===this)txClose()">
   <div class="sheet" onclick="event.stopPropagation()">
     <div id="txMain">
-      <div class="sheet-head"><h3 id="txTitle"></h3><button class="icon-btn" onclick="txClose()">✕</button></div>
-      <div class="tx-langs">
+            <div class="sheet-head"><button class="icon-btn" onclick="txClose()" aria-label="Regresar">←</button><h3 id="txTitle"></h3></div><div class="tx-langs">
         <div class="tx-lang"><span id="txSrcFlag"></span><span id="txSrcName"></span></div>
         <button class="tx-swap" onclick="txSwap()">⇄</button>
         <div class="tx-lang"><span id="txDstFlag"></span><span id="txDstName"></span></div>
@@ -441,8 +446,7 @@ body:not(.offline) #screenHome{padding-bottom:calc(14px + env(safe-area-inset-bo
       </div>
     </div>
     <div id="txPick" style="display:none">
-      <div class="sheet-head"><h3 id="txPickTitle"></h3><button class="icon-btn" onclick="txPickClose()">↩</button></div>
-      <div id="txPickList"></div>
+            <div class="sheet-head"><button class="icon-btn" onclick="txPickClose()" aria-label="Regresar">←</button><h3 id="txPickTitle"></h3></div><div id="txPickList"></div>
     </div>
   </div>
 </div>
@@ -911,12 +915,10 @@ function txOpen() {
     $("txIn").value = ""; txSet("");
   }
   txLabels(); txShow();
-  $("txModal").classList.add("open");
+ 
+    $("txModal").classList.add("open"); history.pushState({ tx: "main" }, "");
 }
-function txClose() {
-  clearTimeout(txTimer); txStopVoice(); txPickClose();
-  $("txModal").classList.remove("open");
-}
+function txClose() { txBack(); }
 function txLabels() {
   $("txTitle").textContent = "🔁 " + txT("title");
   $("txIn").placeholder = txT("ph");
@@ -950,10 +952,9 @@ function txPickOpen() {
     };
     list.append(d);
   });
-  $("txMain").style.display = "none"; $("txPick").style.display = "";
+   $("txMain").style.display = "none"; $("txPick").style.display = ""; history.pushState({ tx: "pick" }, "");
 }
-function txPickClose() { $("txPick").style.display = "none"; $("txMain").style.display = ""; }
-
+function txPickClose() { txBack(); }
 async function txPaste() {
   try {
     const s = await navigator.clipboard.readText();
