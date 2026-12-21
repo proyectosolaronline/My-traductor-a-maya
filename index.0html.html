@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0e4f6b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Traductor Maya — Turista</title>
+<style>
+:root{
+  color-scheme: light dark;
+  --bg:#eef2f0; --surface:#ffffff; --surface-2:#f3f6f5; --ink:#0d2230; --mut:#587079; --line:#d8e2e0;
+  --pri:#0e4f6b; --on-pri:#ffffff; --cenote:#22b5a6; --huipil:#c2255c; --huipil-soft:#fbe9f0; --sun:#f4b63c; --on-sun:#3a2600;
+  --tint:rgba(14,79,107,.10);
+  --font:"Avenir Next","SF Pro Rounded",ui-rounded,-apple-system,"Segoe UI Variable","Segoe UI",Roboto,system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#061318; --surface:#0e2128; --surface-2:#122b34; --ink:#e9f3f2; --mut:#8ba9ae; --line:#1d3b44;
+    --pri:#2bbfb0; --on-pri:#03231f; --huipil:#ff86ad; --huipil-soft:#2b1722; --tint:rgba(43,191,176,.14);
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:var(--font); color:var(--ink); min-height:100dvh; overscroll-behavior:none;
+  background:
+    radial-gradient(900px 420px at 85% -80px, rgba(34,181,166,.16), transparent 70%),
+    var(--bg);
+  background-attachment:fixed;
+  line-height:1.4; font-size:16px;
+}
+button,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--cenote);outline-offset:2px;border-radius:10px}
+[hidden]{display:none!important}
+
+.ic{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.ic.fill{fill:currentColor;stroke:none}
+[dir="rtl"] .flip{transform:scaleX(-1)}
+
+.app{max-width:520px;margin:0 auto;position:relative}
+.screen{display:none;flex-direction:column;min-height:100dvh;padding:0 16px calc(30px + env(safe-area-inset-bottom))}
+.screen.active{display:flex;animation:enter .22s ease-out}
+@keyframes enter{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* barra superior */
+.bar{
+  position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;
+  margin:0 -16px 6px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;
+  background:linear-gradient(to bottom,var(--bg) 72%,transparent);
+}
+.brand{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.mark{width:40px;height:40px;border-radius:13px;background:var(--pri);color:var(--on-pri);display:grid;place-items:center;flex:none}
+.mark .ic{width:26px;height:26px}
+.brand b{display:block;font-size:16px;font-weight:750;letter-spacing:-.01em;line-height:1.15}
+.brand small{display:block;font-size:12.5px;color:var(--mut);font-weight:500}
+.icon-btn{
+  width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--surface);
+  color:var(--ink);display:grid;place-items:center;flex:none;
+}
+.icon-btn:active{transform:scale(.94)}
+
+/* inicio */
+.hero{
+  position:relative;overflow:hidden;isolation:isolate;margin-top:4px;
+  border-radius:30px;padding:26px 22px 78px;color:#fff;
+  background:linear-gradient(158deg,#126487 0%,#0b4260 55%,#082e43 100%);
+}
+.hero .pyr{position:absolute;inset-inline-end:-22px;bottom:26px;width:210px;height:auto;color:#3fd2c3;opacity:.30;z-index:-1}
+.hero h1{font-size:clamp(34px,10.5vw,48px);line-height:1.05;font-weight:800;letter-spacing:-.035em;min-height:1.1em;transition:opacity .35s ease}
+.hero h1.fade{opacity:0}
+.hero p{margin-top:12px;font-size:16px;color:rgba(255,255,255,.88);max-width:30ch}
+.hero .place{display:block;margin-top:4px;font-size:13.5px;color:rgba(255,255,255,.62)}
+.hero::after{
+  content:"";position:absolute;inset-inline:0;bottom:0;height:30px;z-index:-1;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30'%3E%3Cpath d='M3 27V3h24v17H12v-9h8' fill='none' stroke='rgba(255,255,255,.30)' stroke-width='3' stroke-linecap='square'/%3E%3C/svg%3E") repeat-x 0 100%/30px 30px,
+    rgba(0,0,0,.12);
+  border-top:1px solid rgba(255,255,255,.16);
+}
+.lang-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.flag-card{
+  display:flex;flex-direction:column;gap:3px;text-align:start;padding:14px 14px 13px;
+  border-radius:20px;border:1px solid var(--line);background:var(--surface);color:var(--ink);
+}
+.flag-card:active{transform:scale(.97);background:var(--surface-2)}
+.flag-emoji{font-size:34px;line-height:1.1;margin-bottom:6px}
+.flag-lang{font-size:16.5px;font-weight:720;letter-spacing:-.01em}
+.flag-country{font-size:12.5px;color:var(--mut)}
+.pill-btn{
+  display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:56px;margin-top:12px;
+  border-radius:999px;border:1.5px solid var(--pri);color:var(--pri);background:transparent;font-weight:700;font-size:16px;
+}
+.pill-btn:active{background:var(--tint)}
+
+/* captura */
+.lang-banner{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:20px;border:1px solid var(--line);background:var(--surface)}
+.lang-banner .flag-emoji{font-size:32px;margin:0}
+.lang-banner-info{flex:1;min-width:0}
+.lang-banner-name{font-weight:720;font-size:16px}
+.lang-banner-country{font-size:12.5px;color:var(--mut)}
+.btn-es{padding:9px 15px;border-radius:999px;background:var(--sun);color:var(--on-sun);font-weight:800;font-size:14px}
+.btn-es:active{opacity:.8}
+.input-card{margin-top:12px;border-radius:26px;border:1px solid var(--line);background:var(--surface);padding:16px 18px}
+.input-card textarea{
+  display:block;width:100%;min-height:170px;border:0;outline:0;resize:none;background:transparent;
+  font-size:23px;line-height:1.38;letter-spacing:-.01em;
+}
+.input-card textarea::placeholder{color:var(--mut);opacity:.65}
+.dock{display:flex;gap:10px;margin-top:12px}
+.btn-mic,.btn-main{height:60px;border-radius:20px;display:flex;align-items:center;justify-content:center;gap:9px;font-weight:720;font-size:17px}
+.btn-mic{flex:1;border:1.5px solid var(--line);background:var(--surface);color:var(--ink)}
+.btn-mic.recording{background:var(--huipil);border-color:transparent;color:#fff;animation:pulse 1.1s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(194,37,92,.45)}50%{box-shadow:0 0 0 10px rgba(194,37,92,0)}}
+.btn-main{flex:1.35;background:var(--pri);color:var(--on-pri)}
+.btn-main:active,.btn-mic:active{transform:scale(.97)}
+.btn-main[disabled]{opacity:.55}
+.status{min-height:22px;margin:12px 4px 0;font-size:13.5px;color:var(--mut)}
+.shortcut{
+  display:flex;align-items:center;gap:13px;width:100%;margin-top:auto;padding:14px 16px;text-align:start;
+  border-radius:22px;background:var(--tint);color:var(--ink);font-weight:700;font-size:16px;
+}
+.shortcut .tile{width:44px;height:44px;border-radius:14px;background:var(--sun);color:var(--on-sun);display:grid;place-items:center;flex:none}
+.shortcut span.t{flex:1}
+.shortcut .ic.chev{color:var(--mut);width:20px;height:20px}
+.shortcut:active{transform:scale(.985)}
+.capture-body{display:flex;flex-direction:column;flex:1}
+
+/* resultado */
+.res-card{border-radius:26px;border:1px solid var(--line);background:var(--surface);padding:18px;margin-top:12px}
+.res-card.maya{background:var(--huipil-soft);border-color:transparent;border-inline-start:6px solid var(--huipil)}
+.res-tag{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:700;color:var(--mut)}
+.res-card.maya .res-tag{color:var(--huipil)}
+.res-text{margin:10px 0 16px;font-size:27px;line-height:1.24;font-weight:680;letter-spacing:-.02em;overflow-wrap:anywhere}
+.res-text.empty{font-size:15px;font-weight:500;color:var(--mut);letter-spacing:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{
+  display:inline-flex;align-items:center;gap:7px;height:44px;padding:0 15px;border-radius:999px;
+  border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:650;font-size:14.5px;
+}
+.chip .ic{width:19px;height:19px}
+.chip:active{transform:scale(.96)}
+.chip.pri{background:var(--pri);color:var(--on-pri);border-color:transparent}
+.chip.maya{color:var(--huipil);border-color:color-mix(in srgb,var(--huipil) 40%,transparent)}
+.chip.danger{color:var(--huipil)}
+.manual{margin-top:14px;display:flex;flex-direction:column;gap:10px}
+.manual textarea,.add-box textarea{
+  width:100%;min-height:84px;padding:12px 14px;border-radius:16px;border:1.5px solid var(--line);
+  background:var(--surface);color:var(--ink);font-size:17px;resize:vertical;outline:0;
+}
+.manual textarea:focus,.add-box textarea:focus{border-color:var(--cenote)}
+
+/* hojas inferiores */
+.sheet-ov{position:fixed;inset:0;z-index:100;display:none;align-items:flex-end;justify-content:center;background:rgba(2,12,17,.58);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.sheet-ov.open{display:flex}
+.sheet{
+  width:100%;max-width:520px;max-height:84dvh;overflow:auto;background:var(--bg);color:var(--ink);
+  border-radius:30px 30px 0 0;padding:10px 18px calc(24px + env(safe-area-inset-bottom));
+  animation:up .26s cubic-bezier(.2,.85,.25,1);
+}
+@keyframes up{from{transform:translateY(100%)}to{transform:none}}
+.sheet::before{content:"";display:block;width:44px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 12px}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.sheet h3{font-size:20px;font-weight:760;letter-spacing:-.02em}
+.lang-option{display:flex;align-items:center;gap:13px;padding:11px 10px;border-radius:16px;cursor:pointer}
+.lang-option:active{background:var(--tint)}
+.lang-flag{width:44px;height:44px;border-radius:50%;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;font-size:24px;flex:none}
+.lang-name{font-weight:700;font-size:16px}
+.lang-country{font-size:12.5px;color:var(--mut)}
+.temp-text{padding:16px;border-radius:20px;background:var(--surface);border:1px solid var(--line);font-size:24px;line-height:1.3;font-weight:650;letter-spacing:-.015em;min-height:70px;overflow-wrap:anywhere;margin-bottom:14px}
+.sheet-actions{display:flex;gap:10px}
+.sheet-actions .chip,.sheet-actions .btn-main{flex:1;justify-content:center}
+.sheet-actions .btn-main{height:52px;border-radius:16px;font-size:16px}
+.btn-ghost{background:var(--surface);border:1px solid var(--line);color:var(--ink)}
+.qr-box{background:#fff;border-radius:22px;padding:16px;margin-bottom:12px}
+.qr-box svg{display:block;width:100%;max-width:270px;height:auto;margin:0 auto}
+.qr-url{font-size:13px;color:var(--mut);word-break:break-all;margin-bottom:14px;direction:ltr;text-align:center}
+.hint{font-size:14.5px;color:var(--mut);margin-bottom:12px}
+
+/* frases comerciales */
+.com-screen{position:fixed;inset:0;z-index:90;display:none;overflow-y:auto;background:var(--bg)}
+.com-screen.open{display:block;animation:enter .2s ease-out}
+.com-wrap{max-width:520px;margin:0 auto;padding:0 16px calc(36px + env(safe-area-inset-bottom))}
+.com-title{font-size:30px;font-weight:800;letter-spacing:-.035em;line-height:1.1;margin:8px 0 4px}
+.com-sub{color:var(--mut);font-size:15px;margin-bottom:16px}
+.cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cat-tile{
+  display:flex;flex-direction:column;justify-content:space-between;gap:14px;min-height:118px;padding:16px;text-align:start;
+  border-radius:22px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:720;font-size:15.5px;line-height:1.25;
+}
+.cat-tile .em{font-size:32px;line-height:1}
+.cat-tile:active{transform:scale(.97);background:var(--surface-2)}
+.cat-tile.wide{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;min-height:66px}
+.cat-tile.wide .em{font-size:26px}
+.cat-tile.dash{border-style:dashed;border-color:var(--pri);background:transparent;color:var(--pri)}
+.ph-card{border-radius:24px;border:1px solid var(--line);background:var(--surface);padding:16px 16px 14px;margin-bottom:10px}
+.ph-main{font-size:22px;font-weight:720;letter-spacing:-.02em;line-height:1.2;overflow-wrap:anywhere;margin-bottom:8px}
+.ph-line{display:flex;gap:10px;align-items:baseline;font-size:15px;color:var(--mut);margin-top:3px;overflow-wrap:anywhere}
+.ph-line.maya{color:var(--huipil)}
+.ph-tag{flex:none;min-width:44px;font-size:12.5px;font-weight:750}
+.ph-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.add-box{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.add-box label{font-size:14px;color:var(--mut)}
+.add-box .btn-main{height:54px;border-radius:18px;flex:none}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.back-row{margin-top:8px}
+.empty-note{padding:20px 6px;color:var(--mut);font-size:15px}
+
+/* avisos */
+.toast{
+  position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(8px);
+  background:#0b2b3a;color:#fff;padding:11px 18px;border-radius:999px;font-size:14px;font-weight:650;z-index:300;
+  max-width:90%;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;
+}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.net-banner{
+  display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:95;
+  background:#0b2b3a;color:#fff;border-radius:999px;padding:12px 18px;font-size:14px;font-weight:650;max-width:92%;
+  text-align:center;cursor:pointer;box-shadow:0 8px 24px rgba(3,20,28,.35);border:1px solid rgba(255,255,255,.12);
+}
+body.offline .net-banner{display:block}
+body.offline .screen{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+body.com-open .net-banner{display:none}
+.loading{display:inline-block;width:15px;height:15px;border:2.5px solid var(--line);border-top-color:var(--pri);border-radius:50%;animation:spin .7s linear infinite;vertical-align:-2px;margin-inline-end:8px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+
+/* ===== ajustes mobile first ===== */
+.flag-card,.cat-tile,.lang-option{cursor:pointer}
+body:not(.offline) #screenHome{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+/* banner con foto */
+.hero{margin-top:0;padding:16px 18px 44px;border-radius:24px;display:flex;flex-direction:column;justify-content:flex-end;min-height:150px}
+.hero h1{font-size:clamp(22px,6.4vw,28px);min-height:0;letter-spacing:-.025em}
+.hero p{margin-top:6px;font-size:14px}
+.hero::after{height:22px}
+.hero .pyr{width:120px;bottom:22px}
+.hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.hero.has-img::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,rgba(4,26,38,.8),rgba(4,26,38,.1) 75%)}
+.hero.has-img .pyr{display:none}
+/* las 8 banderas caben sin scroll */
+.lang-grid{flex:1;grid-auto-rows:1fr;gap:8px;margin-top:10px;min-height:0}
+.flag-card{flex-direction:row;align-items:center;gap:10px;padding:8px 12px;border-radius:18px;min-width:0}
+.flag-card .flag-emoji{font-size:30px;margin:0;flex:none}
+.flag-txt{min-width:0;display:flex;flex-direction:column;gap:1px}
+.flag-card .flag-lang{font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.flag-card .flag-country{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill-btn{height:50px;margin-top:10px}
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+<div class="net-banner" id="netBanner" onclick="openCommercial()"></div>
+
+<div class="app">
+
+<!-- ================= PANTALLA 1: ELEGIR IDIOMA ================= -->
+<div class="screen active" id="screenHome">
+  <div class="bar">
+    <div class="brand">
+      <div class="mark">M</div>
+      <div><b>Traductor Maya</b></div>
+    </div>
+  </div>
+  <div class="hero" id="hero">
+    <img class="hero-img" src="chichen-itza.jpg" alt="El Castillo de Kukulcán, Chichén Itzá" onload="this.parentNode.classList.add('has-img')" onerror="this.remove()">
+    <svg class="pyr" viewBox="0 0 210 130" aria-hidden="true"><g fill="currentColor"><rect x="10" y="108" width="190" height="20"/><rect x="30" y="86" width="150" height="20"/><rect x="50" y="64" width="110" height="20"/><rect x="70" y="42" width="70" height="20"/><rect x="88" y="20" width="34" height="20"/></g></svg>
+    <h1>Select your country or language</h1>
+    <p>Chichén Itzá · Artesanías</p>
+  </div>
+  <div class="lang-grid" id="flagsGrid"></div>
+  <button class="pill-btn" onclick="openOtherModal()">🌐 Other languages / countries</button>
+</div>
+
+<!-- ================= PANTALLA 2: CAPTURA ================= -->
+<div class="screen" id="screenCapture">
+  <div class="bar">
+    <div class="brand">
+      <div class="mark">M</div>
+      <div><b>Traductor Maya</b></div>
+    </div>
+    <button class="icon-btn" onclick="goHome()">↩</button>
+  </div>
+  <div class="capture-body">
+    <div class="lang-banner">
+      <div class="flag-emoji" id="bannerFlag"></div>
+      <div class="lang-banner-info">
+        <div class="lang-banner-name" id="bannerName"></div>
+        <div class="lang-banner-country" id="bannerCountry"></div>
+      </div>
+      <button class="btn-es" id="btnEs" onclick="toggleSpanish()">ES</button>
+    </div>
+    <div class="input-card">
+      <textarea id="inputText" rows="3"></textarea>
+    </div>
+    <div class="dock">
+      <button class="btn-mic" id="voiceBtn" onclick="toggleVoice()">🎤 <span id="voiceLbl" data-i18n="speak"></span></button>
+      <button class="btn-main" id="translateBtn" onclick="doTranslate()"><span data-i18n="translate"></span> →</button>
+    </div>
+    <div class="status" id="status"></div>
+    <button class="shortcut" onclick="openCommercial()"><span class="tile">🛒</span><span class="t" data-i18n="trading"></span><span>›</span></button>
+  </div>
+</div>
+
+<!-- ================= PANTALLA 3: RESULTADO ================= -->
+<div class="screen" id="screenResult">
+  <div class="bar">
+    <div class="brand">
+      <div class="mark">M</div>
+      <div><b>Traductor Maya</b></div>
+    </div>
+    <button class="icon-btn" onclick="backToCapture()">↩</button>
+  </div>
+  <div class="capture-body">
+    <div class="res-card">
+      <div class="res-tag" data-i18n="spanish"></div>
+      <div class="res-text empty" id="resultEs">...</div>
+      <div class="chips">
+        <button class="chip pri" onclick="speakText('resultEs')">🔊 <span data-i18n="listen"></span></button>
+        <button class="chip" onclick="copyText('resultEs')">📋 <span data-i18n="copy"></span></button>
+        <button class="chip" onclick="otherLangFromBlock('resultEs')">🌐 <span data-i18n="otherLang"></span></button>
+      </div>
+    </div>
+    <div class="res-card maya">
+      <div class="res-tag">Maya Yucateco</div>
+      <div class="res-text empty" id="resultMaya">...</div>
+      <div class="chips">
+        <button class="chip pri" onclick="speakText('resultMaya')">🔊 <span data-i18n="listen"></span></button>
+        <button class="chip" onclick="copyText('resultMaya')">📋 <span data-i18n="copy"></span></button>
+        <button class="chip" onclick="otherLangFromBlock('resultMaya')">🌐 <span data-i18n="otherLang"></span></button>
+      </div>
+    </div>
+    <button class="shortcut" style="margin-top:16px" onclick="openCommercial()"><span class="tile">🛒</span><span class="t" data-i18n="trading"></span><span>›</span></button>
+  </div>
+</div>
+</div>
+
+<!-- ===== MODO FRASES COMERCIALES (funciona sin internet) ===== -->
+<div class="com-screen" id="commercialScreen">
+  <div class="com-wrap">
+    <div class="bar">
+      <div class="brand">
+        <div class="mark">M</div>
+        <div><b data-i18n="trading"></b></div>
+      </div>
+      <button class="icon-btn" onclick="closeCommercial()">↩</button>
+    </div>
+    <div id="comContent"></div>
+  </div>
+</div>
+
+<!-- ===== MODALES ===== -->
+<div class="sheet-ov" id="otherModal" onclick="closeOtherModal(event)">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-head">
+      <h3>Other languages / countries</h3>
+      <button class="icon-btn" onclick="closeOtherModal()">↩</button>
+    </div>
+    <div id="otherList"></div>
+  </div>
+</div>
+
+<div class="sheet-ov" id="blockLangModal" onclick="closeBlockLang(event)">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-head">
+      <h3 data-i18n="otherLang"></h3>
+      <button class="icon-btn" onclick="closeBlockLang()">↩</button>
+    </div>
+    <div id="blockLangList"></div>
+  </div>
+</div>
+
+<div class="sheet-ov" id="tempResultModal" onclick="closeTempResult(event)">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-head"><h3 id="tempResultTitle"></h3></div>
+    <div class="temp-text" id="tempResultText"></div>
+    <div class="sheet-actions">
+      <button class="chip" onclick="speakTempResult()">🔊 <span data-i18n="listen"></span></button>
+      <button class="chip" onclick="closeTempResult()">↩ <span data-i18n="back"></span></button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet-ov" id="netModal" onclick="if(event.target===this)closeNetPrompt()">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-head"><h3 id="netText"></h3></div>
+    <div class="sheet-actions">
+      <button class="btn-main" id="netYes">✓ <span data-i18n="yes"></span></button>
+      <button class="btn-main btn-ghost" id="netNo">✗ <span data-i18n="no"></span></button>
+    </div>
+  </div>
+</div>
+
+<script src="frases-db.js"></script>
+<script src="i18n.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+
+/* ================= IDIOMAS ================= */
+const mainLanguages = [
+  { code: "en", name: "English", country: "United States", flag: "🇺🇸" },
+  { code: "fr", name: "Français", country: "France", flag: "🇫🇷" },
+  { code: "de", name: "Deutsch", country: "Deutschland", flag: "🇩🇪" },
+  { code: "ja", name: "日本語", country: "日本", flag: "🇯🇵" },
+  { code: "ko", name: "한국어", country: "대한민국", flag: "🇰🇷" },
+  { code: "hi", name: "हिन्दी", country: "भारत", flag: "🇮🇳" },
+  { code: "zh-CN", name: "中文", country: "中国", flag: "🇨🇳" },
+  { code: "ru", name: "Русский", country: "Россия", flag: "🇷🇺" }
+];
+const otherLanguages = [
+  { code: "es", name: "Español", country: "México", flag: "🇲🇽" },
+  { code: "yua", name: "Maya Yucateco", country: "México (Yucatán)", flag: "🇲🇽" },
+  { code: "pt", name: "Português", country: "Brasil", flag: "🇧🇷" },
+  { code: "it", name: "Italiano", country: "Italia", flag: "🇮🇹" },
+  { code: "ar", name: "العربية", country: "السعودية", flag: "🇸🇦" },
+  { code: "nl", name: "Nederlands", country: "Nederland", flag: "🇳🇱" },
+  { code: "sv", name: "Svenska", country: "Sverige", flag: "🇸🇪" },
+  { code: "tr", name: "Türkçe", country: "Türkiye", flag: "🇹🇷" }
+];
+// Un mismo código sirve para reconocimiento de voz y para leer en voz alta.
+const LOCALE = {
+  en: "en-US", fr: "fr-FR", de: "de-DE", ja: "ja-JP", ko: "ko-KR", hi: "hi-IN",
+  "zh-CN": "zh-CN", ru: "ru-RU", es: "es-MX", yua: "es-MX", pt: "pt-BR",
+  it: "it-IT", ar: "ar-SA", nl: "nl-NL", sv: "sv-SE", tr: "tr-TR"
+};
+
+/* Categorías del modo comercial (todas las frases existen en FRASES_DB) */
+const CATEGORIES = [
+  { key: "catShop", icon: "🛒", phrases: [
+    "¿Cuánto cuesta?", "¿Qué es esto?", "¿Es hecho a mano?", "¿De qué material está hecho?",
+    "¿Puede bajar el precio?", "¿Tiene otro color?", "¿Acepta tarjeta?", "¿Cuánto pesa?" ] },
+  { key: "catGreet", icon: "👋", phrases: [
+    "Hola", "Buenos días", "Buenas tardes", "Buenas noches", "Adiós", "Por favor",
+    "Muchas gracias", "Sí", "No", "Perdón", "¿Cómo estás?", "Bien", "Mal", "Mucho gusto" ] },
+  { key: "catBasic", icon: "🚻", phrases: [
+    "Agua", "Comida", "¿Dónde está el baño?", "Ayuda", "Necesito ayuda",
+    "No entiendo", "¿Puede repetir?", "¿Habla inglés?" ] },
+  { key: "catCraft", icon: "🎨", phrases: [
+    "¿Qué artesanía es esta?", "¿De qué región es?", "¿Quién lo hizo?", "¿Cuánto tiempo tardó?",
+    "¿Es de barro?", "¿Es de madera?", "¿Es de tela?", "¿Es de piedra?", "¿Es de plata?" ] },
+  { key: "catPay", icon: "💳", phrases: [
+    "¿Dónde puedo pagar?", "¿Hay cajero?", "¿Dónde está el taxi?", "¿Cuánto cuesta el taxi?",
+    "¿Dónde está el autobús?", "¿Me puede llamar un taxi?" ] }
+];
+
+/* ================= ESTADO ================= */
+let touristLang = null;   // idioma elegido al inicio: define TODA la interfaz
+let currentLang = null;   // idioma en el que se escribe/habla (puede cambiar a ES)
+let recognition = null, isRecording = false, autoTimer = null, busy = false;
+let blockSourceId = null, tempLangCode = "es", netKind = null;
+
+/* ================= TEXTOS (i18n) ================= */
+function uiCode() {
+  const c = touristLang ? touristLang.code : "en";
+  return c === "yua" ? "es" : c;
+}
+function t(key, vars) {
+  const I = window.I18N || {};
+  let s = (I[uiCode()] && I[uiCode()][key]) || (I.en && I.en[key]) || key;
+  if (vars) for (const k in vars) s = s.replace("{" + k + "}", vars[k]);
+  return s;
+}
+function applyI18n() {
+  const code = uiCode();
+  document.body.dir = code === "ar" ? "rtl" : "ltr";
+  document.documentElement.lang = code;
+  document.querySelectorAll("[data-i18n]").forEach(n => { n.textContent = t(n.dataset.i18n); });
+  if (currentLang) refreshCaptureTexts();
+  updateNetState();
+}
+function refreshCaptureTexts() {
+  $("inputText").placeholder = t("writeSpeak", { lang: currentLang.name }) + "...";
+}
+
+/* ================= UTILIDADES ================= */
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+function setStatus(msg) { $("status").textContent = msg; }
+function toast(msg) {
+  const e = $("toast");
+  e.textContent = msg; e.classList.add("show");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => e.classList.remove("show"), 2600);
+}
+function langRow(lang) {
+  const d = el("div", "lang-option");
+  d.append(el("div", "lang-flag", lang.flag));
+  const info = el("div", "lang-info");
+  info.append(el("div", "lang-name", lang.name), el("div", "lang-country", lang.country));
+  d.append(info);
+  return d;
+}
+
+/* ================= BASE LOCAL DE FRASES ================= */
+function DB() { return window.FRASES_DB || {}; }
+function userDB() {
+  try { return JSON.parse(localStorage.getItem("frasesUsuario")) || {}; } catch (e) { return {}; }
+}
+function saveUserDB(o) {
+  try { localStorage.setItem("frasesUsuario", JSON.stringify(o)); } catch (e) {}
+  idx = null;
+}
+function entryFor(es) { return Object.assign({}, userDB()[es] || {}, DB()[es] || {}); }
+
+function norm(s) {
+  return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[¿?¡!.,;:…。、？！"'’]/g, "").replace(/\s+/g, " ").trim();
+}
+let idx = null; // idioma -> Map(texto normalizado -> frase en español)
+function buildIndex() {
+  idx = {};
+  const all = Object.assign({}, userDB(), DB());
+  for (const es in all) {
+    (idx.es = idx.es || new Map()).set(norm(es), es);
+    for (const code in all[es]) {
+      if (!all[es][code]) continue;
+      (idx[code] = idx[code] || new Map()).set(norm(all[es][code]), es);
+    }
+  }
+}
+function localLookup(text, from) {
+  if (!idx) buildIndex();
+  return (idx[from] && idx[from].get(norm(text))) || null;
+}
+
+/* ================= TRADUCCIÓN (local -> caché -> red) ================= */
+async function pedir(q, de, a) {
+  const c = new AbortController();
+  const reloj = setTimeout(() => c.abort(), 8000);
+  try {
+    const r = await fetch(
+      "https://translate.googleapis.com/translate_a/single?client=gtx&sl=" +
+      de + "&tl=" + a + "&dt=t&q=" + encodeURIComponent(q), { signal: c.signal });
+    if (!r.ok) throw new Error(r.status);
+    const d = await r.json();
+    return d[0].map(x => x[0] || "").join("");
+  } finally { clearTimeout(reloj); }
+}
+const CK = "trCache";
+function cGet(k) {
+  try { return (JSON.parse(localStorage.getItem(CK)) || {})[k] || ""; } catch (e) { return ""; }
+}
+function cSet(k, v) {
+  try {
+    const o = JSON.parse(localStorage.getItem(CK)) || {};
+    o[k] = v;
+    const keys = Object.keys(o);
+    if (keys.length > 400) keys.slice(0, keys.length - 400).forEach(x => delete o[x]);
+    localStorage.setItem(CK, JSON.stringify(o));
+  } catch (e) {}
+}
+async function tr(text, from, to) {
+  if (from === to) return text;
+  const k = from + "|" + to + "|" + text;
+  const c = cGet(k);
+  if (c) return c;
+  if (navigator.onLine === false) throw new Error("offline");
+  const r = await pedir(text, from, to);
+  if (!r || !r.trim()) throw new Error("empty");
+  cSet(k, r);
+  return r;
+}
+// Devuelve {es, maya, mayaOk}. Lanza error si no se pudo obtener el español.
+async function translateInput(text, from) {
+  let es = "", maya = "", mayaOk = true;
+  const key = localLookup(text, from);
+  if (key) {
+    es = key; maya = entryFor(key).yua || "";
+  } else {
+    es = from === "es" ? text : await tr(text, from, "es");
+  }
+  if (!maya) {
+    if (from === "yua") maya = text;
+    else {
+      const k2 = localLookup(es, "es");
+      maya = (k2 && entryFor(k2).yua) || "";
+      if (!maya) { try { maya = await tr(es, "es", "yua"); } catch (e) { mayaOk = false; } }
+    }
+  }
+  return { es, maya, mayaOk };
+}
+
+/* ================= VOZ: LEER EN VOZ ALTA ================= */
+let voicesLoaded = false;
+function initVoices() {
+  return new Promise(resolve => {
+    if (voicesLoaded && speechSynthesis.getVoices().length) { resolve(speechSynthesis.getVoices()); return; }
+    const check = () => {
+      const v = speechSynthesis.getVoices();
+      if (v.length) { voicesLoaded = true; resolve(v); }
+    };
+    check();
+    speechSynthesis.addEventListener("voiceschanged", check, { once: true });
+    setTimeout(() => { voicesLoaded = true; resolve(speechSynthesis.getVoices()); }, 1500);
+  });
+}
+async function speak(text, locale) {
+  if (!text || !window.speechSynthesis) return;
+  const voices = await initVoices();
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = locale; u.rate = 0.9;
+  const pre = locale.split("-")[0];
+  const v = voices.find(x => x.lang.replace("_", "-") === locale)
+         || voices.find(x => x.lang.replace("_", "-").startsWith(pre));
+  if (v) u.voice = v; else toast(t("voiceNoTTS"));
+  speechSynthesis.speak(u);
+}
+
+/* ================= INICIO / NAVEGACIÓN ================= */
+function init() {
+  buildFlags();
+  checkSpeechSupport();
+  $("inputText").addEventListener("input", () => clearTimeout(autoTimer));
+  applyI18n();
+  if (navigator.onLine === false) showNetPrompt("off");
+  if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
+}
+function buildFlags() {
+  const grid = $("flagsGrid");
+  grid.textContent = "";
+  mainLanguages.forEach(lang => {
+    const card = el("div", "flag-card");
+    const tx = el("div", "flag-txt"); tx.append(el("div", "flag-lang", lang.name), el("div", "flag-country", lang.country));
+    card.append(el("div", "flag-emoji", lang.flag), tx);
+    card.onclick = () => selectLanguage(lang);
+    grid.append(card);
+  });
+}
+function buildOtherList() {
+  const list = $("otherList");
+  list.textContent = "";
+  otherLanguages.forEach(lang => {
+    const d = langRow(lang);
+    d.onclick = () => { closeOtherModal(); selectLanguage(lang); };
+    list.append(d);
+  });
+}
+function selectLanguage(lang) {
+  touristLang = lang;
+  applyI18n();
+  setInputLang(lang);
+  $("inputText").value = "";
+  setStatus(t("writeSpeak", { lang: lang.name }));
+  $("screenHome").classList.remove("active");
+  $("screenCapture").classList.add("active");
+}
+function setInputLang(l) {
+  currentLang = l;
+  $("bannerFlag").textContent = l.flag;
+  $("bannerName").textContent = l.name;
+  $("bannerCountry").textContent = l.country;
+  $("btnEs").textContent = (l.code === "es" && touristLang && touristLang.code !== "es") ? touristLang.flag : "ES";
+  refreshCaptureTexts();
+  setStatus(t("writeSpeak", { lang: l.name }));
+}
+function toggleSpanish() {
+  stopVoice();
+  const es = otherLanguages.find(l => l.code === "es");
+  setInputLang(currentLang.code === "es" ? touristLang : es);
+}
+function goHome() {
+  stopVoice(); clearTimeout(autoTimer);
+  touristLang = null; currentLang = null;
+  applyI18n();
+  $("screenCapture").classList.remove("active");
+  $("screenHome").classList.add("active");
+}
+function backToCapture() {
+  clearTimeout(autoTimer);
+  $("screenResult").classList.remove("active");
+  $("screenCapture").classList.add("active");
+}
+function openOtherModal() { buildOtherList(); $("otherModal").classList.add("open"); }
+function closeOtherModal(e) {
+  if (e && e.target !== e.currentTarget) return;
+  $("otherModal").classList.remove("open");
+}
+
+/* ================= TRADUCIR ================= */
+async function doTranslate() {
+  if (busy) return;
+  clearTimeout(autoTimer);
+  const input = $("inputText").value.trim();
+  if (!input) { setStatus(t("writeFirst")); return; }
+  busy = true; $("translateBtn").disabled = true;
+  $("status").textContent = "";
+  const sp = el("span", "loading");
+  $("status").append(sp, document.createTextNode(t("translating")));
+  try {
+    const r = await translateInput(input, currentLang.code);
+    showResult(r.es, r.maya);
+  } catch (e) {
+    setStatus(t("noConn"));
+  } finally {
+    busy = false; $("translateBtn").disabled = false;
+  }
+}
+function showResult(es, maya) {
+  const eEs = $("resultEs"), eMa = $("resultMaya");
+  eEs.textContent = es; eEs.classList.remove("empty");
+  if (maya) {
+    eMa.textContent = maya; eMa.classList.remove("empty"); delete eMa.dataset.na;
+  } else {
+    eMa.textContent = t("mayaNA"); eMa.classList.add("empty"); eMa.dataset.na = "1";
+  }
+  setStatus(t("writeSpeak", { lang: currentLang.name }));
+  $("screenCapture").classList.remove("active");
+  $("screenResult").classList.add("active");
+}
+
+/* ================= "OTRO IDIOMA" DESDE UN BLOQUE ================= */
+function otherLangFromBlock(blockId) {
+  blockSourceId = blockId;
+  const list = $("blockLangList");
+  list.textContent = "";
+  mainLanguages.concat(otherLanguages.filter(l => l.code !== "yua")).forEach(lang => {
+    const d = langRow(lang);
+    d.onclick = () => { closeBlockLang(); translateBlockTo(lang); };
+    list.append(d);
+  });
+  $("blockLangModal").classList.add("open");
+}
+function closeBlockLang(e) {
+  if (e && e.target !== e.currentTarget) return;
+  $("blockLangModal").classList.remove("open");
+}
+// Siempre parte del bloque en español (el maya es una traducción de ese texto).
+async function translateBlockTo(lang) {
+  const esEl = $("resultEs");
+  const esText = esEl.textContent.trim();
+  if (!esText || esEl.classList.contains("empty")) return;
+  tempLangCode = lang.code;
+  $("tempResultTitle").textContent = lang.name + " " + lang.flag;
+  const box = $("tempResultText");
+  box.dataset.ok = "";
+  box.textContent = "";
+  box.append(el("span", "loading"), document.createTextNode(t("translating")));
+  $("tempResultModal").classList.add("open");
+  let out = "", ok = true;
+  try {
+    if (lang.code === "es") out = esText;
+    else {
+      const k = localLookup(esText, "es");
+      out = (k && entryFor(k)[lang.code]) || await tr(esText, "es", lang.code);
+    }
+  } catch (e) { ok = false; out = t("noConn"); }
+  box.textContent = out;
+  box.dataset.ok = ok ? "1" : "";
+}
+function closeTempResult(e) {
+  if (e && e.target !== e.currentTarget) return;
+  $("tempResultModal").classList.remove("open");
+}
+function speakTempResult() {
+  const box = $("tempResultText");
+  if (!box.dataset.ok) return;
+  speak(box.textContent, LOCALE[tempLangCode] || "es-MX");
+}
+
+/* ================= VOZ: DICTADO ================= */
+function checkSpeechSupport() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    const btn = $("voiceBtn");
+    btn.disabled = true;
+    $("voiceLbl").dataset.i18n = "voiceUnsupported";
+  }
+}
+function setVoiceUI(rec) {
+  $("voiceBtn").classList.toggle("recording", rec);
+  const lbl = $("voiceLbl");
+  if ($("voiceBtn").disabled) return;
+  lbl.dataset.i18n = rec ? "stop" : "speak";
+  lbl.textContent = t(lbl.dataset.i18n);
+}
+function toggleVoice() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return;
+  if (isRecording) { stopVoice(); return; }
+  clearTimeout(autoTimer);
+  recognition = new SR();
+  recognition.lang = LOCALE[currentLang.code] || "en-US";
+  recognition.continuous = false;
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+  recognition.onstart = () => { isRecording = true; setVoiceUI(true); setStatus(t("listening")); };
+  recognition.onresult = ev => {
+    $("inputText").value = ev.results[0][0].transcript;
+    setStatus(t("recognized"));
+    stopVoice();
+    clearTimeout(autoTimer);
+    autoTimer = setTimeout(() => {
+      if ($("screenCapture").classList.contains("active") && $("inputText").value.trim()) doTranslate();
+    }, 3000);
+  };
+  recognition.onerror = ev => { setStatus(t("voiceError") + ": " + ev.error); stopVoice(); };
+  recognition.onend = () => { if (isRecording) stopVoice(); };
+  try { recognition.start(); } catch (e) { stopVoice(); }
+}
+function stopVoice() {
+  isRecording = false;
+  if (recognition) { try { recognition.stop(); } catch (e) {} }
+  setVoiceUI(false);
+}
+
+/* ================= ESCUCHAR / COPIAR ================= */
+function speakText(id) {
+  const e = $(id);
+  if (e.classList.contains("empty") || e.dataset.na) return;
+  speak(e.textContent, "es-MX"); // el maya no tiene voz: se lee con voz en español
+}
+function copyText(id) {
+  const e = $(id);
+  if (e.classList.contains("empty") || e.dataset.na) return;
+  const txt = e.textContent;
+  const done = () => toast(t("copied"));
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(done).catch(() => fallbackCopy(txt, done));
+  } else fallbackCopy(txt, done);
+}
+function fallbackCopy(txt, done) {
+  const ta = el("textarea"); ta.value = txt;
+  ta.style.cssText = "position:fixed;opacity:0;";
+  document.body.append(ta); ta.select();
+  try { document.execCommand("copy"); done(); } catch (e) {}
+  ta.remove();
+}
+
+/* ================= MODO FRASES COMERCIALES ================= */
+function openCommercial() {
+  $("commercialScreen").classList.add("open");
+  document.body.classList.add("com-open");
+  $("commercialScreen").scrollTop = 0;
+  renderCategories();
+}
+function closeCommercial() {
+  $("commercialScreen").classList.remove("open");
+  document.body.classList.remove("com-open");
+}
+function comReset(title, sub) {
+  const c = $("comContent");
+  c.textContent = "";
+  c.append(el("div", "com-title", title), el("div", "com-sub", sub));
+  $("commercialScreen").scrollTop = 0;
+  return c;
+}
+function renderCategories() {
+  const c = comReset(t("selectCat"), "Chichén Itzá · Artesanías");
+  const grid = el("div", "cat-grid");
+  const tile = (icon, label, cls, fn) => {
+    const b = el("button", cls);
+    b.append(el("span", "em", icon), document.createTextNode(label));
+    b.onclick = fn;
+    grid.append(b);
+  };
+  CATEGORIES.forEach(cat => tile(cat.icon, t(cat.key), "cat-tile", () => renderPhrases(cat.key)));
+  tile("⭐", t("catMine"), "cat-tile", () => renderPhrases("catMine"));
+  tile("➕", t("addPhrase"), "cat-tile wide dash", renderAddPhrase);
+  c.append(grid);
+}
+function renderPhrases(catKey) {
+  const isMine = catKey === "catMine";
+  const cat = CATEGORIES.find(x => x.key === catKey);
+  const c = comReset((cat ? cat.icon : "⭐") + " " + t(catKey), "");
+  const keys = isMine ? Object.keys(userDB()).filter(k => !DB()[k]) : cat.phrases;
+  if (!keys.length) c.append(el("div", "com-sub", t("noMine")));
+  keys.forEach(k => c.append(phraseCard(k, isMine)));
+  const back = el("button", "chip back-row", "↩ " + t("back"));
+  back.onclick = renderCategories;
+  c.append(back);
+}
+function phraseCard(key, backfillMissing) {
+  const code = uiCode();
+  const e = entryFor(key);
+  const card = el("div", "ph-card");
+  // Frase principal en el idioma del turista (en español si es "es"/maya)
+  const main = el("div", "ph-main", code === "es" ? key : (e[code] || key));
+  card.append(main);
+  if (code !== "es") {
+    const l = el("div", "ph-line");
+    l.append(el("span", "ph-tag", "ES"), document.createTextNode(key));
+    card.append(l);
+  }
+  const ml = el("div", "ph-line maya");
+  const mSpan = el("span", "", e.yua || "—");
+  ml.append(el("span", "ph-tag", "Maya"), mSpan);
+  card.append(ml);
+
+  const btns = el("div", "ph-btns");
+  const bEs = el("button", "chip", "🔊 ES");
+  bEs.onclick = () => speak(key, "es-MX");
+  const bMa = el("button", "chip maya", "🔊 Maya");
+  bMa.onclick = () => { const y = entryFor(key).yua; if (y) speak(y, "es-MX"); };
+  btns.append(bEs, bMa);
+  card.append(btns);
+
+  if (backfillMissing) backfillUser(key, code, main, mSpan);
+  return card;
+}
+// Frases propias: si hay internet, completa la traducción que falte y la guarda.
+async function backfillUser(key, code, mainEl, mayaEl) {
+  if (navigator.onLine === false) return;
+  const got = {};
+  try {
+    const e = entryFor(key);
+    if (code !== "es" && !e[code]) { got[code] = await tr(key, "es", code); mainEl.textContent = got[code]; }
+    if (!e.yua) { got.yua = await tr(key, "es", "yua"); mayaEl.textContent = got.yua; }
+  } catch (x) {}
+  if (Object.keys(got).length) {
+    const u = userDB();
+    u[key] = Object.assign(u[key] || { es: key }, got);
+    saveUserDB(u);
+  }
+}
+function renderAddPhrase() {
+  const c = comReset("➕ " + t("addPhrase"), "");
+  const box = el("div", "add-box");
+  const lab = el("label", "", t("phraseEs"));
+  const ta = el("textarea"); ta.placeholder = t("phraseHint");
+  const save = el("button", "btn-main", t("save"));
+  box.append(lab, ta, save);
+  const back = el("button", "chip back-row", "↩ " + t("back"));
+  back.onclick = renderCategories;
+  c.append(box, back);
+  save.onclick = () => {
+    const es = ta.value.trim();
+    if (!es) return;
+    const u = userDB();
+    u[es] = u[es] || { es };
+    saveUserDB(u);
+    toast(t("saved"));
+    renderPhrases("catMine");
+  };
+}
+
+/* ================= ESTADO DE RED ================= */
+function updateNetState() {
+  const off = navigator.onLine === false;
+  document.body.classList.toggle("offline", off);
+  $("netBanner").textContent = "📴 " + t("offBanner");
+}
+function showNetPrompt(kind) {
+  const comOpen = $("commercialScreen").classList.contains("open");
+  if (kind === "off" && comOpen) return;   // ya está en frases comerciales
+  if (kind === "on" && !comOpen) return;   // no estaba usándolas
+  netKind = kind;
+  $("netText").textContent = (kind === "off" ? "📴 " : "🌐 ") + t(kind === "off" ? "offPrompt" : "onPrompt");
+  $("netModal").classList.add("open");
+}
+function closeNetPrompt() { $("netModal").classList.remove("open"); }
+$("netYes").onclick = () => {
+  closeNetPrompt();
+  if (netKind === "off") { openCommercial(); return; }
+  closeCommercial();
+  if (currentLang && $("screenCapture").classList.contains("active") && $("inputText").value.trim()) doTranslate();
+};
+$("netNo").onclick = closeNetPrompt;
+window.addEventListener("offline", () => { updateNetState(); showNetPrompt("off"); });
+window.addEventListener("online", () => { updateNetState(); showNetPrompt("on"); });
+
+init();
+</script>
+</body>
+</html>
