@@ -977,13 +977,18 @@ window.addEventListener("online", () => { updateNetState(); showNetPrompt("on");
 
 init();
 </script>
-  <!-- ===== CUADRITO FLOTANTE: CÓDIGO QR + DIRECTORIO (pegar antes de </body> en el index del traductor) ===== -->
+<!-- ===== CUADRITO FLOTANTE: CÓDIGO QR + DIRECTORIO (pegar antes de </body> en el index del traductor) ===== -->
 <style id="qrx-css">
-.qrx-fab{position:fixed;right:0;top:46%;z-index:85;width:132px;display:flex;flex-direction:column;overflow:hidden;border-radius:18px 0 0 18px;background:var(--pri,#0e4f6b);box-shadow:0 8px 24px rgba(0,0,0,.28);transform:translateX(110%);visibility:hidden;transition:transform .35s ease,visibility 0s .35s}
+.qrx-fab{position:fixed;right:0;bottom:0;z-index:85;display:flex;flex-direction:column;align-items:flex-end;max-width:calc(100vw - 8px);transform:translateX(110%);visibility:hidden;transition:transform .35s ease,visibility 0s .35s}
 .qrx-fab.show{transform:translateX(0);visibility:visible;transition:transform .35s ease,visibility 0s}
-.qrx-f{display:flex;flex-direction:column;align-items:center;gap:3px;padding:11px 8px;background:none;border:0;color:var(--on-pri,#fff);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:12.5px;font-weight:650;line-height:1.2;text-align:center;text-decoration:none;cursor:pointer}
-.qrx-f+.qrx-f{border-top:1px solid rgba(255,255,255,.3)}
-.qrx-ic{font-size:22px;line-height:1}
+.qrx-f{display:flex;flex-direction:row;align-items:center;gap:8px;max-width:100%;padding:11px 14px 11px 13px;background:var(--pri,#0e4f6b);border:0;color:var(--on-pri,#fff);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:13.5px;font-weight:650;line-height:1.2;white-space:nowrap;text-decoration:none;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.26);transform-origin:right center}
+.qrx-f span:last-child{overflow:hidden;text-overflow:ellipsis}
+.qrx-f:first-child{border-radius:16px 0 0 0;padding:11px 12px}
+.qrx-f+.qrx-f{width:140px;padding-bottom:calc(11px + env(safe-area-inset-bottom));white-space:normal;font-size:12.5px;text-align:start;overflow-wrap:anywhere;hyphens:auto;border-radius:0 0 0 16px;border-top:1px solid rgba(255,255,255,.3)}
+.qrx-ic{font-size:18px;line-height:1;flex:none}
+.qrx-fab.show .qrx-f{animation:qrx-pulso .75s ease-in-out 4}
+@keyframes qrx-pulso{0%,100%{transform:scale(1)}40%{transform:scale(1.07)}}
+@media (prefers-reduced-motion:reduce){.qrx-fab.show .qrx-f{animation:none}}
 .qrx-ov{position:fixed;inset:0;z-index:120;display:none;align-items:flex-end;justify-content:center;background:rgba(2,12,17,.58)}
 .qrx-ov.open{display:flex}
 .qrx-sheet{width:100%;max-width:520px;max-height:88dvh;overflow:auto;background:var(--bg,#fff);color:var(--ink,#111);border-radius:30px 30px 0 0;padding:14px 18px calc(22px + env(safe-area-inset-bottom));text-align:center;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -1035,7 +1040,7 @@ init();
     es:['Código QR','Directorio de negocios Yucatán','Compartir por código QR','Escanea el código con la cámara del celular para abrir la app.','Imprimir','Ver directorio','Cerrar'],
     en:['QR code','Yucatán business directory','Share by QR code','Scan the code with your phone camera to open the app.','Print','Open directory','Close'],
     fr:['Code QR','Annuaire des entreprises du Yucatán','Partager par code QR','Scannez le code avec l’appareil photo de votre téléphone pour ouvrir l’application.','Imprimer','Ouvrir l’annuaire','Fermer'],
-    de:['QR-Code','Unternehmens­verzeichnis Yucatán','Per QR-Code teilen','Scannen Sie den Code mit der Handykamera, um die App zu öffnen.','Drucken','Verzeichnis öffnen','Schließen'],
+    de:['QR-Code','Unternehmensverzeichnis Yucatán','Per QR-Code teilen','Scannen Sie den Code mit der Handykamera, um die App zu öffnen.','Drucken','Verzeichnis öffnen','Schließen'],
     ja:['QRコード','ユカタンのビジネスディレクトリ','QRコードで共有','スマホのカメラでコードを読み取ると、アプリが開きます。','印刷','ディレクトリを開く','閉じる'],
     ko:['QR 코드','유카탄 업체 디렉터리','QR 코드로 공유','휴대폰 카메라로 코드를 스캔하면 앱이 열립니다.','인쇄','디렉터리 열기','닫기'],
     hi:['QR कोड','यूकाटन व्यवसाय निर्देशिका','QR कोड से शेयर करें','ऐप खोलने के लिए फ़ोन के कैमरे से कोड स्कैन करें।','प्रिंट करें','निर्देशिका खोलें','बंद करें'],
@@ -1115,6 +1120,8 @@ init();
   new MutationObserver(actualizar).observe(document.documentElement, {attributes:true, attributeFilter:['lang']});
 })();
 </script>
+
+  
 
 </body>
 </html>
