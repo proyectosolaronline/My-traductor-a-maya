@@ -1022,7 +1022,22 @@ function txWhatsapp() {   // envía SOLO la traducción; el contacto se elige de
   if (!window.open(url, "_blank")) location.href = url;
 }
 $("txIn").addEventListener("input", () => clearTimeout(txTimer));
-/* ================= MODO FRASES COMERCIALES ================= */
+let txNav = false;
+function txBack() { if (txNav) return; txNav = true; history.back(); }
+function txHide() {
+  clearTimeout(txTimer); txStopVoice();
+  $("txPick").style.display = "none"; $("txMain").style.display = "";
+  $("txModal").classList.remove("open");
+}
+window.addEventListener("popstate", e => {
+  txNav = false;
+  if (!$("txModal").classList.contains("open")) return;
+  if (e.state && e.state.tx === "main") {
+    $("txPick").style.display = "none"; $("txMain").style.display = "";
+  } else txHide();
+});
+if (history.state && history.state.tx) history.replaceState(null, "");
+  /* ================= MODO FRASES COMERCIALES ================= */
 function openCommercial() {
   $("commercialScreen").classList.add("open");
   document.body.classList.add("com-open");
