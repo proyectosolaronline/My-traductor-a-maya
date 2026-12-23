@@ -1465,6 +1465,49 @@ init();
   new MutationObserver(actualizar).observe(document.documentElement, {attributes:true, attributeFilter:['lang']});
 })();
 </script>
-
+<!-- ===== PREGUNTA DE PANTALLA COMPLETA (primer toque) ===== -->
+<div class="sheet-ov" id="fsModal" style="z-index:200">
+  <div class="sheet">
+    <div class="sheet-head"><h3 id="fsText"></h3></div>
+    <div class="sheet-actions">
+      <button class="btn-main" id="fsYes"></button>
+      <button class="btn-main btn-ghost" id="fsNo"></button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  const T = {   // [pregunta, sí, no]
+    es:["¿Quieres ver en pantalla completa?","Sí","No"], en:["View in full screen?","Yes","No"],
+    fr:["Afficher en plein écran ?","Oui","Non"], de:["Im Vollbild anzeigen?","Ja","Nein"],
+    ja:["全画面で表示しますか？","はい","いいえ"], ko:["전체 화면으로 보시겠어요?","예","아니요"],
+    hi:["क्या पूरी स्क्रीन पर देखना चाहते हैं?","हाँ","नहीं"], "zh-CN":["要全屏显示吗？","是","否"],
+    ru:["Открыть на весь экран?","Да","Нет"], pt:["Ver em tela cheia?","Sim","Não"],
+    it:["Vuoi vedere a schermo intero?","Sì","No"], ar:["هل تريد العرض بملء الشاشة؟","نعم","لا"],
+    nl:["Op volledig scherm bekijken?","Ja","Nee"], sv:["Visa i helskärm?","Ja","Nej"],
+    tr:["Tam ekran görmek ister misiniz?","Evet","Hayır"]
+  };
+  const raiz = document.documentElement, caja = document.getElementById("fsModal");
+  const pedir = raiz.requestFullscreen || raiz.webkitRequestFullscreen;
+  // No pregunta si el teléfono no lo permite o si ya está en pantalla completa / instalada
+  if (!pedir || matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches) return;
+  function primerToque() {
+    document.removeEventListener("click", primerToque, true);
+    setTimeout(() => {   // primero se cumple el toque (p. ej. elegir idioma)
+      const t = T[uiCode()] || T.en;
+      document.getElementById("fsText").textContent = "📱 " + t[0];
+      document.getElementById("fsYes").textContent = "✓ " + t[1];
+      document.getElementById("fsNo").textContent = "✗ " + t[2];
+      caja.classList.add("open");
+    }, 50);
+  }
+  document.addEventListener("click", primerToque, true);
+  document.getElementById("fsYes").onclick = () => {
+    caja.classList.remove("open");
+    try { const p = pedir.call(raiz); if (p) p.catch(() => {}); } catch (e) {}
+  };
+  document.getElementById("fsNo").onclick = () => caja.classList.remove("open");
+})();
+</script>
 </body>
 </html>
