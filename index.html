@@ -998,12 +998,12 @@ async function txTranslate() {
   if (!text) { toast(txT("empty")); return; }
   if (txBusy) return;
   txBusy = true; $("txGo").disabled = true; txSet("");
-      txSet(out); txPopAbrir();
+        try {
     let out = "", key = "";
     try { key = localLookup(text, txSrc.code); } catch (e) {}
     if (key) out = txDst.code === "es" ? key : (entryFor(key)[txDst.code] || "");
     if (!out) out = await tr(text, txSrc.code, txDst.code);
-    txSet(out);
+        txSet(out); txPopAbrir();
   } catch (e) {
     toast(txT(navigator.onLine === false || (e && e.message === "offline") ? "offline" : "err"));
   } finally { txBusy = false; $("txGo").disabled = false; }
