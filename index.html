@@ -1346,7 +1346,126 @@ init();
 })();
 </script>
 
-  
+  <!-- ===== BOTÓN "MANTÉN PRESIONADO Y HABLA" (pegar antes de </body>) ===== -->
+<style>
+#txFab.ptt{width:112px;height:112px;font-size:58px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;animation:ptt-pulso 1.4s ease-in-out infinite}
+#txFab.ptt.oyendo{background:#d62839;animation-duration:.6s}
+#pttMsg{position:fixed;left:12px;bottom:calc(136px + env(safe-area-inset-bottom));z-index:96;max-width:210px;padding:9px 13px;border-radius:14px;background:#0b2b3a;color:#fff;font:700 15px/1.3 system-ui,sans-serif;pointer-events:none}
+body.offline #txFab.ptt{bottom:calc(76px + env(safe-area-inset-bottom))}
+body.offline #pttMsg{bottom:calc(198px + env(safe-area-inset-bottom))}
+body.com-open #pttMsg{display:none}
+body{padding-bottom:190px}
+@keyframes ptt-pulso{0%,100%{box-shadow:0 0 0 0 rgba(63,210,195,.75);transform:scale(1)}50%{box-shadow:0 0 0 18px rgba(63,210,195,0);transform:scale(1.07)}}
+#pttBarra{display:none;position:fixed;top:0;left:0;right:0;z-index:95;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;background:#ffbf00;color:#1a1200;font:800 18px/1.3 system-ui,sans-serif;text-align:center;pointer-events:none}
+#pttBarra.ver{display:block;animation:ptt-ambar .8s ease-in-out infinite}
+@keyframes ptt-ambar{50%{opacity:.35}}
+</style>
+<script>
+(function(){
+  const TXT = {
+    es:["Mantén presionado y habla","Al terminar, suelta"],
+    en:["Press and hold, then speak","Release when done"],
+    fr:["Maintenez appuyé et parlez","Relâchez à la fin"],
+    de:["Gedrückt halten und sprechen","Zum Beenden loslassen"],
+    ja:["長押しして話してください","終わったら離してください"],
+    ko:["길게 누르고 말하세요","끝나면 손을 떼세요"],
+    hi:["दबाकर रखें और बोलें","पूरा होने पर छोड़ दें"],
+    "zh-CN":["按住说话","说完后松开"],
+    ru:["Нажмите, удерживайте и говорите","Закончив, отпустите"],
+    pt:["Mantenha pressionado e fale","Ao terminar, solte"],
+    it:["Tieni premuto e parla","Quando hai finito, rilascia"],
+    ar:["اضغط مع الاستمرار وتحدّث","ارفع إصبعك عند الانتهاء"],
+    nl:["Ingedrukt houden en spreken","Laat los als je klaar bent"],
+    sv:["Håll intryckt och prata","Släpp när du är klar"],
+    tr:["Basılı tutun ve konuşun","Bitince bırakın"]
+  };
+  const fab = document.getElementById("txFab");
+  const msg = document.createElement("div");
+  msg.id = "pttMsg"; msg.dir = "auto";
+  document.body.appendChild(msg);
+  fab.removeAttribute("onclick");
+  fab.classList.add("ptt");
+  fab.textContent = "👆";
+
+  let presionado = false, rec = null, texto = "", inicio = 0;
+  const ESCUCHA = {es:"Escuchando voz",en:"Listening",fr:"Écoute en cours",de:"Ich höre zu",ja:"音声を聞いています",ko:"음성 듣는 중",hi:"आवाज़ सुनी जा रही है","zh-CN":"正在聆听",ru:"Идёт прослушивание",pt:"Ouvindo voz",it:"Ascolto in corso",ar:"جارٍ الاستماع",nl:"Aan het luisteren",sv:"Lyssnar",tr:"Dinleniyor"};
+  const barra = document.createElement("div");
+  barra.id = "pttBarra"; barra.dir = "auto";
+  document.body.appendChild(barra);
+
+  function pintar(){
+    const t = TXT[uiCode()] || TXT.en;
+    const m = t[presionado ? 1 : 0];
+    if (msg.textContent !== m) msg.textContent = m;
+    fab.setAttribute("aria-label", t[0]);
+    barra.classList.toggle("ver", presionado);
+    barra.textContent = "🎙️ " + (ESCUCHA[uiCode()] || ESCUCHA.en);
+  }
+  pintar(); setInterval(pintar, 500);
+
+  function idiomas(){
+    const es = otherLanguages.find(l => l.code === "es");
+    if (touristLang && touristLang.code === "yua") return [es, touristLang];
+    const f = (touristLang && touristLang.code !== "es") ? touristLang : mainLanguages[0];
+    return [f, es];
+  }
+
+  function terminar(){
+    rec = null;
+    fab.classList.remove("oyendo");
+    const dicho = texto.trim(); texto = "";
+    if (!dicho) return;
+    const par = idiomas();
+    txOpen();
+    txSrc = par[0]; txDst = par[1]; txShow();
+    document.getElementById("txIn").value = dicho;
+    txTranslate();
+  }
+
+  function escuchar(){
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const r = new SR();
+    r.lang = LOCALE[idiomas()[0].code] || "en-US";
+    r.continuous = false; r.interimResults = false;
+    r.onresult = ev => { texto += " " + ev.results[0][0].transcript; };
+    r.onerror = ev => { if (ev.error !== "no-speech" && ev.error !== "aborted") { presionado = false; toast(txT("nomic")); } };
+    r.onend = () => {
+      if (rec !== r) return;
+      if (presionado) escuchar(); else terminar();
+    };
+    rec = r;
+    try { r.start(); } catch (e) { presionado = false; terminar(); }
+  }
+
+  fab.addEventListener("pointerdown", e => {
+    e.preventDefault();
+    if (presionado || rec) return;
+    if (!(window.SpeechRecognition || window.webkitSpeechRecognition)) { txOpen(); return; }
+    try { fab.setPointerCapture(e.pointerId); } catch (x) {}
+    stopVoice();
+    presionado = true; texto = ""; inicio = Date.now();
+    fab.classList.add("oyendo"); pintar();
+    escuchar();
+  });
+
+  function soltar(cancelado){
+    if (!presionado) return;
+    presionado = false; pintar();
+    fab.classList.remove("oyendo");
+    if (cancelado || Date.now() - inicio < 350) {   // toque corto: abre el panel como antes
+      const r = rec; rec = null; texto = "";
+      if (r) r.abort();
+      if (!cancelado) txOpen();
+      return;
+    }
+    if (rec) rec.stop();
+  }
+  fab.addEventListener("pointerup", () => soltar(false));
+  fab.addEventListener("pointercancel", () => soltar(true));
+  fab.addEventListener("contextmenu", e => e.preventDefault());
+})();
+</script>
+
 
 </body>
 </html>
