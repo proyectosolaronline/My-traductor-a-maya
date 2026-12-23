@@ -292,10 +292,14 @@ body:not(.offline) #screenHome{padding-bottom:calc(14px + env(safe-area-inset-bo
 .tx-pop-row .chip{justify-content:center;height:52px;padding:0 6px}
 .tx-pop-back{flex:none;width:100%;height:60px;border-radius:18px;font-size:18px}
 /* ===== aviso destello del botón flotante ===== */
-.tx-aviso{position:fixed;left:12px;bottom:calc(82px + env(safe-area-inset-bottom));z-index:96;max-width:230px;padding:11px 14px;border-radius:16px 16px 16px 4px;background:#ffbf00;color:#1a1200;font-size:15px;font-weight:800;line-height:1.3;text-align:start;box-shadow:0 8px 22px rgba(3,20,28,.35);opacity:0;visibility:hidden}
-.tx-aviso.show{opacity:1;visibility:visible;animation:tx-flash .7s ease-in-out infinite}
+.tx-aviso{position:fixed;left:0;bottom:env(safe-area-inset-bottom);z-index:96;width:140px;height:140px;overflow:visible;pointer-events:none;visibility:hidden;transition:visibility 0s .4s;font-weight:800}
+.tx-aviso.show{visibility:visible;transition:none}
+.tx-aviso g{opacity:0;transform:scale(.4);transform-origin:40px 98px;transition:opacity .4s,transform .4s;text-anchor:middle}
+.tx-aviso.show g{opacity:1;transform:none;pointer-events:auto;cursor:pointer}
+.tx-aviso.show g+g{transition-delay:.6s}
+.tx-aviso .b{fill:none;stroke-width:28;stroke-linecap:round}
 .tx-fab.destello{animation:tx-anillo .7s ease-in-out infinite}
-body.offline .tx-aviso{bottom:calc(144px + env(safe-area-inset-bottom))}
+body.offline .tx-aviso{bottom:calc(62px + env(safe-area-inset-bottom))}
 body.com-open .tx-aviso{display:none}
 @keyframes tx-flash{50%{opacity:.4;transform:scale(1.05)}}
 @keyframes tx-anillo{0%,100%{box-shadow:0 0 0 0 rgba(255,191,0,.9)}50%{box-shadow:0 0 0 14px rgba(255,191,0,0)}}
@@ -446,7 +450,10 @@ body.com-open .tx-aviso{display:none}
 </div>
 <!-- ===== TRADUCCIÓN EXPRÉS (botón flotante) ===== -->
 <button class="tx-fab" id="txFab" onclick="txOpen()" aria-label="Traducción exprés">🔁</button>
-<button class="tx-aviso" id="txAviso" type="button" dir="auto" onclick="txOpen()"></button>
+<svg class="tx-aviso" id="txAviso" viewBox="0 0 140 140" onclick="txOpen()" role="button" aria-label="Traducción exprés">
+  <g><path class="b" d="M32.4 54.7 A44 44 0 0 1 83.8 101.8"/><path id="txP1" fill="none" d="M23.3 62.2 A39.5 39.5 0 0 1 77.1 111.5"/><text><textPath id="txT1" href="#txP1" startOffset="50%"></textPath></text></g>
+  <g><path class="b" d="M22.9 23.9 A76 76 0 0 1 115.9 102"/><path id="txP2" fill="none" d="M4.3 36.1 A71.5 71.5 0 0 1 107.2 122.5"/><text><textPath id="txT2" href="#txP2" startOffset="50%"></textPath></text></g>
+</svg>
   <div class="sheet-ov" id="txModal" onclick="if(event.target===this)txClose()">
   <div class="sheet" onclick="event.stopPropagation()">
     <div id="txMain">
@@ -1140,22 +1147,42 @@ window.addEventListener("popstate", e => {
   } else txHide();
 });
 if (history.state && history.state.tx) history.replaceState(null, "");
-/* ===== aviso destello del botón flotante ===== */
+/* ===== rebanada escalonada del botón flotante ===== */
 const TXAVISO = {
-  es:"Para traducción exprés, presiona aquí", en:"For express translation, press here",
-  fr:"Pour la traduction express, appuyez ici", de:"Für Express-Übersetzung hier drücken",
-  ja:"クイック翻訳はここを押してください", ko:"빠른 번역은 여기를 누르세요",
-  hi:"त्वरित अनुवाद के लिए यहाँ दबाएँ", "zh-CN":"快速翻译请按这里",
-  ru:"Для экспресс-перевода нажмите здесь", pt:"Para tradução expressa, pressione aqui",
-  it:"Per la traduzione rapida, premi qui", ar:"للترجمة السريعة اضغط هنا",
-  nl:"Druk hier voor snel vertalen", sv:"Tryck här för snabböversättning",
-  tr:"Hızlı çeviri için buraya basın"
+  es:["PRESIONA","PARA TRADUCCIÓN EXPRÉS"], en:["PRESS","FOR EXPRESS TRANSLATION"],
+  fr:["APPUYEZ","TRADUCTION EXPRESS"], de:["DRÜCKEN","FÜR EXPRESS-ÜBERSETZUNG"],
+  ja:["押して","クイック翻訳"], ko:["누르세요","빠른 번역"],
+  hi:["दबाएँ","त्वरित अनुवाद के लिए"], "zh-CN":["请按","快速翻译"],
+  ru:["НАЖМИТЕ","ДЛЯ БЫСТРОГО ПЕРЕВОДА"], pt:["PRESSIONE","PARA TRADUÇÃO EXPRESSA"],
+  it:["PREMI","PER TRADUZIONE RAPIDA"], ar:["اضغط","للترجمة السريعة"],
+  nl:["DRUK","VOOR SNEL VERTALEN"], sv:["TRYCK","FÖR SNABBÖVERSÄTTNING"],
+  tr:["BASIN","HIZLI ÇEVİRİ İÇİN"]
 };
-function txAvisoTexto() { $("txAviso").textContent = "👇 " + (TXAVISO[uiCode()] || TXAVISO.en); }
+const TXCOLOR = [["#FFBF00","#FFD966","#1A1200"],["#ED93B1","#F4C0D1","#4B1528"],["#5DCAA5","#9FE1CB","#04342C"],
+  ["#85B7EB","#B5D4F4","#042C53"],["#AFA9EC","#CECBF6","#26215C"],["#F0997B","#F5C4B3","#4A1B0C"]];
+let txColorN = 0, txAvisoT;
+function txAvisoTexto() {
+  const txt = TXAVISO[uiCode()] || TXAVISO.en;
+  [["txT1", 13, 88], ["txT2", 12, 150]].forEach(([id, size, max], i) => {
+    const e = $(id), p = e.parentNode;
+    e.textContent = txt[i]; p.style.fontSize = size + "px";
+    const w = e.getComputedTextLength();
+    if (w > max) p.style.fontSize = (size * max / w) + "px";
+  });
+}
+function txAvisoColor() {
+  const c = TXCOLOR[txColorN++ % TXCOLOR.length];
+  $("txAviso").querySelectorAll("g").forEach((g, i) => {
+    g.querySelector(".b").style.stroke = c[i];
+    g.querySelector("text").style.fill = c[2];
+  });
+}
 function txAvisoVer() {
+  clearTimeout(txAvisoT);
+  if (!$("txAviso").classList.contains("show")) txAvisoColor();
   txAvisoTexto();
   $("txAviso").classList.add("show"); $("txFab").classList.add("destello");
-  setTimeout(() => { $("txAviso").classList.remove("show"); $("txFab").classList.remove("destello"); }, 4000);
+  txAvisoT = setTimeout(() => { $("txAviso").classList.remove("show"); $("txFab").classList.remove("destello"); }, 4000);
 }
 new MutationObserver(() => { txAvisoTexto(); txAvisoVer(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
 setTimeout(txAvisoVer, 1000);
