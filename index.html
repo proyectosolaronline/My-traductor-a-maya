@@ -974,6 +974,7 @@ function txLabels() {
 function txShow() {
   $("txSrcFlag").textContent = txSrc.flag; $("txSrcName").textContent = txSrc.name;
   $("txDstFlag").textContent = txDst.flag; $("txDstName").textContent = txDst.name;
+  txMicUI();
 }
 function txSet(text) { txResult = text || ""; $("txOut").textContent = txResult; }
 function txSwap() {
