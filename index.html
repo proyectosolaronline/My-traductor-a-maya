@@ -1708,6 +1708,58 @@ tecladosPorPais("inputText", () => currentLang, "setInputLang", "screenCapture",
     hi:"WhatsApp से भेजें|विक्रेता को|पर्यटक को|फ़ोन नंबर|नंबर कैसे लिखें?|नंबर का देश चुनें।|केवल अंक लिखें।|शुरू का 0 हटाएँ (इटली को छोड़कर)।|चैट खोलें|पूरा नंबर लिखें।",
     ja:"WhatsAppで送る|お店の人へ|旅行者へ|電話番号|番号の書き方は？|番号の国を選びます。|数字だけを入力します。|最初の0を省きます（イタリアは除く）。|チャットを開く|番号をすべて入力してください。",
     ko:"WhatsApp으로 보내기|판매자에게|여행자에게|전화번호|번호는 어떻게 쓰나요?|번호의 국가를 선택하세요.|숫자만 입력하세요.|맨 앞의 0은 빼세요 (이탈리아 제외).|채팅 열기|전체 번호를 입력하세요.",
-    "zh-CN":"用 WhatsApp 发送|发给卖家|发给游客|电话号码|号码怎么写？|选择号码所属国家。|只输入数字。|去掉开头的0（意大利除外）。|打开聊天|请输入完
-</body>
+        "zh-CN":"用 WhatsApp 发送|发给卖家|发给游客|电话号码|号码怎么写？|选择号码所属国家。|只输入数字。|去掉开头的0（意大利除外）。|打开聊天|请输入完整号码。"
+  };
+  const LADA = {es:"52",en:"1",fr:"33",de:"49",it:"39",pt:"55",nl:"31",sv:"46",tr:"90",ru:"7",ar:"966",hi:"91",ja:"81",ko:"82","zh-CN":"86"};
+  const PAISES = "🇲🇽52 🇺🇸1 🇨🇦1 🇫🇷33 🇩🇪49 🇮🇹39 🇪🇸34 🇬🇧44 🇧🇷55 🇵🇹351 🇦🇷54 🇨🇴57 🇳🇱31 🇧🇪32 🇨🇭41 🇦🇹43 🇸🇪46 🇹🇷90 🇷🇺7 🇸🇦966 🇦🇪971 🇮🇳91 🇯🇵81 🇰🇷82 🇨🇳86 🇦🇺61".split(" ");
+  const g = id => document.getElementById(id);
+  let para = "v", t;
+  PAISES.forEach(p => {
+    const n = p.replace(/\D/g, ""), o = document.createElement("option");
+    o.value = n; o.textContent = p.replace(n, "") + " +" + n; g("waC").appendChild(o);
+  });
+  const idioma = () => (touristLang && T[touristLang.code]) ? touristLang.code : (T[uiCode()] ? uiCode() : "en");
+  const numero = () => {
+    let n = g("waN").value.replace(/\D/g, "");
+    if (g("waC").value !== "39") n = n.replace(/^0+/, "");
+    return n;
+  };
+  const ver = () => { g("waP").textContent = numero() ? "+" + g("waC").value + " " + numero() : ""; g("waE").textContent = ""; };
+  function destino(d) {
+    para = d;
+    g("waV").classList.toggle("on", d === "v");
+    g("waU").classList.toggle("on", d === "u");
+    g("waC").value = d === "v" ? "52" : LADA[idioma()];
+    ver();
+  }
+  window.txWhatsapp = function () {
+    if (!txResult) { toast(txT("none")); return; }
+    const c = idioma(); t = T[c].split("|");
+    g("waCard").dir = c === "ar" ? "rtl" : "ltr";
+    ["waT","waV","waU"].forEach((id, i) => g(id).textContent = t[i]);
+    g("waN").placeholder = t[3]; g("waN").value = "";
+    g("waH").textContent = t[4];
+    g("waL").innerHTML = "";
+    t.slice(5, 8).forEach(x => { const li = document.createElement("li"); li.textContent = x; g("waL").appendChild(li); });
+    g("waGo").textContent = t[8];
+    destino("v");
+    g("waBox").classList.add("open");
+  };
+  g("waV").onclick = () => destino("v");
+  g("waU").onclick = () => destino("u");
+  g("waC").onchange = g("waN").oninput = ver;
+  g("waX").onclick = () => g("waBox").classList.remove("open");
+  g("waGo").onclick = () => {
+    const n = numero();
+    if (n.length < 7) { g("waE").textContent = t[9]; return; }
+    // se envía el texto en el idioma de quien lo recibe
+    const quiere = para === "v" ? "es" : idioma();
+    const msg = (txSrc && txSrc.code === quiere && g("txIn").value.trim()) || txResult;
+    window.open("https://wa.me/" + g("waC").value + n + "?text=" + encodeURIComponent(msg), "_blank");
+    g("waBox").classList.remove("open");
+  };
+})();
+</script>
+
+      </body>
 </html>
