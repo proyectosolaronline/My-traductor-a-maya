@@ -411,7 +411,7 @@ body.com-open .tx-aviso{display:none}
 <div class="sheet-ov" id="otherModal" onclick="closeOtherModal(event)">
   <div class="sheet" onclick="event.stopPropagation()">
     <div class="sheet-head">
-      <h3>Other languages / countries</h3>
+            <h3 data-i18n="otherLang"></h3>
       <button class="icon-btn" onclick="closeOtherModal()">↩</button>
     </div>
     <div id="otherList"></div>
@@ -438,10 +438,10 @@ body.com-open .tx-aviso{display:none}
     </div>
   </div>
 </div>
-
 <div class="sheet-ov" id="netModal" onclick="if(event.target===this)closeNetPrompt()">
   <div class="sheet" onclick="event.stopPropagation()">
     <div class="sheet-head"><h3 id="netText"></h3></div>
+  
     <div class="sheet-actions">
       <button class="btn-main" id="netYes">✓ <span data-i18n="yes"></span></button>
       <button class="btn-main btn-ghost" id="netNo">✗ <span data-i18n="no"></span></button>
@@ -949,6 +949,26 @@ const TXL = {
         empty:"Type or paste some text", noclip:"Long-press the box and paste", offline:"No internet: could not translate",
         err:"Could not translate", nomic:"Voice not available in this browser", none:"The translation will appear here" }
 };
+ /* traducción exprés en los demás idiomas */
+(function () {
+  const K = ["title","paste","speak","stop","other","go","listen","copy","wa","ph","copied","empty","noclip","offline","err","nomic","none"];
+  const D = {
+    fr:"Traduction express|Coller|Parler|Arrêter|Autre langue|Traduire|Écouter|Copier|WhatsApp|Écrivez, collez ou parlez...|Copié|Écrivez ou collez un texte|Appuyez longuement sur la case et collez|Pas d’internet : traduction impossible|Traduction impossible|Voix non disponible sur ce navigateur|La traduction apparaîtra ici",
+    de:"Express-Übersetzung|Einfügen|Sprechen|Stopp|Andere Sprache|Übersetzen|Anhören|Kopieren|WhatsApp|Schreiben, einfügen oder sprechen...|Kopiert|Text schreiben oder einfügen|Feld gedrückt halten und einfügen|Kein Internet: Übersetzung nicht möglich|Übersetzung nicht möglich|Spracheingabe in diesem Browser nicht verfügbar|Hier erscheint die Übersetzung",
+    ja:"クイック翻訳|貼り付け|話す|停止|他の言語|翻訳する|聞く|コピー|WhatsApp|入力、貼り付け、または話してください…|コピーしました|文章を入力するか貼り付けてください|入力欄を長押しして貼り付けてください|インターネットがないため翻訳できません|翻訳できませんでした|このブラウザでは音声を使えません|ここに翻訳が表示されます",
+    ko:"빠른 번역|붙여넣기|말하기|중지|다른 언어|번역|듣기|복사|WhatsApp|쓰거나 붙여넣거나 말하세요...|복사됨|글을 쓰거나 붙여넣으세요|입력창을 길게 눌러 붙여넣으세요|인터넷이 없어 번역할 수 없습니다|번역할 수 없습니다|이 브라우저에서는 음성을 쓸 수 없습니다|번역이 여기에 표시됩니다",
+    hi:"त्वरित अनुवाद|चिपकाएँ|बोलें|रोकें|दूसरी भाषा|अनुवाद करें|सुनें|कॉपी करें|WhatsApp|लिखें, चिपकाएँ या बोलें...|कॉपी हो गया|कोई पाठ लिखें या चिपकाएँ|बॉक्स को दबाकर रखें और चिपकाएँ|इंटरनेट नहीं है: अनुवाद नहीं हो सका|अनुवाद नहीं हो सका|इस ब्राउज़र में आवाज़ उपलब्ध नहीं है|अनुवाद यहाँ दिखेगा",
+    "zh-CN":"快速翻译|粘贴|说话|停止|其他语言|翻译|收听|复制|WhatsApp|输入、粘贴或说话…|已复制|请输入或粘贴文字|长按输入框后粘贴|没有网络：无法翻译|无法翻译|此浏览器无法使用语音|译文将显示在这里",
+    ru:"Быстрый перевод|Вставить|Говорить|Стоп|Другой язык|Перевести|Слушать|Копировать|WhatsApp|Напишите, вставьте или скажите...|Скопировано|Напишите или вставьте текст|Удерживайте поле и вставьте|Нет интернета: перевод невозможен|Не удалось перевести|Голос недоступен в этом браузере|Здесь появится перевод",
+    pt:"Tradução expressa|Colar|Falar|Parar|Outro idioma|Traduzir|Ouvir|Copiar|WhatsApp|Escreva, cole ou fale...|Copiado|Escreva ou cole um texto|Mantenha pressionada a caixa e cole|Sem internet: não foi possível traduzir|Não foi possível traduzir|Voz indisponível neste navegador|A tradução aparecerá aqui",
+    it:"Traduzione rapida|Incolla|Parla|Ferma|Altra lingua|Traduci|Ascolta|Copia|WhatsApp|Scrivi, incolla o parla...|Copiato|Scrivi o incolla un testo|Tieni premuto il riquadro e incolla|Senza internet: impossibile tradurre|Impossibile tradurre|Voce non disponibile in questo browser|Qui apparirà la traduzione",
+    ar:"ترجمة سريعة|لصق|تحدّث|إيقاف|لغة أخرى|ترجم|استمع|نسخ|WhatsApp|اكتب أو الصق أو تحدّث...|تم النسخ|اكتب أو الصق نصًا|اضغط مطولًا على المربع ثم الصق|لا يوجد إنترنت: تعذرت الترجمة|تعذرت الترجمة|الصوت غير متاح في هذا المتصفح|ستظهر الترجمة هنا",
+    nl:"Snel vertalen|Plakken|Spreken|Stoppen|Andere taal|Vertalen|Luisteren|Kopiëren|WhatsApp|Typ, plak of spreek...|Gekopieerd|Typ of plak een tekst|Houd het vak ingedrukt en plak|Geen internet: vertalen lukt niet|Vertalen lukt niet|Spraak niet beschikbaar in deze browser|Hier verschijnt de vertaling",
+    sv:"Snabböversättning|Klistra in|Tala|Stoppa|Annat språk|Översätt|Lyssna|Kopiera|WhatsApp|Skriv, klistra in eller tala...|Kopierat|Skriv eller klistra in en text|Håll in rutan och klistra in|Inget internet: kunde inte översätta|Kunde inte översätta|Röst stöds inte i den här webbläsaren|Översättningen visas här",
+    tr:"Hızlı çeviri|Yapıştır|Konuş|Durdur|Başka dil|Çevir|Dinle|Kopyala|WhatsApp|Yazın, yapıştırın veya konuşun...|Kopyalandı|Bir metin yazın veya yapıştırın|Kutuya uzun basıp yapıştırın|İnternet yok: çevrilemedi|Çevrilemedi|Bu tarayıcıda ses kullanılamıyor|Çeviri burada görünecek"
+  };
+  for (const c in D) { const v = D[c].split("|"); TXL[c] = {}; K.forEach((k, i) => TXL[c][k] = v[i]); }
+})(); 
 const txT = k => (TXL[uiCode()] || TXL.en)[k];
 let txSrc = null, txDst = null, txSync, txRec = null, txRecOn = false, txTimer = null, txBusy = false, txResult = "";
 
@@ -1625,7 +1645,7 @@ function tecladosPorPais(id, idioma, gancho, pantalla, clase) {
   function pintar() {
     const c = code(), d = K[c];
     if (c !== last) { last = c; open = false; shift = false; }
-    btn.textContent = "⌨️ " + d[0];
+        btn.textContent = "⌨️ " + (d[1] && uiCode() === "zh-CN" ? "点击输入" : (K[uiCode()] || d)[0]);
     btn.classList.toggle("on", open);
     kb.innerHTML = "";
     if (open && d[1]) inp.setAttribute("inputmode", "none"); else inp.removeAttribute("inputmode");
@@ -1648,5 +1668,46 @@ function tecladosPorPais(id, idioma, gancho, pantalla, clase) {
 tecladosPorPais("txIn", () => txSrc, "txShow", "txModal", "open");
 tecladosPorPais("inputText", () => currentLang, "setInputLang", "screenCapture", "active");
 </script>
+  <!-- ===== WHATSAPP CON NÚMERO ===== -->
+<style>
+#waBox{position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center}
+#waBox.open{display:flex}
+#waCard{background:#fff;color:#111;width:100%;max-width:460px;max-height:90%;overflow:auto;border-radius:20px 20px 0 0;padding:16px;box-sizing:border-box}
+#waCard button,#waCard select,#waCard input{font-size:16px;padding:11px;border-radius:10px;border:1px solid #bbb;background:#fff;color:#111;box-sizing:border-box}
+#waCard .f{display:flex;gap:8px;margin:8px 0}
+#waCard .f>*{flex:1;min-width:0}
+#waCard .f select{flex:0 0 120px}
+#waCard button.on{border:2px solid #128C4A;font-weight:700}
+#waCard #waGo{width:100%;background:#25D366;border:0;font-weight:700}
+#waL{padding-inline-start:24px}
+</style>
+<div id="waBox"><div id="waCard">
+  <div class="f"><b id="waT"></b><button type="button" id="waX" style="flex:0 0 48px">✕</button></div>
+  <div class="f"><button type="button" id="waV"></button><button type="button" id="waU"></button></div>
+  <div class="f" dir="ltr"><select id="waC"></select><input id="waN" type="tel" autocomplete="off"></div>
+  <p id="waP" dir="ltr" style="text-align:center;font-weight:700"></p>
+  <details><summary id="waH"></summary><ol id="waL"></ol></details>
+  <p id="waE" style="color:#b00020"></p>
+  <button type="button" id="waGo"></button>
+</div></div>
+<script>
+(function () {
+  // título | al vendedor | al turista | número | ¿cómo? | paso 1 | paso 2 | paso 3 | abrir | número incompleto
+  const T = {
+    es:"Enviar por WhatsApp|Al vendedor|Al turista|Número de teléfono|¿Cómo escribo el número?|Elige el país del número.|Escribe solo números.|Quita el 0 inicial (en Italia se deja).|Abrir chat|Escribe el número completo.",
+    en:"Send by WhatsApp|To the seller|To the tourist|Phone number|How do I write the number?|Choose the number's country.|Type digits only.|Remove the leading 0 (keep it in Italy).|Open chat|Enter the full number.",
+    fr:"Envoyer par WhatsApp|Au vendeur|Au touriste|Numéro de téléphone|Comment écrire le numéro ?|Choisissez le pays du numéro.|Tapez seulement des chiffres.|Enlevez le 0 initial (sauf en Italie).|Ouvrir le chat|Saisissez le numéro complet.",
+    de:"Per WhatsApp senden|An den Verkäufer|An den Touristen|Telefonnummer|Wie schreibe ich die Nummer?|Wählen Sie das Land der Nummer.|Nur Ziffern eingeben.|Die erste 0 weglassen (außer Italien).|Chat öffnen|Bitte die ganze Nummer eingeben.",
+    it:"Invia con WhatsApp|Al venditore|Al turista|Numero di telefono|Come scrivo il numero?|Scegli il paese del numero.|Scrivi solo cifre.|Togli lo 0 iniziale (in Italia resta).|Apri chat|Inserisci il numero completo.",
+    pt:"Enviar por WhatsApp|Ao vendedor|Ao turista|Número de telefone|Como escrevo o número?|Escolha o país do número.|Digite só números.|Tire o 0 inicial (na Itália fica).|Abrir conversa|Digite o número completo.",
+    nl:"Versturen via WhatsApp|Naar de verkoper|Naar de toerist|Telefoonnummer|Hoe schrijf ik het nummer?|Kies het land van het nummer.|Typ alleen cijfers.|Laat de eerste 0 weg (niet in Italië).|Chat openen|Vul het hele nummer in.",
+    sv:"Skicka via WhatsApp|Till säljaren|Till turisten|Telefonnummer|Hur skriver jag numret?|Välj numrets land.|Skriv bara siffror.|Ta bort första 0 (behåll i Italien).|Öppna chatten|Skriv hela numret.",
+    tr:"WhatsApp ile gönder|Satıcıya|Turiste|Telefon numarası|Numarayı nasıl yazarım?|Numaranın ülkesini seçin.|Yalnızca rakam yazın.|Baştaki 0'ı silin (İtalya hariç).|Sohbeti aç|Numarayı eksiksiz yazın.",
+    ru:"Отправить в WhatsApp|Продавцу|Туристу|Номер телефона|Как написать номер?|Выберите страну номера.|Вводите только цифры.|Уберите первый 0 (кроме Италии).|Открыть чат|Введите номер полностью.",
+    ar:"إرسال عبر واتساب|إلى البائع|إلى السائح|رقم الهاتف|كيف أكتب الرقم؟|اختر بلد الرقم.|اكتب الأرقام فقط.|احذف الصفر الأول (إلا في إيطاليا).|فتح المحادثة|اكتب الرقم كاملاً.",
+    hi:"WhatsApp से भेजें|विक्रेता को|पर्यटक को|फ़ोन नंबर|नंबर कैसे लिखें?|नंबर का देश चुनें।|केवल अंक लिखें।|शुरू का 0 हटाएँ (इटली को छोड़कर)।|चैट खोलें|पूरा नंबर लिखें।",
+    ja:"WhatsAppで送る|お店の人へ|旅行者へ|電話番号|番号の書き方は？|番号の国を選びます。|数字だけを入力します。|最初の0を省きます（イタリアは除く）。|チャットを開く|番号をすべて入力してください。",
+    ko:"WhatsApp으로 보내기|판매자에게|여행자에게|전화번호|번호는 어떻게 쓰나요?|번호의 국가를 선택하세요.|숫자만 입력하세요.|맨 앞의 0은 빼세요 (이탈리아 제외).|채팅 열기|전체 번호를 입력하세요.",
+    "zh-CN":"用 WhatsApp 发送|发给卖家|发给游客|电话号码|号码怎么写？|选择号码所属国家。|只输入数字。|去掉开头的0（意大利除外）。|打开聊天|请输入完
 </body>
 </html>
