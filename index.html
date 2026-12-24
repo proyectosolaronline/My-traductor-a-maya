@@ -1538,5 +1538,117 @@ init();
   document.getElementById("fsNo").onclick = () => caja.classList.remove("open");
 })();
 </script>
+  <!-- ===== TECLADOS POR PAÍS (pegar antes de </body>) ===== -->
+<style>
+#kbxBtn{display:block;margin:4px 0 4px auto;border:0;border-radius:999px;padding:6px 12px;background:#FFBF00;color:#1A1200;font-weight:700;font-size:13px;animation:kbxP 1.4s ease-in-out infinite}
+#kbxBtn.on{animation:none}
+@keyframes kbxP{50%{opacity:.45}}
+@media(prefers-reduced-motion:reduce){#kbxBtn{animation:none}}
+.kbx-r{display:flex;gap:2px;margin-bottom:3px}
+.kbx-r button{flex:1;min-width:0;padding:9px 0;font-size:16px;border:1px solid #9996;border-radius:6px;background:#fff;color:#111;touch-action:manipulation}
+</style>
+<script>
+function tecladosPorPais() {
+  const Q = ["qwertyuiop","asdfghjkl","zxcvbnm"];
+  const K = {
+    es:["Toca para escribir",["qwertyuiop","asdfghjklñ","zxcvbnm","áéíóúü¿¡"]],
+    en:["Tap to type",Q],
+    fr:["Touchez pour écrire",["azertyuiop","qsdfghjklm","wxcvbn'","éèàçùêîô"]],
+    de:["Zum Schreiben tippen",["qwertzuiopü","asdfghjklöä","yxcvbnmß"]],
+    it:["Tocca per scrivere",[...Q,"àèéìòù'"]],
+    pt:["Toque para escrever",["qwertyuiop","asdfghjklç","zxcvbnm","áàâãéêíóôõú"]],
+    nl:["Tik om te typen",[...Q,"éëïóöü'"]],
+    sv:["Tryck för att skriva",["qwertyuiopå","asdfghjklöä","zxcvbnm"]],
+    tr:["Yazmak için dokun",["qwertyuıopğü","asdfghjklşi","zxcvbnmöç"]],
+    ru:["Нажмите, чтобы писать",["йцукенгшщзх","фывапролджэ","ячсмитьбю","ъё"]],
+    ar:["اضغط للكتابة",["ضصثقفغعهخحجد","شسيبلاتنمكط","ئءؤرىةوزظذ","أإآ"]],
+    hi:["लिखने के लिए दबाएँ",["ौैाीूबहगदजड","ोे्िुपरकतचट","ंमनवलसय"],["औऐआईऊभङघधझढ","ओएअइउफऱखथछठ","ँणशषळऋञ"]],
+    ja:["タップして入力",["あいうえおかきくけこ","さしすせそたちつてと","なにぬねのはひふへほ","まみむめもやゆよ","らりるれろわをん","゛゜ぁぃぅぇぉっゃゅょー"]],
+    ko:["눌러서 입력하세요",["ㅂㅈㄷㄱㅅㅛㅕㅑㅐㅔ","ㅁㄴㅇㄹㅎㅗㅓㅏㅣ","ㅋㅌㅊㅍㅠㅜㅡ"],["ㅃㅉㄸㄲㅆㅛㅕㅑㅒㅖ","ㅁㄴㅇㄹㅎㅗㅓㅏㅣ","ㅋㅌㅊㅍㅠㅜㅡ"]],
+    "zh-CN":["请点麦克风说话",null]
+  };
+  // coreano: unir las letras en sílabas
+  const Lc="ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ", Vc="ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ", Tc=" ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ";
+  const VV={"ㅗㅏ":"ㅘ","ㅗㅐ":"ㅙ","ㅗㅣ":"ㅚ","ㅜㅓ":"ㅝ","ㅜㅔ":"ㅞ","ㅜㅣ":"ㅟ","ㅡㅣ":"ㅢ"};
+  const TT={"ㄱㅅ":"ㄳ","ㄴㅈ":"ㄵ","ㄴㅎ":"ㄶ","ㄹㄱ":"ㄺ","ㄹㅁ":"ㄻ","ㄹㅂ":"ㄼ","ㄹㅅ":"ㄽ","ㄹㅌ":"ㄾ","ㄹㅍ":"ㄿ","ㄹㅎ":"ㅀ","ㅂㅅ":"ㅄ"};
+  const isV = c => !!c && Vc.includes(c);
+  const split = (m, c) => Object.keys(m).find(k => m[k] === c) || c;
+  const sueltas = s => [...s].map(ch => {
+    const n = ch.charCodeAt(0) - 44032;
+    if (n < 0 || n > 11171) return ch;
+    const t = n % 28;
+    return Lc[Math.floor(n / 588)] + split(VV, Vc[Math.floor(n / 28) % 21]) + (t ? split(TT, Tc[t]) : "");
+  }).join("");
+  function unir(s) {
+    let o = "", i = 0;
+    while (i < s.length) {
+      const l = Lc.indexOf(s[i]);
+      if (l < 0 || !isV(s[i+1])) { o += s[i++]; continue; }
+      let v = s[i+1], t = 0; i += 2;
+      if (VV[v+s[i]]) v = VV[v+s[i++]];
+      const a = s[i], b = s[i+1];
+      if (a && Tc.indexOf(a) > 0 && !isV(b)) {
+        t = Tc.indexOf(a); i++;
+        if (TT[a+b] && !isV(s[i+1])) { t = Tc.indexOf(TT[a+b]); i++; }
+      }
+      o += String.fromCharCode(44032 + (l*21 + Vc.indexOf(v))*28 + t);
+    }
+    return o;
+  }
+
+  const inp = document.getElementById("txIn");
+  const btn = document.createElement("button"), kb = document.createElement("div");
+  btn.id = "kbxBtn"; btn.type = "button"; kb.id = "kbx";
+  inp.after(btn, kb);
+  let open = false, shift = false, last = "";
+  const code = () => (txSrc && K[txSrc.code]) ? txSrc.code : "en";
+
+  function escribir(c) {
+    let a = inp.selectionStart, b = inp.selectionEnd;
+    if (code() === "ko") {
+      let s = sueltas(inp.value);
+      inp.value = unir(c === "⌫" ? s.slice(0, -1) : s + c);
+    } else if (c === "⌫") {
+      inp.setRangeText("", a === b ? Math.max(0, a-1) : a, b, "end");
+    } else if (c === "゛" || c === "゜") {
+      const x = (inp.value.slice(a-1, a) + (c === "゛" ? "\u3099" : "\u309A")).normalize("NFC");
+      if (a && x.length === 1) inp.setRangeText(x, a-1, a, "end");
+    } else inp.setRangeText(c, a, b, "end");
+    inp.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+  function fila(teclas, rtl) {
+    const r = document.createElement("div"); r.className = "kbx-r"; r.dir = rtl ? "rtl" : "ltr";
+    teclas.forEach(([txt, fn, ancho]) => {
+      const k = document.createElement("button"); k.type = "button"; k.textContent = txt;
+      if (ancho) k.style.flexGrow = ancho;
+      k.onpointerdown = e => e.preventDefault();
+      k.onclick = fn; r.appendChild(k);
+    });
+    kb.appendChild(r);
+  }
+  function pintar() {
+    const c = code(), d = K[c];
+    if (c !== last) { last = c; open = false; shift = false; }
+    btn.textContent = "⌨️ " + d[0];
+    btn.classList.toggle("on", open);
+    kb.innerHTML = "";
+    if (open && d[1]) inp.setAttribute("inputmode", "none"); else inp.removeAttribute("inputmode");
+    if (!open || !d[1]) return;
+    ["1234567890", ...(shift && d[2] ? d[2] : d[1])].forEach(s => fila([...s].map(x => [x, () => escribir(x)]), c === "ar"));
+    const abajo = [["␣", () => escribir(" "), 4], [".", () => escribir(".")], ["?", () => escribir("?")], ["⌫", () => escribir("⌫"), 2]];
+    if (d[2]) abajo.unshift(["⇧", () => { shift = !shift; pintar(); }]);
+    fila(abajo);
+  }
+  btn.onclick = () => { open = !open; inp.blur(); pintar(); if (open && K[code()][1]) inp.focus(); };
+
+  // se actualiza solo cuando cambia el idioma o se cierra la traducción
+  const original = window.txShow;
+  window.txShow = function () { original.apply(this, arguments); pintar(); };
+  new MutationObserver(() => {
+    if (!document.getElementById("txModal").classList.contains("open") && open) { open = false; pintar(); }
+  }).observe(document.getElementById("txModal"), { attributes: true, attributeFilter: ["class"] });
+}
+tecladosPorPais();
+</script>
 </body>
 </html>
