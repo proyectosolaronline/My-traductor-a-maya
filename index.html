@@ -1834,6 +1834,39 @@ tecladosPorPais("inputText", () => currentLang, "setInputLang", "screenCapture",
     nl:"Zo werkt het|Typ je tekst of tik op Spreken.|Tik op Vertalen.|Toon de Maya-tekst of tik op Luisteren.|Heb je geen Maya meer nodig of wil je privé praten, gebruik dan Snel vertalen.|Snel vertalen|Begrepen",
     sv:"Så här gör du|Skriv din text eller tryck på Tala.|Tryck på Översätt.|Visa mayatexten eller tryck på Lyssna.|Behöver du inte maya längre, eller vill prata privat, använd Snabböversättning.|Snabböversättning|Jag förstår",
     tr:"Nasıl kullanılır|Metni yazın veya Konuş’a dokunun.|Çevir’e dokunun.|Maya metnini gösterin veya Dinle’ye dokunun.|Artık Maya’ya gerek yoksa ya da özel konuşmak istiyorsanız Hızlı çeviri’yi kullanın.|Hızlı çeviri|Anladım",
-    ru:"Как пользоваться|Напишите текст или нажмите «Говорить».|Нажмите «Перевести».|Покажите текст на майя или нажмите «Слушать».|Если майя больше не нужен или нужен личный разговор, используйте Быстрый перевод.|Быстрый перевод|Поня
+     ru:"Как пользоваться|Напишите текст или нажмите «Говорить».|Нажмите «Перевести».|Покажите текст на майя или нажмите «Слушать».|Если майя больше не нужен или нужен личный разговор, используйте Быстрый перевод.|Быстрый перевод|Понятно",
+    ar:"طريقة الاستخدام|اكتب النص أو اضغط تحدّث.|اضغط ترجم.|اعرض نص المايا أو اضغط استمع.|إذا لم تعد بحاجة إلى المايا، أو أردت محادثة خاصة، استخدم الترجمة السريعة.|ترجمة سريعة|فهمت",
+    hi:"कैसे इस्तेमाल करें|अपना पाठ लिखें या बोलें दबाएँ।|अनुवाद करें दबाएँ।|माया पाठ दिखाएँ या सुनें दबाएँ।|अगर अब माया की ज़रूरत नहीं है, या निजी बातचीत चाहिए, तो त्वरित अनुवाद इस्तेमाल करें।|त्वरित अनुवाद|समझ गया",
+    ja:"使い方|文章を入力するか「話す」を押します。|「翻訳する」を押します。|マヤ語を見せるか「聞く」を押します。|マヤ語が不要なときや、個人的な会話には、クイック翻訳を使ってください。|クイック翻訳|わかりました",
+    ko:"사용 방법|글을 입력하거나 말하기를 누르세요.|번역을 누르세요.|마야어를 보여 주거나 듣기를 누르세요.|마야어가 더 필요 없거나 사적인 대화를 원하면 빠른 번역을 사용하세요.|빠른 번역|알겠어요",
+    "zh-CN":"使用方法|输入文字或点击说话。|点击翻译。|出示玛雅语文字或点击收听。|如果不再需要玛雅语，或想私下交流，请使用快速翻译。|快速翻译|知道了"
+  };
+  const g = id => document.getElementById(id);
+  const vistos = new Set();   // una vez por idioma en cada visita
+  function mostrar(lang) {
+    const c = T[uiCode()] ? uiCode() : "en", t = T[c].split("|");
+    g("tuCard").dir = c === "ar" ? "rtl" : "ltr";
+    g("tuFlag").textContent = lang.flag;
+    g("tuTitle").textContent = t[0];
+    g("tuSteps").textContent = "";
+    t.slice(1, 4).forEach(x => { const li = document.createElement("li"); li.textContent = x; g("tuSteps").appendChild(li); });
+    g("tuPriv").textContent = t[4];
+    g("tuEx").textContent = t[5];
+    g("tuOk").textContent = t[6];
+    g("tuBox").classList.add("open");
+  }
+  const cerrar = () => g("tuBox").classList.remove("open");
+  g("tuOk").onclick = cerrar;
+  g("tuEx").onclick = () => { cerrar(); txOpen(); };
+  const elegir = window.selectLanguage;
+  window.selectLanguage = function (lang) {
+    elegir(lang);
+    if (!vistos.has(lang.code)) { vistos.add(lang.code); mostrar(lang); }
+  };
+})();
+</script>
+</body>
+</html>
+    
       </body>
 </html>
