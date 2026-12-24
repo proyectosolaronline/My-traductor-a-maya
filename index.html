@@ -1384,6 +1384,8 @@ init();
   <div class="qrx-acts">
     <button type="button" class="qrx-btn pri" id="qrx-print"></button>
     <a class="qrx-btn" id="qrx-dir2" target="_blank" rel="noopener"></a>
+      <a class="qrx-btn" id="qrx-dir3" target="_blank" rel="noopener"></a>
+    <a class="qrx-btn" id="qrx-mio" target="_blank" rel="noopener"></a>
     <button type="button" class="qrx-btn" id="qrx-close"></button>
   </div>
 </div></div>
@@ -1391,6 +1393,11 @@ init();
 (function(){
   /* Enlace del directorio. El idioma del traductor se le agrega solo: ?lang=xx */
   var DIRECTORIO = 'https://proyectosolaronline.github.io/cenotes-artesanias-gastronomia-y-arqueologia-maya-yucatan/';
+  /* ★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★
+     ★★  CAMBIA AQUÍ TU NEGOCIO  ★★
+     Nombre y link (web o Facebook, con https://).
+     ★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★ */
+  var MI_NEGOCIO = { nombre: '', link: '' };
   /* Negocio de origen: llega en el QR de la landing (?origen=&n=&u=). Se recuerda ORIGEN_MS. */
   var HOST_NEGOCIOS = 'proyectosolaronline.github.io';
   var ORIGEN_MS = 24 * 60 * 60 * 1000;
@@ -1468,6 +1475,8 @@ init();
     $('qrx-hint').textContent  = s[3];
     $('qrx-print').textContent = '🖨️ ' + s[4];
     $('qrx-dir2').textContent  = o ? visita : s[5];  $('qrx-dir2').href = l;
+     $('qrx-dir3').textContent = s[5]; $('qrx-dir3').href = enlaceDirectorio(c); $('qrx-dir3').hidden = !o;
+    $('qrx-mio').textContent = (V[c] || V.en) + ' ' + MI_NEGOCIO.nombre; $('qrx-mio').href = MI_NEGOCIO.link || '#'; $('qrx-mio').hidden = !MI_NEGOCIO.link;
     $('qrx-close').textContent = s[6];
   }
 
