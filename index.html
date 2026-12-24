@@ -1796,5 +1796,44 @@ tecladosPorPais("inputText", () => currentLang, "setInputLang", "screenCapture",
   };
 })();
 </script>
+  <!-- ===== TUTORIAL RÁPIDO 1-2-3 ===== -->
+<style>
+#tuBox{position:fixed;inset:0;z-index:2147482000;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;padding:14px;box-sizing:border-box}
+#tuBox.open{display:flex}
+#tuCard{background:#fff;color:#111;width:100%;max-width:420px;max-height:100%;overflow:auto;border-radius:22px;padding:18px;box-sizing:border-box;text-align:center}
+#tuFlag{font-size:60px;line-height:1.2}
+#tuNums{display:flex;justify-content:center;gap:14px;margin:12px 0}
+#tuNums span{width:50px;height:50px;border-radius:50%;background:#FFBF00;color:#1A1200;font-size:24px;font-weight:800;display:flex;align-items:center;justify-content:center;animation:tuP 1.5s infinite}
+#tuNums span:nth-child(2){animation-delay:.5s}
+#tuNums span:nth-child(3){animation-delay:1s}
+@keyframes tuP{0%,50%,100%{opacity:.3}20%{opacity:1;transform:scale(1.15)}}
+@media(prefers-reduced-motion:reduce){#tuNums span{animation:none}}
+#tuSteps{text-align:start;line-height:1.5;padding-inline-start:24px}
+#tuEx{width:100%;min-height:80px;border:0;border-radius:18px;color:#fff;font-size:18px;font-weight:800;text-shadow:0 1px 4px #000;background:linear-gradient(rgba(0,0,0,.3),rgba(0,0,0,.6)),url("imagen/fondo_boton.jpg") center/cover,url("fondo_boton.jpg") center/cover,#0f4c5c}
+#tuOk{width:100%;margin-top:10px;padding:12px;border-radius:12px;border:1px solid #bbb;background:#fff;color:#111;font-size:16px}
+</style>
+<div id="tuBox" role="dialog" aria-modal="true"><div id="tuCard">
+  <div id="tuFlag"></div>
+  <h3 id="tuTitle"></h3>
+  <div id="tuNums" aria-hidden="true"><span>1</span><span>2</span><span>3</span></div>
+  <ol id="tuSteps"></ol>
+  <p id="tuPriv"></p>
+  <button type="button" id="tuEx"></button>
+  <button type="button" id="tuOk"></button>
+</div></div>
+<script>
+(function () {
+  // título | paso 1 | paso 2 | paso 3 | privado | botón express | entendido
+  const T = {
+    es:"Tutorial de uso|Escribe tu texto o toca Hablar.|Toca Traducir.|Muestra el maya o toca Escuchar.|Si ya no necesitas el maya, o quieres comunicación privada, usa el Traductor Express.|Traductor Express|Entendido",
+    en:"How to use|Type your text or tap Speak.|Tap Translate.|Show the Maya text or tap Listen.|If you no longer need Maya, or want private communication, use the Express Translator.|Express Translator|Got it",
+    fr:"Mode d’emploi|Écrivez ou touchez Parler.|Touchez Traduire.|Montrez le maya ou touchez Écouter.|Si vous n’avez plus besoin du maya, ou voulez communiquer en privé, utilisez la Traduction express.|Traduction express|Compris",
+    de:"Kurzanleitung|Text eingeben oder auf Sprechen tippen.|Auf Übersetzen tippen.|Maya-Text zeigen oder auf Anhören tippen.|Wenn Sie kein Maya mehr brauchen oder privat kommunizieren möchten, nutzen Sie die Express-Übersetzung.|Express-Übersetzung|Verstanden",
+    it:"Come si usa|Scrivi il testo o tocca Parla.|Tocca Traduci.|Mostra il maya o tocca Ascolta.|Se non ti serve più il maya, o vuoi comunicare in privato, usa la Traduzione rapida.|Traduzione rapida|Ho capito",
+    pt:"Como usar|Escreva o texto ou toque em Falar.|Toque em Traduzir.|Mostre o maia ou toque em Ouvir.|Se já não precisa do maia, ou quer conversar em privado, use a Tradução expressa.|Tradução expressa|Entendi",
+    nl:"Zo werkt het|Typ je tekst of tik op Spreken.|Tik op Vertalen.|Toon de Maya-tekst of tik op Luisteren.|Heb je geen Maya meer nodig of wil je privé praten, gebruik dan Snel vertalen.|Snel vertalen|Begrepen",
+    sv:"Så här gör du|Skriv din text eller tryck på Tala.|Tryck på Översätt.|Visa mayatexten eller tryck på Lyssna.|Behöver du inte maya längre, eller vill prata privat, använd Snabböversättning.|Snabböversättning|Jag förstår",
+    tr:"Nasıl kullanılır|Metni yazın veya Konuş’a dokunun.|Çevir’e dokunun.|Maya metnini gösterin veya Dinle’ye dokunun.|Artık Maya’ya gerek yoksa ya da özel konuşmak istiyorsanız Hızlı çeviri’yi kullanın.|Hızlı çeviri|Anladım",
+    ru:"Как пользоваться|Напишите текст или нажмите «Говорить».|Нажмите «Перевести».|Покажите текст на майя или нажмите «Слушать».|Если майя больше не нужен или нужен личный разговор, используйте Быстрый перевод.|Быстрый перевод|Поня
       </body>
 </html>
