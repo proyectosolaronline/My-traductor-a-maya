@@ -1540,15 +1540,14 @@ init();
 </script>
   <!-- ===== TECLADOS POR PAÍS (pegar antes de </body>) ===== -->
 <style>
-#kbxBtn{display:block;margin:4px 0 4px auto;border:0;border-radius:999px;padding:6px 12px;background:#FFBF00;color:#1A1200;font-weight:700;font-size:13px;animation:kbxP 1.4s ease-in-out infinite}
-#kbxBtn.on{animation:none}
+.kbxBtn{display:block;margin:4px 0 4px auto;border:0;border-radius:999px;padding:6px 12px;background:#FFBF00;color:#1A1200;font-weight:700;font-size:13px;animation:kbxP 1.4s ease-in-out infinite}
+.kbxBtn.on{animation:none}
 @keyframes kbxP{50%{opacity:.45}}
-@media(prefers-reduced-motion:reduce){#kbxBtn{animation:none}}
-.kbx-r{display:flex;gap:2px;margin-bottom:3px}
+@media(prefers-reduced-motion:reduce){.kbxBtn{animation:none}}.kbx-r{display:flex;gap:2px;margin-bottom:3px}
 .kbx-r button{flex:1;min-width:0;padding:9px 0;font-size:16px;border:1px solid #9996;border-radius:6px;background:#fff;color:#111;touch-action:manipulation}
 </style>
 <script>
-function tecladosPorPais() {
+function function tecladosPorPais(id, idioma, gancho, pantalla, clase) {
   const Q = ["qwertyuiop","asdfghjkl","zxcvbnm"];
   const K = {
     es:["Toca para escribir",["qwertyuiop","asdfghjklñ","zxcvbnm","áéíóúü¿¡"]],
@@ -1596,13 +1595,10 @@ function tecladosPorPais() {
     return o;
   }
 
-  const inp = document.getElementById("txIn");
-  const btn = document.createElement("button"), kb = document.createElement("div");
-  btn.id = "kbxBtn"; btn.type = "button"; kb.id = "kbx";
-  inp.after(btn, kb);
+    const inp = document.getElementById(id);  const btn = document.createElement("button"), kb = document.createElement("div");
+    btn.className = "kbxBtn"; btn.type = "button";  inp.after(btn, kb);
   let open = false, shift = false, last = "";
-  const code = () => (txSrc && K[txSrc.code]) ? txSrc.code : "en";
-
+    const code = () => { const l = idioma(); return (l && K[l.code]) ? l.code : "en"; };
   function escribir(c) {
     let a = inp.selectionStart, b = inp.selectionEnd;
     if (code() === "ko") {
@@ -1641,14 +1637,16 @@ function tecladosPorPais() {
   }
   btn.onclick = () => { open = !open; inp.blur(); pintar(); if (open && K[code()][1]) inp.focus(); };
 
-  // se actualiza solo cuando cambia el idioma o se cierra la traducción
-  const original = window.txShow;
-  window.txShow = function () { original.apply(this, arguments); pintar(); };
+  // se actualiza solo cuando cambia el idioma o se sale de la pantalla
+  const original = window[gancho];
+  window[gancho] = function () { original.apply(this, arguments); pintar(); };
+  const caja = document.getElementById(pantalla);
   new MutationObserver(() => {
-    if (!document.getElementById("txModal").classList.contains("open") && open) { open = false; pintar(); }
-  }).observe(document.getElementById("txModal"), { attributes: true, attributeFilter: ["class"] });
+    if (!caja.classList.contains(clase) && open) { open = false; pintar(); }
+  }).observe(caja, { attributes: true, attributeFilter: ["class"] });
 }
-tecladosPorPais();
+tecladosPorPais("txIn", () => txSrc, "txShow", "txModal", "open");
+tecladosPorPais("inputText", () => currentLang, "setInputLang", "screenCapture", "active");
 </script>
 </body>
 </html>
