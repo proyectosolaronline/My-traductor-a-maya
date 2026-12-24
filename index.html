@@ -303,6 +303,10 @@ body.offline .tx-aviso{bottom:calc(62px + env(safe-area-inset-bottom))}
 body.com-open .tx-aviso{display:none}
 @keyframes tx-flash{50%{opacity:.4;transform:scale(1.05)}}
 @keyframes tx-anillo{0%,100%{box-shadow:0 0 0 0 rgba(255,191,0,.9)}50%{box-shadow:0 0 0 14px rgba(255,191,0,0)}}
+#txModal #txMain>.tx-row:not(.tx-row-mic),#txModal .tx-out:empty,#txModal .tx-out:empty+.leyenda{display:none}
+#txModal .tx-in{min-height:90px}
+#txModal .tx-row .chip.ptt{min-height:150px}
+#txModal .tx-row .chip.ptt svg{width:76px;height:76px}
 </style>
 </head>
 <body>
@@ -969,13 +973,15 @@ const TXL = {
   };
   for (const c in D) { const v = D[c].split("|"); TXL[c] = {}; K.forEach((k, i) => TXL[c][k] = v[i]); }
 })(); 
-const txT = k => (TXL[uiCode()] || TXL.en)[k];
-let txSrc = null, txDst = null, txSync, txRec = null, txRecOn = false, txTimer = null, txBusy = false, txResult = "";
+let txElegido = null;
+const txUI = () => { const c = txElegido ? txElegido.code : uiCode(); return c === "yua" ? "es" : c; };
+const txT = k => (TXL[txUI()] || TXL.en)[k];
+  let txSrc = null, txDst = null, txSync, txRec = null, txRecOn = false, txTimer = null, txBusy = false, txResult = "";
 
 function txOpen() {
   stopVoice();
   if (txSync !== touristLang) {   // cambió el idioma elegido en la pantalla principal
-    txSync = touristLang;
+        txSync = touristLang; txElegido = null;
     const f = (touristLang && touristLang.code !== "es") ? touristLang : mainLanguages[0];
     txSrc = f; txDst = otherLanguages.find(l => l.code === "es");
     $("txIn").value = ""; txSet("");
@@ -986,6 +992,7 @@ function txOpen() {
 }
 function txClose() { txBack(); }
 function txLabels() {
+  $("txModal").dir = txUI() === "ar" ? "rtl" : "ltr";
   $("txTitle").textContent = "🔁 " + txT("title");
   $("txIn").placeholder = txT("ph");
   $("txPaste").textContent = "📋 " + txT("paste");
@@ -1001,7 +1008,7 @@ function txLabels() {
 function txShow() {
   $("txSrcFlag").textContent = txSrc.flag; $("txSrcName").textContent = txSrc.name;
   $("txDstFlag").textContent = txDst.flag; $("txDstName").textContent = txDst.name;
-  txMicUI();
+    txLabels();
 }
 function txSet(text) { txResult = text || ""; $("txOut").textContent = txResult; }
 function txSwap() {
@@ -1014,7 +1021,7 @@ function txPickOpen() {
   mainLanguages.concat(otherLanguages.filter(l => l.code !== "es")).forEach(lang => {
     const d = langRow(lang);
     d.onclick = () => {
-      if (txSrc.code === "es") txDst = lang; else txSrc = lang;
+            txElegido = lang; if (txSrc.code === "es") txDst = lang; else txSrc = lang;
       txSet(""); txShow(); txPickClose();
     };
     list.append(d);
@@ -1065,7 +1072,7 @@ const TXPTT = {   // [botón en reposo, mientras se presiona, barra ámbar, regr
 };
 let txDicho = "", txIni = 0;
 function txMicUI() {
-  const txt = TXPTT[uiCode()] || TXPTT.en;
+    const txt = TXPTT[txUI()] || TXPTT.en;
   $("txMic").classList.toggle("rec", txRecOn);
   $("txMicLbl").textContent = txt[txRecOn ? 1 : 0];
   $("txBar").textContent = "🎙️ " + txt[2];
@@ -1109,7 +1116,7 @@ function txPresionar(e) {
 function txSoltar() {
   if (!txRecOn) return;
   if (Date.now() - txIni < 350) {   // toque muy corto: solo avisa
-    txStopVoice(); toast((TXPTT[uiCode()] || TXPTT.en)[0]); return;
+        txStopVoice(); toast((TXPTT[txUI()] || TXPTT.en)[0]); return;
   }
   txRecOn = false; txMicUI();
   if (txRec) txRec.stop(); else txTerminar();
@@ -1132,7 +1139,7 @@ function txPopAbrir() {
   $("txPopListen").textContent = "🔊 " + txT("listen");
   $("txPopCopy").textContent = "📋 " + txT("copy");
   $("txPopWa").textContent = "💬 " + txT("wa");
-  $("txPopBack").textContent = "← " + (TXPTT[uiCode()] || TXPTT.en)[3];
+  $("txPopBack").textContent = "← " + (TXPTT[txUI()] || TXPTT.en)[3];
   if ($("txPop").hidden) history.pushState({ tx: "pop" }, "");
   $("txPop").hidden = false;
   $("txIn").blur();
@@ -1654,7 +1661,7 @@ function tecladosPorPais(id, idioma, gancho, pantalla, clase) {
   function pintar() {
     const c = code(), d = K[c];
     if (c !== last) { last = c; open = false; shift = false; }
-        btn.textContent = "⌨️ " + (d[1] && uiCode() === "zh-CN" ? "点击输入" : (K[uiCode()] || d)[0]);
+            const u = id === "txIn" ? txUI() : uiCode(); btn.textContent = "⌨️ " + (d[1] && u === "zh-CN" ? "点击输入" : (K[u] || d)[0]);
     btn.classList.toggle("on", open);
     kb.innerHTML = "";
     if (open && d[1]) inp.setAttribute("inputmode", "none"); else inp.removeAttribute("inputmode");
@@ -1727,7 +1734,7 @@ tecladosPorPais("inputText", () => currentLang, "setInputLang", "screenCapture",
     const n = p.replace(/\D/g, ""), o = document.createElement("option");
     o.value = n; o.textContent = p.replace(n, "") + " +" + n; g("waC").appendChild(o);
   });
-  const idioma = () => (touristLang && T[touristLang.code]) ? touristLang.code : (T[uiCode()] ? uiCode() : "en");
+    const idioma = () => T[txUI()] ? txUI() : "en";
   const numero = () => {
     let n = g("waN").value.replace(/\D/g, "");
     if (g("waC").value !== "39") n = n.replace(/^0+/, "");
@@ -1787,7 +1794,7 @@ tecladosPorPais("inputText", () => currentLang, "setInputLang", "screenCapture",
     "zh-CN":"这些翻译可能有错误。"
   };
   const texto = () => T[uiCode()] || T.en;
-  const pintar = () => document.querySelectorAll(".leyenda").forEach(n => n.textContent = "⚠️ " + texto());
+    const pintar = () => document.querySelectorAll(".leyenda").forEach(n => n.textContent = "⚠️ " + (n.closest("#txModal") ? (T[txUI()] || T.en) : texto()));
   ["resultEs","resultMaya","tempResultText","txOut","txPopText","comContent"].forEach(id => {
     const el = document.getElementById(id);
     if (!el) return;
@@ -1796,11 +1803,12 @@ tecladosPorPais("inputText", () => currentLang, "setInputLang", "screenCapture",
   });
   new MutationObserver(pintar).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
   pintar();
+    new MutationObserver(pintar).observe(document.getElementById("txModal"), { attributes: true, attributeFilter: ["dir"] });
   // también viaja en los mensajes de WhatsApp
   const abrir = window.open;
   window.open = function (url, ...r) {
     if (typeof url === "string" && url.startsWith("https://wa.me/") && url.includes("?text="))
-      url += encodeURIComponent("\n\n⚠️ " + (texto() === T.es ? T.es : T.es + " / " + texto()));
+            url += encodeURIComponent("\n\n⚠️ " + (txUI() === "es" ? T.es : T.es + " / " + (T[txUI()] || T.en)));
     return abrir.call(window, url, ...r);
   };
 })();
