@@ -1760,6 +1760,41 @@ tecladosPorPais("inputText", () => currentLang, "setInputLang", "screenCapture",
   };
 })();
 </script>
-
+<!-- ===== LEYENDA: LAS TRADUCCIONES PUEDEN TENER ERRORES ===== -->
+<style>
+.leyenda{display:block;font-size:12px;line-height:1.35;margin:6px 0;opacity:.8}
+.res-text.empty + .leyenda{display:none}
+</style>
+<script>
+(function () {
+  const T = {
+    es:"Estas traducciones pueden contener errores.", en:"These translations may contain errors.",
+    fr:"Ces traductions peuvent contenir des erreurs.", de:"Diese Übersetzungen können Fehler enthalten.",
+    it:"Queste traduzioni possono contenere errori.", pt:"Estas traduções podem conter erros.",
+    nl:"Deze vertalingen kunnen fouten bevatten.", sv:"Dessa översättningar kan innehålla fel.",
+    tr:"Bu çeviriler hata içerebilir.", ru:"Эти переводы могут содержать ошибки.",
+    ar:"قد تحتوي هذه الترجمات على أخطاء.", hi:"इन अनुवादों में गलतियाँ हो सकती हैं।",
+    ja:"この翻訳には誤りが含まれる場合があります。", ko:"이 번역에는 오류가 있을 수 있습니다.",
+    "zh-CN":"这些翻译可能有错误。"
+  };
+  const texto = () => T[uiCode()] || T.en;
+  const pintar = () => document.querySelectorAll(".leyenda").forEach(n => n.textContent = "⚠️ " + texto());
+  ["resultEs","resultMaya","tempResultText","txOut","txPopText","comContent"].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const n = document.createElement("small"); n.className = "leyenda";
+    el.after(n);
+  });
+  new MutationObserver(pintar).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+  pintar();
+  // también viaja en los mensajes de WhatsApp
+  const abrir = window.open;
+  window.open = function (url, ...r) {
+    if (typeof url === "string" && url.startsWith("https://wa.me/") && url.includes("?text="))
+      url += encodeURIComponent("\n\n⚠️ " + (texto() === T.es ? T.es : T.es + " / " + texto()));
+    return abrir.call(window, url, ...r);
+  };
+})();
+</script>
       </body>
 </html>
