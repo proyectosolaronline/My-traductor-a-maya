@@ -256,6 +256,13 @@ body.com-open .tx-fab{display:none}
 #txModal .tx-in{min-height:130px}
 #txModal .tx-row{display:grid;grid-template-columns:repeat(3,1fr)}
 #txModal .tx-row .chip{height:auto;min-height:52px;padding:6px;justify-content:center;text-align:center;line-height:1.2}
+#txModal #txOut,#txModal #txOut+.tx-row{display:none}
+#txModal .tx-row-mic{grid-template-columns:repeat(4,1fr)}
+#txModal .tx-row-mic .chip{font-size:12px}
+#txModal #txMain{display:flex;flex-direction:column;height:calc(100dvh - 20px - env(safe-area-inset-bottom))}
+#txModal #txMain>*{flex-shrink:0}
+#txModal #txIn{flex:1 1 0;min-height:80px}
+#txModal #txGo{margin-top:auto}
   /* ===== ajustes mobile first ===== */
 .flag-card,.cat-tile,.lang-option{cursor:pointer}
 body:not(.offline) #screenHome{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
