@@ -974,8 +974,8 @@ const TXL = {
   for (const c in D) { const v = D[c].split("|"); TXL[c] = {}; K.forEach((k, i) => TXL[c][k] = v[i]); }
 })(); 
 let txElegido = null;
-const txUI = () => { const c = txElegido ? txElegido.code : uiCode(); return c === "yua" ? "es" : c; };
-const txT = k => (TXL[txUI()] || TXL.en)[k];
+const txUI = () => { const l = txSrc && (window.txCambio || txElegido) ? txSrc : null; const c = l ? l.code : uiCode(); return c === "yua" ? "es" : c; };
+  const txT = k => (TXL[txUI()] || TXL.en)[k];
   let txSrc = null, txDst = null, txSync, txRec = null, txRecOn = false, txTimer = null, txBusy = false, txResult = "";
 
 function txOpen() {
@@ -1764,7 +1764,7 @@ tecladosPorPais("inputText", () => currentLang, "setInputLang", "screenCapture",
     const n = p.replace(/\D/g, ""), o = document.createElement("option");
     o.value = n; o.textContent = p.replace(n, "") + " +" + n; g("waC").appendChild(o);
   });
-    const idioma = () => T[txUI()] ? txUI() : "en";
+      const idioma = () => { const l = txSrc && (txSrc.code === "es" ? txDst : txSrc); return (l && T[l.code]) ? l.code : "en"; };
   const numero = () => {
     let n = g("waN").value.replace(/\D/g, "");
     if (g("waC").value !== "39") n = n.replace(/^0+/, "");
@@ -1780,7 +1780,7 @@ tecladosPorPais("inputText", () => currentLang, "setInputLang", "screenCapture",
   }
   window.txWhatsapp = function () {
     if (!txResult) { toast(txT("none")); return; }
-    const c = idioma(); t = T[c].split("|");
+        const c = T[txUI()] ? txUI() : "en"; t = T[c].split("|");
     g("waCard").dir = c === "ar" ? "rtl" : "ltr";
     ["waT","waV","waU"].forEach((id, i) => g(id).textContent = t[i]);
     g("waN").placeholder = t[3]; g("waN").value = "";
@@ -1838,7 +1838,7 @@ tecladosPorPais("inputText", () => currentLang, "setInputLang", "screenCapture",
   const abrir = window.open;
   window.open = function (url, ...r) {
     if (typeof url === "string" && url.startsWith("https://wa.me/") && url.includes("?text="))
-            url += encodeURIComponent("\n\n⚠️ " + (txUI() === "es" ? T.es : T.es + " / " + (T[txUI()] || T.en)));
+                  url += encodeURIComponent("\n\n⚠️ " + T.es + (x => x && x !== T.es ? " / " + x : "")(T[(txSrc.code === "es" ? txDst : txSrc).code]));
     return abrir.call(window, url, ...r);
   };
 })();
@@ -1924,6 +1924,22 @@ tecladosPorPais("inputText", () => currentLang, "setInputLang", "screenCapture",
     if (!vistos.has(lang.code)) { vistos.add(lang.code); mostrar(lang); }
   };
 })();
+</script>
+  <script>
+/* ===== TEXTOS SEGÚN EL IDIOMA EN USO ===== */
+uiCode = function () {
+  const l = document.body.classList.contains("com-open") ? touristLang : (currentLang || touristLang);
+  const c = l ? l.code : "en";
+  return c === "yua" ? "es" : c;
+};
+const ponerIdioma = setInputLang;
+setInputLang = function (l) { currentLang = l; applyI18n(); ponerIdioma(l); };
+const abrirCom = openCommercial, cerrarCom = closeCommercial;
+openCommercial = function () { abrirCom(); applyI18n(); abrirCom(); };
+closeCommercial = function () { cerrarCom(); applyI18n(); };
+const cambiarTx = txSwap, abrirTx = txOpen;
+txSwap = function () { window.txCambio = true; cambiarTx(); };
+txOpen = function () { if (txSync !== touristLang) window.txCambio = false; abrirTx(); };
 </script>
 </body>
 </html>
