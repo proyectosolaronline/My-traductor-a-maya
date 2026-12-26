@@ -1,0 +1,2947 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0e4f6b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Traductor Maya — Turista</title>
+<style>
+:root{
+  color-scheme: light dark;
+  --bg:#eef2f0; --surface:#ffffff; --surface-2:#f3f6f5; --ink:#0d2230; --mut:#587079; --line:#d8e2e0;
+  --pri:#0e4f6b; --on-pri:#ffffff; --cenote:#22b5a6; --huipil:#c2255c; --huipil-soft:#fbe9f0; --sun:#f4b63c; --on-sun:#3a2600;
+  --tint:rgba(14,79,107,.10);
+  --font:"Avenir Next","SF Pro Rounded",ui-rounded,-apple-system,"Segoe UI Variable","Segoe UI",Roboto,system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#061318; --surface:#0e2128; --surface-2:#122b34; --ink:#e9f3f2; --mut:#8ba9ae; --line:#1d3b44;
+    --pri:#2bbfb0; --on-pri:#03231f; --huipil:#ff86ad; --huipil-soft:#2b1722; --tint:rgba(43,191,176,.14);
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:var(--font); color:var(--ink); min-height:100dvh; overscroll-behavior:none;
+  background:
+    radial-gradient(900px 420px at 85% -80px, rgba(34,181,166,.16), transparent 70%),
+    var(--bg);
+  background-attachment:fixed;
+  line-height:1.4; font-size:16px;
+}
+button,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--cenote);outline-offset:2px;border-radius:10px}
+[hidden]{display:none!important}
+
+.ic{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.ic.fill{fill:currentColor;stroke:none}
+[dir="rtl"] .flip{transform:scaleX(-1)}
+
+.app{max-width:520px;margin:0 auto;position:relative}
+.screen{display:none;flex-direction:column;min-height:100dvh;padding:0 16px calc(30px + env(safe-area-inset-bottom))}
+.screen.active{display:flex;animation:enter .22s ease-out}
+@keyframes enter{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* barra superior */
+.bar{
+  position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;
+  margin:0 -16px 6px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;
+  background:linear-gradient(to bottom,var(--bg) 72%,transparent);
+}
+.brand{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.mark{width:40px;height:40px;border-radius:13px;background:var(--pri);color:var(--on-pri);display:grid;place-items:center;flex:none}
+.mark .ic{width:26px;height:26px}
+.brand b{display:block;font-size:16px;font-weight:750;letter-spacing:-.01em;line-height:1.15}
+.brand small{display:block;font-size:12.5px;color:var(--mut);font-weight:500}
+.icon-btn{
+  width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--surface);
+  color:var(--ink);display:grid;place-items:center;flex:none;
+}
+.icon-btn:active{transform:scale(.94)}
+
+/* inicio */
+.hero{
+  position:relative;overflow:hidden;isolation:isolate;margin-top:4px;
+  border-radius:30px;padding:26px 22px 78px;color:#fff;
+  background:linear-gradient(158deg,#126487 0%,#0b4260 55%,#082e43 100%);
+}
+.hero .pyr{position:absolute;inset-inline-end:-22px;bottom:26px;width:210px;height:auto;color:#3fd2c3;opacity:.30;z-index:-1}
+.hero h1{font-size:clamp(34px,10.5vw,48px);line-height:1.05;font-weight:800;letter-spacing:-.035em;min-height:1.1em;transition:opacity .35s ease}
+.hero h1.fade{opacity:0}
+.hero p{margin-top:12px;font-size:16px;color:rgba(255,255,255,.88);max-width:30ch}
+.hero .place{display:block;margin-top:4px;font-size:13.5px;color:rgba(255,255,255,.62)}
+.hero::after{
+  content:"";position:absolute;inset-inline:0;bottom:0;height:30px;z-index:-1;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30'%3E%3Cpath d='M3 27V3h24v17H12v-9h8' fill='none' stroke='rgba(255,255,255,.30)' stroke-width='3' stroke-linecap='square'/%3E%3C/svg%3E") repeat-x 0 100%/30px 30px,
+    rgba(0,0,0,.12);
+  border-top:1px solid rgba(255,255,255,.16);
+}
+.lang-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.flag-card{
+  display:flex;flex-direction:column;gap:3px;text-align:start;padding:14px 14px 13px;
+  border-radius:20px;border:1px solid var(--line);background:var(--surface);color:var(--ink);
+}
+.flag-card:active{transform:scale(.97);background:var(--surface-2)}
+.flag-emoji{font-size:34px;line-height:1.1;margin-bottom:6px}
+.flag-lang{font-size:16.5px;font-weight:720;letter-spacing:-.01em}
+.flag-country{font-size:12.5px;color:var(--mut)}
+.pill-btn{
+  display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:56px;margin-top:12px;
+  border-radius:999px;border:1.5px solid var(--pri);color:var(--pri);background:transparent;font-weight:700;font-size:16px;
+}
+.pill-btn:active{background:var(--tint)}
+
+/* captura */
+.lang-banner{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:20px;border:1px solid var(--line);background:var(--surface)}
+.lang-banner .flag-emoji{font-size:32px;margin:0}
+.lang-banner-info{flex:1;min-width:0}
+.lang-banner-name{font-weight:720;font-size:16px}
+.lang-banner-country{font-size:12.5px;color:var(--mut)}
+.btn-es{padding:9px 15px;border-radius:999px;background:var(--sun);color:var(--on-sun);font-weight:800;font-size:14px}
+.btn-es:active{opacity:.8}
+.input-card{margin-top:12px;border-radius:26px;border:1px solid var(--line);background:var(--surface);padding:16px 18px}
+.input-card textarea{
+  display:block;width:100%;min-height:170px;border:0;outline:0;resize:none;background:transparent;
+  font-size:23px;line-height:1.38;letter-spacing:-.01em;
+}
+.input-card textarea::placeholder{color:var(--mut);opacity:.65}
+.dock{display:flex;gap:10px;margin-top:12px}
+.btn-mic,.btn-main{height:60px;border-radius:20px;display:flex;align-items:center;justify-content:center;gap:9px;font-weight:720;font-size:17px}
+.btn-mic{flex:1;border:1.5px solid var(--line);background:var(--surface);color:var(--ink)}
+.btn-mic.recording{background:var(--huipil);border-color:transparent;color:#fff;animation:pulse 1.1s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(194,37,92,.45)}50%{box-shadow:0 0 0 10px rgba(194,37,92,0)}}
+.btn-main{flex:1.35;background:var(--pri);color:var(--on-pri)}
+.btn-main:active,.btn-mic:active{transform:scale(.97)}
+.btn-main[disabled]{opacity:.55}
+.status{min-height:22px;margin:12px 4px 0;font-size:13.5px;color:var(--mut)}
+.shortcut{
+  display:flex;align-items:center;gap:13px;width:100%;margin-top:auto;padding:14px 16px;text-align:start;
+  border-radius:22px;background:var(--tint);color:var(--ink);font-weight:700;font-size:16px;
+}
+.shortcut .tile{width:44px;height:44px;border-radius:14px;background:var(--sun);color:var(--on-sun);display:grid;place-items:center;flex:none}
+.shortcut span.t{flex:1}
+.shortcut .ic.chev{color:var(--mut);width:20px;height:20px}
+.shortcut:active{transform:scale(.985)}
+.capture-body{display:flex;flex-direction:column;flex:1}
+
+/* resultado */
+.res-card{border-radius:26px;border:1px solid var(--line);background:var(--surface);padding:18px;margin-top:12px}
+.res-card.maya{background:var(--huipil-soft);border-color:transparent;border-inline-start:6px solid var(--huipil)}
+.res-tag{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:700;color:var(--mut)}
+.res-card.maya .res-tag{color:var(--huipil)}
+.res-text{margin:10px 0 16px;font-size:27px;line-height:1.24;font-weight:680;letter-spacing:-.02em;overflow-wrap:anywhere}
+.res-text.empty{font-size:15px;font-weight:500;color:var(--mut);letter-spacing:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{
+  display:inline-flex;align-items:center;gap:7px;height:44px;padding:0 15px;border-radius:999px;
+  border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:650;font-size:14.5px;
+}
+.chip .ic{width:19px;height:19px}
+.chip:active{transform:scale(.96)}
+.chip.pri{background:var(--pri);color:var(--on-pri);border-color:transparent}
+.chip.maya{color:var(--huipil);border-color:color-mix(in srgb,var(--huipil) 40%,transparent)}
+.chip.danger{color:var(--huipil)}
+.manual{margin-top:14px;display:flex;flex-direction:column;gap:10px}
+.manual textarea,.add-box textarea{
+  width:100%;min-height:84px;padding:12px 14px;border-radius:16px;border:1.5px solid var(--line);
+  background:var(--surface);color:var(--ink);font-size:17px;resize:vertical;outline:0;
+}
+.manual textarea:focus,.add-box textarea:focus{border-color:var(--cenote)}
+
+/* hojas inferiores */
+.sheet-ov{position:fixed;inset:0;z-index:100;display:none;align-items:flex-end;justify-content:center;background:rgba(2,12,17,.58);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.sheet-ov.open{display:flex}
+.sheet{
+  width:100%;max-width:520px;max-height:84dvh;overflow:auto;background:var(--bg);color:var(--ink);
+  border-radius:30px 30px 0 0;padding:10px 18px calc(24px + env(safe-area-inset-bottom));
+  animation:up .26s cubic-bezier(.2,.85,.25,1);
+}
+@keyframes up{from{transform:translateY(100%)}to{transform:none}}
+.sheet::before{content:"";display:block;width:44px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 12px}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.sheet h3{font-size:20px;font-weight:760;letter-spacing:-.02em}
+.lang-option{display:flex;align-items:center;gap:13px;padding:11px 10px;border-radius:16px;cursor:pointer}
+.lang-option:active{background:var(--tint)}
+.lang-flag{width:44px;height:44px;border-radius:50%;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;font-size:24px;flex:none}
+.lang-name{font-weight:700;font-size:16px}
+.lang-country{font-size:12.5px;color:var(--mut)}
+.temp-text{padding:16px;border-radius:20px;background:var(--surface);border:1px solid var(--line);font-size:24px;line-height:1.3;font-weight:650;letter-spacing:-.015em;min-height:70px;overflow-wrap:anywhere;margin-bottom:14px}
+.sheet-actions{display:flex;gap:10px}
+.sheet-actions .chip,.sheet-actions .btn-main{flex:1;justify-content:center}
+.sheet-actions .btn-main{height:52px;border-radius:16px;font-size:16px}
+.btn-ghost{background:var(--surface);border:1px solid var(--line);color:var(--ink)}
+.qr-box{background:#fff;border-radius:22px;padding:16px;margin-bottom:12px}
+.qr-box svg{display:block;width:100%;max-width:270px;height:auto;margin:0 auto}
+.qr-url{font-size:13px;color:var(--mut);word-break:break-all;margin-bottom:14px;direction:ltr;text-align:center}
+.hint{font-size:14.5px;color:var(--mut);margin-bottom:12px}
+
+/* frases comerciales */
+.com-screen{position:fixed;inset:0;z-index:90;display:none;overflow-y:auto;background:var(--bg)}
+.com-screen.open{display:block;animation:enter .2s ease-out}
+.com-wrap{max-width:520px;margin:0 auto;padding:0 16px calc(36px + env(safe-area-inset-bottom))}
+.com-title{font-size:30px;font-weight:800;letter-spacing:-.035em;line-height:1.1;margin:8px 0 4px}
+.com-sub{color:var(--mut);font-size:15px;margin-bottom:16px}
+.cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cat-tile{
+  display:flex;flex-direction:column;justify-content:space-between;gap:14px;min-height:118px;padding:16px;text-align:start;
+  border-radius:22px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:720;font-size:15.5px;line-height:1.25;
+}
+.cat-tile .em{font-size:32px;line-height:1}
+.cat-tile:active{transform:scale(.97);background:var(--surface-2)}
+.cat-tile.wide{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;min-height:66px}
+.cat-tile.wide .em{font-size:26px}
+.cat-tile.dash{border-style:dashed;border-color:var(--pri);background:transparent;color:var(--pri)}
+.ph-card{border-radius:24px;border:1px solid var(--line);background:var(--surface);padding:16px 16px 14px;margin-bottom:10px}
+.ph-main{font-size:22px;font-weight:720;letter-spacing:-.02em;line-height:1.2;overflow-wrap:anywhere;margin-bottom:8px}
+.ph-line{display:flex;gap:10px;align-items:baseline;font-size:15px;color:var(--mut);margin-top:3px;overflow-wrap:anywhere}
+.ph-line.maya{color:var(--huipil)}
+.ph-tag{flex:none;min-width:44px;font-size:12.5px;font-weight:750}
+.ph-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.add-box{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.add-box label{font-size:14px;color:var(--mut)}
+.add-box .btn-main{height:54px;border-radius:18px;flex:none}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.back-row{margin-top:8px}
+.empty-note{padding:20px 6px;color:var(--mut);font-size:15px}
+
+/* avisos */
+.toast{
+  position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(8px);
+  background:#0b2b3a;color:#fff;padding:11px 18px;border-radius:999px;font-size:14px;font-weight:650;z-index:300;
+  max-width:90%;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;
+}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.net-banner{
+  display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:95;
+  background:#0b2b3a;color:#fff;border-radius:999px;padding:12px 18px;font-size:14px;font-weight:650;max-width:92%;
+  text-align:center;cursor:pointer;box-shadow:0 8px 24px rgba(3,20,28,.35);border:1px solid rgba(255,255,255,.12);
+}
+body.offline .net-banner{display:block}
+body.offline .screen{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+body.com-open .net-banner{display:none}
+.loading{display:inline-block;width:15px;height:15px;border:2.5px solid var(--line);border-top-color:var(--pri);border-radius:50%;animation:spin .7s linear infinite;vertical-align:-2px;margin-inline-end:8px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+/* ===== TRADUCCIÓN EXPRÉS (botón flotante) ===== */
+.tx-fab{position:fixed;left:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:96;width:56px;height:56px;border-radius:50%;border:0;background:var(--pri);color:var(--on-pri);font-size:24px;display:grid;place-items:center;box-shadow:0 8px 22px rgba(3,20,28,.38)}
+.tx-fab:active{transform:scale(.94)}
+body.offline .tx-fab{bottom:calc(76px + env(safe-area-inset-bottom))}
+body.com-open .tx-fab{display:none}
+.tx-langs{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.tx-lang{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:16px;border:1px solid var(--line);background:var(--surface);font-weight:700;font-size:15px}
+.tx-lang span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tx-swap{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--sun);color:var(--on-sun);font-size:20px;font-weight:800}
+.tx-in{display:block;width:100%;min-height:96px;padding:12px 14px;border-radius:18px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font-size:19px;line-height:1.35;resize:vertical;outline:0}
+.tx-in:focus{border-color:var(--cenote)}
+.tx-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.tx-row .chip{flex:1 1 auto;justify-content:center}
+.chip.rec{background:var(--huipil);color:#fff;border-color:transparent}
+.tx-go{width:100%;height:52px;border-radius:16px;font-size:16px}
+.tx-out{margin:12px 0 0}
+.tx-out:empty::before{content:attr(data-ph);color:var(--mut);font-size:15px;font-weight:500}
+.chip.tx-wa{background:#25D366;color:#073b1c;border-color:transparent}
+#txModal .sheet{height:100dvh;max-height:100dvh;border-radius:0;padding:0 16px calc(20px + env(safe-area-inset-bottom))}
+#txModal .sheet::before{display:none}
+#txModal .sheet-head{position:sticky;top:0;z-index:2;justify-content:flex-start;background:var(--bg);margin:0 -16px 10px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
+#txModal .tx-in{min-height:130px}
+#txModal .tx-row{display:grid;grid-template-columns:repeat(3,1fr)}
+#txModal .tx-row .chip{height:auto;min-height:52px;padding:6px;justify-content:center;text-align:center;line-height:1.2}
+#txModal #txOut,#txModal #txOut+.tx-row{display:none}
+#txModal .tx-row-mic{grid-template-columns:repeat(4,1fr)}
+#txModal .tx-row-mic .chip{font-size:12px}
+#txModal #txMain{display:flex;flex-direction:column;height:calc(100dvh - 20px - env(safe-area-inset-bottom))}
+#txModal #txMain>*{flex-shrink:0}
+#txModal #txIn{flex:1 1 0;min-height:80px}
+#txModal #txGo{margin-top:auto}
+  /* ===== ajustes mobile first ===== */
+.flag-card,.cat-tile,.lang-option{cursor:pointer}
+body:not(.offline) #screenHome{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+/* banner con foto */
+.hero{margin-top:0;padding:16px 18px 44px;border-radius:24px;display:flex;flex-direction:column;justify-content:flex-end;min-height:150px}
+.hero h1{font-size:clamp(22px,6.4vw,28px);min-height:0;letter-spacing:-.025em}
+.hero p{margin-top:6px;font-size:14px}
+.hero::after{height:22px}
+.hero .pyr{width:120px;bottom:22px}
+.hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.hero.has-img::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,rgba(4,26,38,.8),rgba(4,26,38,.1) 75%)}
+.hero.has-img .pyr{display:none}
+/* las 8 banderas caben sin scroll */
+.lang-grid{flex:1;grid-auto-rows:1fr;gap:8px;margin-top:10px;min-height:0}
+.flag-card{flex-direction:row;align-items:center;gap:10px;padding:8px 12px;border-radius:18px;min-width:0}
+.flag-card .flag-emoji{font-size:30px;margin:0;flex:none}
+.flag-txt{min-width:0;display:flex;flex-direction:column;gap:1px}
+.flag-card .flag-lang{font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.flag-card .flag-country{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill-btn{height:50px;margin-top:10px}
+/* ===== botón "Mantén presionado y habla" ===== */
+#txModal .tx-row-mic{grid-template-columns:1fr 1fr}
+  #txModal .tx-row .chip.ptt{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:220px;border-radius:24px;border:0;color:#fff;font-size:20px;font-weight:800;text-shadow:0 1px 4px #000;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;animation:ptt-parpadeo 1.2s ease-in-out infinite;
+background:linear-gradient(rgba(0,0,0,.3),rgba(0,0,0,.6)),url("imagen/fondo_boton.jpg") center/cover,url("fondo_boton.jpg") center/cover,#0f4c5c}
+  #txModal .tx-row .chip.ptt svg{width:112px;height:112px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;pointer-events:none;filter:drop-shadow(0 2px 4px #000)}
+#txModal .tx-row .chip.ptt.rec{background:linear-gradient(rgba(214,40,57,.55),rgba(214,40,57,.8)),url("imagen/fondo_boton.jpg") center/cover,url("fondo_boton.jpg") center/cover,#0f4c5c;animation-duration:.55s}
+  @keyframes ptt-parpadeo{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(244,182,60,.85)}50%{opacity:.5;box-shadow:0 0 0 12px rgba(244,182,60,0)}}
+.tx-bar{position:fixed;top:0;left:0;right:0;z-index:5;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;background:#ffbf00;color:#1a1200;font-size:18px;font-weight:800;text-align:center;pointer-events:none}
+.tx-pop{position:fixed;inset:0;z-index:6;display:flex;flex-direction:column;gap:12px;overflow-y:auto;background:var(--bg);padding:calc(18px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))}
+.tx-pop-lang{font-weight:800;font-size:18px}
+.tx-pop-de{color:var(--mut);font-size:16px;overflow-wrap:anywhere}
+.tx-pop-text{flex:1 0 auto;padding:22px 18px;border-radius:24px;background:var(--surface);border:1px solid var(--line);font-size:clamp(28px,8.5vw,40px);line-height:1.25;font-weight:750;overflow-wrap:anywhere}
+.tx-pop-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tx-pop-row .chip{justify-content:center;height:52px;padding:0 6px}
+.tx-pop-back{flex:none;width:100%;height:60px;border-radius:18px;font-size:18px}
+/* ===== aviso destello del botón flotante ===== */
+.tx-aviso{position:fixed;left:0;bottom:env(safe-area-inset-bottom);z-index:96;width:140px;height:140px;overflow:visible;pointer-events:none;visibility:hidden;transition:visibility 0s .4s;font-weight:800}
+.tx-aviso.show{visibility:visible;transition:none}
+.tx-aviso g{opacity:0;transform:scale(.4);transform-origin:40px 98px;transition:opacity .4s,transform .4s;text-anchor:middle}
+.tx-aviso.show g{opacity:1;transform:none;pointer-events:auto;cursor:pointer}
+.tx-aviso.show g+g{transition-delay:.6s}
+.tx-aviso .b{fill:none;stroke-width:28;stroke-linecap:round}
+.tx-fab.destello{animation:tx-anillo .7s ease-in-out infinite}
+body.offline .tx-aviso{bottom:calc(62px + env(safe-area-inset-bottom))}
+body.com-open .tx-aviso{display:none}
+@keyframes tx-flash{50%{opacity:.4;transform:scale(1.05)}}
+@keyframes tx-anillo{0%,100%{box-shadow:0 0 0 0 rgba(255,191,0,.9)}50%{box-shadow:0 0 0 14px rgba(255,191,0,0)}}
+#txModal #txMain>.tx-row:not(.tx-row-mic),#txModal .tx-out:empty,#txModal .tx-out:empty+.leyenda{display:none}
+#txModal .tx-in{min-height:90px}
+#txModal .tx-row .chip.ptt{min-height:150px}
+#txModal .tx-row .chip.ptt svg{width:76px;height:76px}
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+<div class="net-banner" id="netBanner" onclick="openCommercial()"></div>
+
+<div class="app">
+
+<!-- ================= PANTALLA 1: ELEGIR IDIOMA ================= -->
+<div class="screen active" id="screenHome">
+  <div class="bar">
+    <div class="brand">
+      <div class="mark">M</div>
+      <div><b>Traductor Maya</b></div>
+    </div>
+  </div>
+  <div class="hero" id="hero">
+    <img class="hero-img" src="banner_yucatan.png" alt="El Castillo de Kukulcán, Chichén Itzá" onload="this.parentNode.classList.add('has-img')" onerror="this.remove()">
+    <svg class="pyr" viewBox="0 0 210 130" aria-hidden="true"><g fill="currentColor"><rect x="10" y="108" width="190" height="20"/><rect x="30" y="86" width="150" height="20"/><rect x="50" y="64" width="110" height="20"/><rect x="70" y="42" width="70" height="20"/><rect x="88" y="20" width="34" height="20"/></g></svg>
+    <h1>Select your country or language</h1>
+    <p>ver-03 Chichén Itzá · Artesanías</p>
+  </div>
+  <div class="lang-grid" id="flagsGrid"></div>
+  <button class="pill-btn" onclick="openOtherModal()">🌐 Other languages / countries</button>
+</div>
+
+<!-- ================= PANTALLA 2: CAPTURA ================= -->
+<div class="screen" id="screenCapture">
+  <div class="bar">
+    <div class="brand">
+      <div class="mark">M</div>
+      <div><b>Traductor Maya</b></div>
+    </div>
+    <button class="icon-btn" onclick="goHome()">↩</button>
+  </div>
+  <div class="capture-body">
+    <div class="lang-banner">
+      <div class="flag-emoji" id="bannerFlag"></div>
+      <div class="lang-banner-info">
+        <div class="lang-banner-name" id="bannerName"></div>
+        <div class="lang-banner-country" id="bannerCountry"></div>
+      </div>
+      <button class="btn-es" id="btnEs" onclick="toggleSpanish()">ES</button>
+    </div>
+    <div class="input-card">
+      <textarea id="inputText" rows="3"></textarea>
+    </div>
+    <div class="dock">
+      <button class="btn-mic" id="voiceBtn" onclick="toggleVoice()">🎤 <span id="voiceLbl" data-i18n="speak"></span></button>
+      <button class="btn-main" id="translateBtn" onclick="doTranslate()"><span data-i18n="translate"></span> →</button>
+    </div>
+    <div class="status" id="status"></div>
+    <button class="shortcut" onclick="openCommercial()"><span class="tile">🛒</span><span class="t" data-i18n="trading"></span><span>›</span></button>
+  </div>
+</div>
+
+<!-- ================= PANTALLA 3: RESULTADO ================= -->
+<div class="screen" id="screenResult">
+  <div class="bar">
+    <div class="brand">
+      <div class="mark">M</div>
+      <div><b>Traductor Maya</b></div>
+    </div>
+    <button class="icon-btn" onclick="backToCapture()">↩</button>
+  </div>
+  <div class="capture-body">
+    <div class="res-card">
+      <div class="res-tag" data-i18n="spanish"></div>
+      <div class="res-text empty" id="resultEs">...</div>
+      <div class="chips">
+        <button class="chip pri" onclick="speakText('resultEs')">🔊 <span data-i18n="listen"></span></button>
+        <button class="chip" onclick="copyText('resultEs')">📋 <span data-i18n="copy"></span></button>
+        <button class="chip" onclick="otherLangFromBlock('resultEs')">🌐 <span data-i18n="otherLang"></span></button>
+      </div>
+    </div>
+    <div class="res-card maya">
+      <div class="res-tag">Maya Yucateco</div>
+      <div class="res-text empty" id="resultMaya">...</div>
+      <div class="chips">
+        <button class="chip pri" onclick="speakText('resultMaya')">🔊 <span data-i18n="listen"></span></button>
+        <button class="chip" onclick="copyText('resultMaya')">📋 <span data-i18n="copy"></span></button>
+        <button class="chip" onclick="otherLangFromBlock('resultMaya')">🌐 <span data-i18n="otherLang"></span></button>
+      </div>
+    </div>
+    <button class="shortcut" style="margin-top:16px" onclick="openCommercial()"><span class="tile">🛒</span><span class="t" data-i18n="trading"></span><span>›</span></button>
+  </div>
+</div>
+</div>
+
+<!-- ===== MODO FRASES COMERCIALES (funciona sin internet) ===== -->
+<div class="com-screen" id="commercialScreen">
+  <div class="com-wrap">
+    <div class="bar">
+      <div class="brand">
+        <div class="mark">M</div>
+        <div><b data-i18n="trading"></b></div>
+      </div>
+      <button class="icon-btn" onclick="closeCommercial()">↩</button>
+    </div>
+    <div id="comContent"></div>
+  </div>
+</div>
+
+<!-- ===== MODALES ===== -->
+<div class="sheet-ov" id="otherModal" onclick="closeOtherModal(event)">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-head">
+            <h3 data-i18n="otherLang"></h3>
+      <button class="icon-btn" onclick="closeOtherModal()">↩</button>
+    </div>
+    <div id="otherList"></div>
+  </div>
+</div>
+
+<div class="sheet-ov" id="blockLangModal" onclick="closeBlockLang(event)">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-head">
+      <h3 data-i18n="otherLang"></h3>
+      <button class="icon-btn" onclick="closeBlockLang()">↩</button>
+    </div>
+    <div id="blockLangList"></div>
+  </div>
+</div>
+
+<div class="sheet-ov" id="tempResultModal" onclick="closeTempResult(event)">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-head"><h3 id="tempResultTitle"></h3></div>
+    <div class="temp-text" id="tempResultText"></div>
+    <div class="sheet-actions">
+      <button class="chip" onclick="speakTempResult()">🔊 <span data-i18n="listen"></span></button>
+      <button class="chip" onclick="closeTempResult()">↩ <span data-i18n="back"></span></button>
+    </div>
+  </div>
+</div>
+<div class="sheet-ov" id="netModal" onclick="if(event.target===this)closeNetPrompt()">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-head"><h3 id="netText"></h3></div>
+  
+    <div class="sheet-actions">
+      <button class="btn-main" id="netYes">✓ <span data-i18n="yes"></span></button>
+      <button class="btn-main btn-ghost" id="netNo">✗ <span data-i18n="no"></span></button>
+    </div>
+  </div>
+</div>
+<!-- ===== TRADUCCIÓN EXPRÉS (botón flotante) ===== -->
+<button class="tx-fab" id="txFab" onclick="txOpen()" aria-label="Traducción exprés">🔁</button>
+<svg class="tx-aviso" id="txAviso" viewBox="0 0 140 140" onclick="txOpen()" role="button" aria-label="Traducción exprés">
+  <g><path class="b" d="M32.4 54.7 A44 44 0 0 1 83.8 101.8"/><path id="txP1" fill="none" d="M23.3 62.2 A39.5 39.5 0 0 1 77.1 111.5"/><text><textPath id="txT1" href="#txP1" startOffset="50%"></textPath></text></g>
+  <g><path class="b" d="M22.9 23.9 A76 76 0 0 1 115.9 102"/><path id="txP2" fill="none" d="M4.3 36.1 A71.5 71.5 0 0 1 107.2 122.5"/><text><textPath id="txT2" href="#txP2" startOffset="50%"></textPath></text></g>
+</svg>
+  <div class="sheet-ov" id="txModal" onclick="if(event.target===this)txClose()">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div id="txMain">
+            <div class="sheet-head"><button class="icon-btn" onclick="txClose()" aria-label="Regresar">←</button><h3 id="txTitle"></h3></div><div class="tx-langs">
+        <div class="tx-lang"><span id="txSrcFlag"></span><span id="txSrcName"></span></div>
+        <button class="tx-swap" onclick="txSwap()">⇄</button>
+        <div class="tx-lang"><span id="txDstFlag"></span><span id="txDstName"></span></div>
+      </div>
+      <textarea class="tx-in" id="txIn" rows="3"></textarea>
+            <div class="tx-pop" id="txPop" role="dialog" aria-modal="true" hidden>
+        <div class="tx-pop-lang" id="txPopLang"></div>
+        <div class="tx-pop-de" id="txPopDe" dir="auto"></div>
+        <div class="tx-pop-text" id="txPopText" dir="auto"></div>
+        <div class="tx-pop-row">
+          <button class="chip" id="txPopListen" onclick="txListen()"></button>
+          <button class="chip" id="txPopCopy" onclick="txCopy()"></button>
+          <button class="chip tx-wa" id="txPopWa" onclick="txWhatsapp()"></button>
+        </div>
+        <button class="btn-main tx-pop-back" id="txPopBack" onclick="txBack()"></button>
+      </div>
+      <div class="tx-bar" id="txBar" role="status" hidden></div>
+      <div class="tx-row tx-row-mic">
+        <button class="chip ptt" id="txMic" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 9C4.500 4.800 8 3 12 3s7.500 1.800 9.500 6"/><path d="M4.500 17.500C5 16 5 14.500 5 12.500C5 8.800 8 6 12 6s7 2.800 7 6.500c0 2-.2 3.800-.7 5.500"/><path d="M7.500 20c.8-2 1-4.500 1-7a3.500 3.500 0 0 1 7 0c0 3-.3 5.800-1.300 8.500"/><path d="M12 12.500c0 3.500-.5 6.500-1.800 9"/></svg>
+          <span id="txMicLbl"></span>
+        </button>
+        <button class="chip" id="txPaste" onclick="txPaste()"></button>
+        <button class="chip" id="txOther" onclick="txPickOpen()"></button>
+      </div>
+      <button class="btn-main tx-go" id="txGo" onclick="txTranslate()"></button>
+      <div class="temp-text tx-out" id="txOut"></div>
+      <div class="tx-row">
+        <button class="chip" id="txListen" onclick="txListen()"></button>
+        <button class="chip" id="txCopy" onclick="txCopy()"></button>
+        <button class="chip tx-wa" id="txWa" onclick="txWhatsapp()"></button>
+      </div>
+    </div>
+    <div id="txPick" style="display:none">
+            <div class="sheet-head"><button class="icon-btn" onclick="txPickClose()" aria-label="Regresar">←</button><h3 id="txPickTitle"></h3></div><div id="txPickList"></div>
+    </div>
+  </div>
+</div>
+<script src="frases-db.js"></script>
+<script src="i18n.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+
+/* ================= IDIOMAS ================= */
+const mainLanguages = [
+  { code: "en", name: "English", country: "United States", flag: "🇺🇸" },
+  { code: "fr", name: "Français", country: "France", flag: "🇫🇷" },
+  { code: "de", name: "Deutsch", country: "Deutschland", flag: "🇩🇪" },
+  { code: "ja", name: "日本語", country: "日本", flag: "🇯🇵" },
+  { code: "ko", name: "한국어", country: "대한민국", flag: "🇰🇷" },
+  { code: "hi", name: "हिन्दी", country: "भारत", flag: "🇮🇳" },
+  { code: "zh-CN", name: "中文", country: "中国", flag: "🇨🇳" },
+  { code: "ru", name: "Русский", country: "Россия", flag: "🇷🇺" }
+];
+const otherLanguages = [
+  { code: "es", name: "Español", country: "México", flag: "🇲🇽" },
+  { code: "yua", name: "Maya Yucateco", country: "México (Yucatán)", flag: "🇲🇽" },
+  { code: "pt", name: "Português", country: "Brasil", flag: "🇧🇷" },
+  { code: "it", name: "Italiano", country: "Italia", flag: "🇮🇹" },
+  { code: "ar", name: "العربية", country: "السعودية", flag: "🇸🇦" },
+  { code: "nl", name: "Nederlands", country: "Nederland", flag: "🇳🇱" },
+  { code: "sv", name: "Svenska", country: "Sverige", flag: "🇸🇪" },
+  { code: "tr", name: "Türkçe", country: "Türkiye", flag: "🇹🇷" }
+];
+// Un mismo código sirve para reconocimiento de voz y para leer en voz alta.
+const LOCALE = {
+  en: "en-US", fr: "fr-FR", de: "de-DE", ja: "ja-JP", ko: "ko-KR", hi: "hi-IN",
+  "zh-CN": "zh-CN", ru: "ru-RU", es: "es-MX", yua: "es-MX", pt: "pt-BR",
+  it: "it-IT", ar: "ar-SA", nl: "nl-NL", sv: "sv-SE", tr: "tr-TR"
+};
+
+/* Categorías del modo comercial (todas las frases existen en FRASES_DB) */
+const CATEGORIES = [
+  { key: "catShop", icon: "🛒", phrases: [
+    "¿Cuánto cuesta?", "¿Qué es esto?", "¿Es hecho a mano?", "¿De qué material está hecho?",
+    "¿Puede bajar el precio?", "¿Tiene otro color?", "¿Acepta tarjeta?", "¿Cuánto pesa?" ] },
+  { key: "catGreet", icon: "👋", phrases: [
+    "Hola", "Buenos días", "Buenas tardes", "Buenas noches", "Adiós", "Por favor",
+    "Muchas gracias", "Sí", "No", "Perdón", "¿Cómo estás?", "Bien", "Mal", "Mucho gusto" ] },
+  { key: "catBasic", icon: "🚻", phrases: [
+    "Agua", "Comida", "¿Dónde está el baño?", "Ayuda", "Necesito ayuda",
+    "No entiendo", "¿Puede repetir?", "¿Habla inglés?" ] },
+  { key: "catCraft", icon: "🎨", phrases: [
+    "¿Qué artesanía es esta?", "¿De qué región es?", "¿Quién lo hizo?", "¿Cuánto tiempo tardó?",
+    "¿Es de barro?", "¿Es de madera?", "¿Es de tela?", "¿Es de piedra?", "¿Es de plata?" ] },
+  { key: "catPay", icon: "💳", phrases: [
+    "¿Dónde puedo pagar?", "¿Hay cajero?", "¿Dónde está el taxi?", "¿Cuánto cuesta el taxi?",
+    "¿Dónde está el autobús?", "¿Me puede llamar un taxi?" ] }
+];
+
+/* ================= ESTADO ================= */
+let touristLang = null;   // idioma elegido al inicio: define TODA la interfaz
+let currentLang = null;   // idioma en el que se escribe/habla (puede cambiar a ES)
+let recognition = null, isRecording = false, autoTimer = null, busy = false;
+let blockSourceId = null, tempLangCode = "es", netKind = null;
+
+/* ================= TEXTOS (i18n) ================= */
+function uiCode() {
+  const c = touristLang ? touristLang.code : "en";
+  return c === "yua" ? "es" : c;
+}
+function t(key, vars) {
+  const I = window.I18N || {};
+  let s = (I[uiCode()] && I[uiCode()][key]) || (I.en && I.en[key]) || key;
+  if (vars) for (const k in vars) s = s.replace("{" + k + "}", vars[k]);
+  return s;
+}
+function applyI18n() {
+  const code = uiCode();
+  document.body.dir = code === "ar" ? "rtl" : "ltr";
+  document.documentElement.lang = code;
+  document.querySelectorAll("[data-i18n]").forEach(n => { n.textContent = t(n.dataset.i18n); });
+  if (currentLang) refreshCaptureTexts();
+  updateNetState();
+}
+function refreshCaptureTexts() {
+  $("inputText").placeholder = t("writeSpeak", { lang: currentLang.name }) + "...";
+}
+
+/* ================= UTILIDADES ================= */
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+function setStatus(msg) { $("status").textContent = msg; }
+function toast(msg) {
+  const e = $("toast");
+  e.textContent = msg; e.classList.add("show");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => e.classList.remove("show"), 2600);
+}
+function langRow(lang) {
+  const d = el("div", "lang-option");
+  d.append(el("div", "lang-flag", lang.flag));
+  const info = el("div", "lang-info");
+  info.append(el("div", "lang-name", lang.name), el("div", "lang-country", lang.country));
+  d.append(info);
+  return d;
+}
+
+/* ================= BASE LOCAL DE FRASES ================= */
+function DB() { return window.FRASES_DB || {}; }
+function userDB() {
+  try { return JSON.parse(localStorage.getItem("frasesUsuario")) || {}; } catch (e) { return {}; }
+}
+function saveUserDB(o) {
+  try { localStorage.setItem("frasesUsuario", JSON.stringify(o)); } catch (e) {}
+  idx = null;
+}
+function entryFor(es) { return Object.assign({}, userDB()[es] || {}, DB()[es] || {}); }
+
+function norm(s) {
+  return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[¿?¡!.,;:…。、？！"'’]/g, "").replace(/\s+/g, " ").trim();
+}
+let idx = null; // idioma -> Map(texto normalizado -> frase en español)
+function buildIndex() {
+  idx = {};
+  const all = Object.assign({}, userDB(), DB());
+  for (const es in all) {
+    (idx.es = idx.es || new Map()).set(norm(es), es);
+    for (const code in all[es]) {
+      if (!all[es][code]) continue;
+      (idx[code] = idx[code] || new Map()).set(norm(all[es][code]), es);
+    }
+  }
+}
+function localLookup(text, from) {
+  if (!idx) buildIndex();
+  return (idx[from] && idx[from].get(norm(text))) || null;
+}
+
+/* ================= TRADUCCIÓN (local -> caché -> red) ================= */
+async function pedir(q, de, a) {
+  const c = new AbortController();
+  const reloj = setTimeout(() => c.abort(), 8000);
+  try {
+    const r = await fetch(
+      "https://translate.googleapis.com/translate_a/single?client=gtx&sl=" +
+      de + "&tl=" + a + "&dt=t&q=" + encodeURIComponent(q), { signal: c.signal });
+    if (!r.ok) throw new Error(r.status);
+    const d = await r.json();
+    return d[0].map(x => x[0] || "").join("");
+  } finally { clearTimeout(reloj); }
+}
+const CK = "trCache";
+function cGet(k) {
+  try { return (JSON.parse(localStorage.getItem(CK)) || {})[k] || ""; } catch (e) { return ""; }
+}
+function cSet(k, v) {
+  try {
+    const o = JSON.parse(localStorage.getItem(CK)) || {};
+    o[k] = v;
+    const keys = Object.keys(o);
+    if (keys.length > 400) keys.slice(0, keys.length - 400).forEach(x => delete o[x]);
+    localStorage.setItem(CK, JSON.stringify(o));
+  } catch (e) {}
+}
+async function tr(text, from, to) {
+  if (from === to) return text;
+  const k = from + "|" + to + "|" + text;
+  const c = cGet(k);
+  if (c) return c;
+  if (navigator.onLine === false) throw new Error("offline");
+  const r = await pedir(text, from, to);
+  if (!r || !r.trim()) throw new Error("empty");
+  cSet(k, r);
+  return r;
+}
+// Devuelve {es, maya, mayaOk}. Lanza error si no se pudo obtener el español.
+async function translateInput(text, from) {
+  let es = "", maya = "", mayaOk = true;
+  const key = localLookup(text, from);
+  if (key) {
+    es = key; maya = entryFor(key).yua || "";
+  } else {
+    es = from === "es" ? text : await tr(text, from, "es");
+  }
+  if (!maya) {
+    if (from === "yua") maya = text;
+    else {
+      const k2 = localLookup(es, "es");
+      maya = (k2 && entryFor(k2).yua) || "";
+      if (!maya) { try { maya = await tr(es, "es", "yua"); } catch (e) { mayaOk = false; } }
+    }
+  }
+  return { es, maya, mayaOk };
+}
+
+/* ================= VOZ: LEER EN VOZ ALTA ================= */
+let voicesLoaded = false;
+function initVoices() {
+  return new Promise(resolve => {
+    if (voicesLoaded && speechSynthesis.getVoices().length) { resolve(speechSynthesis.getVoices()); return; }
+    const check = () => {
+      const v = speechSynthesis.getVoices();
+      if (v.length) { voicesLoaded = true; resolve(v); }
+    };
+    check();
+    speechSynthesis.addEventListener("voiceschanged", check, { once: true });
+    setTimeout(() => { voicesLoaded = true; resolve(speechSynthesis.getVoices()); }, 1500);
+  });
+}
+async function speak(text, locale, fin) {
+  if (!text || !window.speechSynthesis) return;
+  const voices = await initVoices();
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = locale; u.rate = 0.9;
+  const pre = locale.split("-")[0];
+  const v = voices.find(x => x.lang.replace("_", "-") === locale)
+         || voices.find(x => x.lang.replace("_", "-").startsWith(pre));
+  if (v) u.voice = v; else toast(t("voiceNoTTS"));
+  if (fin) { u.onend = fin; u.onerror = e => { if (e.error !== "canceled" && e.error !== "interrupted") fin(); }; }
+  speechSynthesis.speak(u);
+}
+
+/* ================= INICIO / NAVEGACIÓN ================= */
+function init() {
+  buildFlags();
+  checkSpeechSupport();
+  $("inputText").addEventListener("input", () => clearTimeout(autoTimer));
+  applyI18n();
+  if (navigator.onLine === false) showNetPrompt("off");
+  if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
+}
+function buildFlags() {
+  const grid = $("flagsGrid");
+  grid.textContent = "";
+  mainLanguages.forEach(lang => {
+    const card = el("div", "flag-card");
+    const tx = el("div", "flag-txt"); tx.append(el("div", "flag-lang", lang.name), el("div", "flag-country", lang.country));
+    card.append(el("div", "flag-emoji", lang.flag), tx);
+    card.onclick = () => selectLanguage(lang);
+    grid.append(card);
+  });
+}
+function buildOtherList() {
+  const list = $("otherList");
+  list.textContent = "";
+  otherLanguages.forEach(lang => {
+    const d = langRow(lang);
+    d.onclick = () => { closeOtherModal(); selectLanguage(lang); };
+    list.append(d);
+  });
+}
+function selectLanguage(lang) {
+  touristLang = lang;
+  applyI18n();
+  setInputLang(lang);
+  $("inputText").value = "";
+  setStatus(t("writeSpeak", { lang: lang.name }));
+  $("screenHome").classList.remove("active");
+  $("screenCapture").classList.add("active");
+}
+function setInputLang(l) {
+  currentLang = l;
+  $("bannerFlag").textContent = l.flag;
+  $("bannerName").textContent = l.name;
+  $("bannerCountry").textContent = l.country;
+  $("btnEs").textContent = (l.code === "es" && touristLang && touristLang.code !== "es") ? touristLang.flag : "ES";
+  refreshCaptureTexts();
+  setStatus(t("writeSpeak", { lang: l.name }));
+}
+function toggleSpanish() {
+  stopVoice();
+  const es = otherLanguages.find(l => l.code === "es");
+  setInputLang(currentLang.code === "es" ? touristLang : es);
+}
+function goHome() {
+  stopVoice(); clearTimeout(autoTimer);
+  touristLang = null; currentLang = null;
+  applyI18n();
+  $("screenCapture").classList.remove("active");
+  $("screenHome").classList.add("active");
+}
+function backToCapture() {
+  clearTimeout(autoTimer);
+  $("screenResult").classList.remove("active");
+  $("screenCapture").classList.add("active");
+}
+function openOtherModal() { buildOtherList(); $("otherModal").classList.add("open"); }
+function closeOtherModal(e) {
+  if (e && e.target !== e.currentTarget) return;
+  $("otherModal").classList.remove("open");
+}
+
+/* ================= TRADUCIR ================= */
+async function doTranslate() {
+  if (busy) return;
+  clearTimeout(autoTimer);
+  const input = $("inputText").value.trim();
+  if (!input) { setStatus(t("writeFirst")); return; }
+  busy = true; $("translateBtn").disabled = true;
+  $("status").textContent = "";
+  const sp = el("span", "loading");
+  $("status").append(sp, document.createTextNode(t("translating")));
+  try {
+    const r = await translateInput(input, currentLang.code);
+    showResult(r.es, r.maya);
+  } catch (e) {
+    setStatus(t("noConn"));
+  } finally {
+    busy = false; $("translateBtn").disabled = false;
+  }
+}
+function showResult(es, maya) {
+  const eEs = $("resultEs"), eMa = $("resultMaya");
+  eEs.textContent = es; eEs.classList.remove("empty");
+  if (maya) {
+    eMa.textContent = maya; eMa.classList.remove("empty"); delete eMa.dataset.na;
+  } else {
+    eMa.textContent = t("mayaNA"); eMa.classList.add("empty"); eMa.dataset.na = "1";
+  }
+  setStatus(t("writeSpeak", { lang: currentLang.name }));
+  $("screenCapture").classList.remove("active");
+  $("screenResult").classList.add("active");
+}
+
+/* ================= "OTRO IDIOMA" DESDE UN BLOQUE ================= */
+function otherLangFromBlock(blockId) {
+  blockSourceId = blockId;
+  const list = $("blockLangList");
+  list.textContent = "";
+  mainLanguages.concat(otherLanguages.filter(l => l.code !== "yua")).forEach(lang => {
+    const d = langRow(lang);
+    d.onclick = () => { closeBlockLang(); translateBlockTo(lang); };
+    list.append(d);
+  });
+  $("blockLangModal").classList.add("open");
+}
+function closeBlockLang(e) {
+  if (e && e.target !== e.currentTarget) return;
+  $("blockLangModal").classList.remove("open");
+}
+// Siempre parte del bloque en español (el maya es una traducción de ese texto).
+async function translateBlockTo(lang) {
+  const esEl = $("resultEs");
+  const esText = esEl.textContent.trim();
+  if (!esText || esEl.classList.contains("empty")) return;
+  tempLangCode = lang.code;
+  $("tempResultTitle").textContent = lang.name + " " + lang.flag;
+  const box = $("tempResultText");
+  box.dataset.ok = "";
+  box.textContent = "";
+  box.append(el("span", "loading"), document.createTextNode(t("translating")));
+  $("tempResultModal").classList.add("open");
+  let out = "", ok = true;
+  try {
+    if (lang.code === "es") out = esText;
+    else {
+      const k = localLookup(esText, "es");
+      out = (k && entryFor(k)[lang.code]) || await tr(esText, "es", lang.code);
+    }
+  } catch (e) { ok = false; out = t("noConn"); }
+  box.textContent = out;
+  box.dataset.ok = ok ? "1" : "";
+}
+function closeTempResult(e) {
+  if (e && e.target !== e.currentTarget) return;
+  $("tempResultModal").classList.remove("open");
+}
+function speakTempResult() {
+  const box = $("tempResultText");
+  if (!box.dataset.ok) return;
+  speak(box.textContent, LOCALE[tempLangCode] || "es-MX");
+}
+
+/* ================= VOZ: DICTADO ================= */
+function checkSpeechSupport() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    const btn = $("voiceBtn");
+    btn.disabled = true;
+    $("voiceLbl").dataset.i18n = "voiceUnsupported";
+  }
+}
+function setVoiceUI(rec) {
+  $("voiceBtn").classList.toggle("recording", rec);
+  const lbl = $("voiceLbl");
+  if ($("voiceBtn").disabled) return;
+  lbl.dataset.i18n = rec ? "stop" : "speak";
+  lbl.textContent = t(lbl.dataset.i18n);
+}
+function toggleVoice() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return;
+  if (isRecording) { stopVoice(); return; }
+  clearTimeout(autoTimer);
+  recognition = new SR();
+  recognition.lang = LOCALE[currentLang.code] || "en-US";
+  recognition.continuous = false;
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+  recognition.onstart = () => { isRecording = true; setVoiceUI(true); setStatus(t("listening")); };
+  recognition.onresult = ev => {
+    $("inputText").value = ev.results[0][0].transcript;
+    setStatus(t("recognized"));
+    stopVoice();
+    clearTimeout(autoTimer);
+    autoTimer = setTimeout(() => {
+      if ($("screenCapture").classList.contains("active") && $("inputText").value.trim()) doTranslate();
+    }, 3000);
+  };
+  recognition.onerror = ev => { setStatus(t("voiceError") + ": " + ev.error); stopVoice(); };
+  recognition.onend = () => { if (isRecording) stopVoice(); };
+  try { recognition.start(); } catch (e) { stopVoice(); }
+}
+function stopVoice() {
+  isRecording = false;
+  if (recognition) { try { recognition.stop(); } catch (e) {} }
+  setVoiceUI(false);
+}
+
+/* ================= ESCUCHAR / COPIAR ================= */
+function speakText(id) {
+  const e = $(id);
+  if (e.classList.contains("empty") || e.dataset.na) return;
+  speak(e.textContent, "es-MX"); // el maya no tiene voz: se lee con voz en español
+}
+function copyText(id) {
+  const e = $(id);
+  if (e.classList.contains("empty") || e.dataset.na) return;
+  const txt = e.textContent;
+  const done = () => toast(t("copied"));
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(done).catch(() => fallbackCopy(txt, done));
+  } else fallbackCopy(txt, done);
+}
+function fallbackCopy(txt, done) {
+  const ta = el("textarea"); ta.value = txt;
+  ta.style.cssText = "position:fixed;opacity:0;";
+  document.body.append(ta); ta.select();
+  try { document.execCommand("copy"); done(); } catch (e) {}
+  ta.remove();
+}
+/* ================= TRADUCCIÓN EXPRÉS (botón flotante) ================= */
+const TXL = {
+  es: { title:"Traducción exprés", paste:"Pegar", speak:"Hablar", stop:"Detener", other:"Otro idioma", go:"Traducir",
+        listen:"Escuchar", copy:"Copiar", wa:"WhatsApp", ph:"Escribe, pega o habla...", copied:"Copiado",
+        empty:"Escribe o pega un texto", noclip:"Mantén presionado el cuadro y pega", offline:"Sin internet: no se pudo traducir",
+        err:"No se pudo traducir", nomic:"Voz no disponible en este navegador", none:"Aquí aparecerá la traducción" },
+  en: { title:"Express translation", paste:"Paste", speak:"Speak", stop:"Stop", other:"Other language", go:"Translate",
+        listen:"Listen", copy:"Copy", wa:"WhatsApp", ph:"Type, paste or speak...", copied:"Copied",
+        empty:"Type or paste some text", noclip:"Long-press the box and paste", offline:"No internet: could not translate",
+        err:"Could not translate", nomic:"Voice not available in this browser", none:"The translation will appear here" }
+};
+ /* traducción exprés en los demás idiomas */
+(function () {
+  const K = ["title","paste","speak","stop","other","go","listen","copy","wa","ph","copied","empty","noclip","offline","err","nomic","none"];
+  const D = {
+    fr:"Traduction express|Coller|Parler|Arrêter|Autre langue|Traduire|Écouter|Copier|WhatsApp|Écrivez, collez ou parlez...|Copié|Écrivez ou collez un texte|Appuyez longuement sur la case et collez|Pas d’internet : traduction impossible|Traduction impossible|Voix non disponible sur ce navigateur|La traduction apparaîtra ici",
+    de:"Express-Übersetzung|Einfügen|Sprechen|Stopp|Andere Sprache|Übersetzen|Anhören|Kopieren|WhatsApp|Schreiben, einfügen oder sprechen...|Kopiert|Text schreiben oder einfügen|Feld gedrückt halten und einfügen|Kein Internet: Übersetzung nicht möglich|Übersetzung nicht möglich|Spracheingabe in diesem Browser nicht verfügbar|Hier erscheint die Übersetzung",
+    ja:"クイック翻訳|貼り付け|話す|停止|他の言語|翻訳する|聞く|コピー|WhatsApp|入力、貼り付け、または話してください…|コピーしました|文章を入力するか貼り付けてください|入力欄を長押しして貼り付けてください|インターネットがないため翻訳できません|翻訳できませんでした|このブラウザでは音声を使えません|ここに翻訳が表示されます",
+    ko:"빠른 번역|붙여넣기|말하기|중지|다른 언어|번역|듣기|복사|WhatsApp|쓰거나 붙여넣거나 말하세요...|복사됨|글을 쓰거나 붙여넣으세요|입력창을 길게 눌러 붙여넣으세요|인터넷이 없어 번역할 수 없습니다|번역할 수 없습니다|이 브라우저에서는 음성을 쓸 수 없습니다|번역이 여기에 표시됩니다",
+    hi:"त्वरित अनुवाद|चिपकाएँ|बोलें|रोकें|दूसरी भाषा|अनुवाद करें|सुनें|कॉपी करें|WhatsApp|लिखें, चिपकाएँ या बोलें...|कॉपी हो गया|कोई पाठ लिखें या चिपकाएँ|बॉक्स को दबाकर रखें और चिपकाएँ|इंटरनेट नहीं है: अनुवाद नहीं हो सका|अनुवाद नहीं हो सका|इस ब्राउज़र में आवाज़ उपलब्ध नहीं है|अनुवाद यहाँ दिखेगा",
+    "zh-CN":"快速翻译|粘贴|说话|停止|其他语言|翻译|收听|复制|WhatsApp|输入、粘贴或说话…|已复制|请输入或粘贴文字|长按输入框后粘贴|没有网络：无法翻译|无法翻译|此浏览器无法使用语音|译文将显示在这里",
+    ru:"Быстрый перевод|Вставить|Говорить|Стоп|Другой язык|Перевести|Слушать|Копировать|WhatsApp|Напишите, вставьте или скажите...|Скопировано|Напишите или вставьте текст|Удерживайте поле и вставьте|Нет интернета: перевод невозможен|Не удалось перевести|Голос недоступен в этом браузере|Здесь появится перевод",
+    pt:"Tradução expressa|Colar|Falar|Parar|Outro idioma|Traduzir|Ouvir|Copiar|WhatsApp|Escreva, cole ou fale...|Copiado|Escreva ou cole um texto|Mantenha pressionada a caixa e cole|Sem internet: não foi possível traduzir|Não foi possível traduzir|Voz indisponível neste navegador|A tradução aparecerá aqui",
+    it:"Traduzione rapida|Incolla|Parla|Ferma|Altra lingua|Traduci|Ascolta|Copia|WhatsApp|Scrivi, incolla o parla...|Copiato|Scrivi o incolla un testo|Tieni premuto il riquadro e incolla|Senza internet: impossibile tradurre|Impossibile tradurre|Voce non disponibile in questo browser|Qui apparirà la traduzione",
+    ar:"ترجمة سريعة|لصق|تحدّث|إيقاف|لغة أخرى|ترجم|استمع|نسخ|WhatsApp|اكتب أو الصق أو تحدّث...|تم النسخ|اكتب أو الصق نصًا|اضغط مطولًا على المربع ثم الصق|لا يوجد إنترنت: تعذرت الترجمة|تعذرت الترجمة|الصوت غير متاح في هذا المتصفح|ستظهر الترجمة هنا",
+    nl:"Snel vertalen|Plakken|Spreken|Stoppen|Andere taal|Vertalen|Luisteren|Kopiëren|WhatsApp|Typ, plak of spreek...|Gekopieerd|Typ of plak een tekst|Houd het vak ingedrukt en plak|Geen internet: vertalen lukt niet|Vertalen lukt niet|Spraak niet beschikbaar in deze browser|Hier verschijnt de vertaling",
+    sv:"Snabböversättning|Klistra in|Tala|Stoppa|Annat språk|Översätt|Lyssna|Kopiera|WhatsApp|Skriv, klistra in eller tala...|Kopierat|Skriv eller klistra in en text|Håll in rutan och klistra in|Inget internet: kunde inte översätta|Kunde inte översätta|Röst stöds inte i den här webbläsaren|Översättningen visas här",
+    tr:"Hızlı çeviri|Yapıştır|Konuş|Durdur|Başka dil|Çevir|Dinle|Kopyala|WhatsApp|Yazın, yapıştırın veya konuşun...|Kopyalandı|Bir metin yazın veya yapıştırın|Kutuya uzun basıp yapıştırın|İnternet yok: çevrilemedi|Çevrilemedi|Bu tarayıcıda ses kullanılamıyor|Çeviri burada görünecek"
+  };
+  for (const c in D) { const v = D[c].split("|"); TXL[c] = {}; K.forEach((k, i) => TXL[c][k] = v[i]); }
+})(); 
+let txElegido = null;
+const txUI = () => { const l = txSrc && (window.txCambio || txElegido) ? txSrc : null; const c = l ? l.code : uiCode(); return c === "yua" ? "es" : c; };
+  const txT = k => (TXL[txUI()] || TXL.en)[k];
+  let txSrc = null, txDst = null, txSync, txRec = null, txRecOn = false, txTimer = null, txBusy = false, txResult = "";
+
+function txOpen() {
+  stopVoice();
+  if (txSync !== touristLang) {   // cambió el idioma elegido en la pantalla principal
+        txSync = touristLang; txElegido = null;
+    const f = (touristLang && touristLang.code !== "es") ? touristLang : mainLanguages[0];
+    txSrc = f; txDst = otherLanguages.find(l => l.code === "es");
+    $("txIn").value = ""; txSet("");
+  }
+  txLabels(); txShow();
+ 
+    $("txModal").classList.add("open"); history.pushState({ tx: "main" }, "");
+}
+function txClose() { txBack(); }
+function txLabels() {
+  $("txModal").dir = txUI() === "ar" ? "rtl" : "ltr";
+  $("txTitle").textContent = "🔁 " + txT("title");
+  $("txIn").placeholder = txT("ph");
+  $("txPaste").textContent = "📋 " + txT("paste");
+  $("txOther").textContent = "🌐 " + txT("other");
+  $("txGo").textContent = txT("go") + " →";
+  $("txListen").textContent = "🔊 " + txT("listen");
+  $("txCopy").textContent = "📋 " + txT("copy");
+  $("txWa").textContent = "💬 " + txT("wa");
+  $("txPickTitle").textContent = txT("other");
+  $("txOut").dataset.ph = txT("none");
+  txMicUI();
+}
+function txShow() {
+  $("txSrcFlag").textContent = txSrc.flag; $("txSrcName").textContent = txSrc.name;
+  $("txDstFlag").textContent = txDst.flag; $("txDstName").textContent = txDst.name;
+    txLabels();
+}
+function txSet(text) { txResult = text || ""; $("txOut").textContent = txResult; }
+function txSwap() {
+  txStopVoice(); clearTimeout(txTimer);
+  const a = txSrc; txSrc = txDst; txDst = a;
+  txSet(""); txShow();
+}
+function txPickOpen() {
+  const list = $("txPickList"); list.textContent = "";
+  [otherLanguages[0]].concat(mainLanguages, otherLanguages.slice(1)).forEach(lang => {
+    const d = langRow(lang);
+    d.onclick = () => {
+            if (lang.code === "es") { if (txSrc.code !== "es") { txDst = txSrc; txSrc = lang; } } else { txElegido = lang; if (txSrc.code === "es") txDst = lang; else txSrc = lang; }
+      txSet(""); txShow(); txPickClose();
+    };
+    list.append(d);
+  });
+   $("txMain").style.display = "none"; $("txPick").style.display = ""; history.pushState({ tx: "pick" }, "");
+}
+function txPickClose() { txBack(); }
+async function txPaste() {
+  try {
+    const s = await navigator.clipboard.readText();
+    if (!s || !s.trim()) { toast(txT("empty")); return; }
+    $("txIn").value = s.trim();
+    txTranslate();
+  } catch (e) { $("txIn").focus(); toast(txT("noclip")); }
+}
+async function txTranslate() {
+  clearTimeout(txTimer); txStopVoice();
+  const text = $("txIn").value.trim();
+  if (!text) { toast(txT("empty")); return; }
+  if (txBusy) return;
+  txBusy = true; $("txGo").disabled = true; txSet("");
+        try {
+    let out = "", key = "";
+    try { key = localLookup(text, txSrc.code); } catch (e) {}
+    if (key) out = txDst.code === "es" ? key : (entryFor(key)[txDst.code] || "");
+    if (!out) out = await tr(text, txSrc.code, txDst.code);
+            txSet(out); txPopAbrir();
+    if (!$("txPop").hidden) txHablar();   // pronuncia de inmediato
+  } catch (e) {
+    toast(txT(navigator.onLine === false || (e && e.message === "offline") ? "offline" : "err"));
+    txRestaurar();
+  } finally { txBusy = false; $("txGo").disabled = false; }
+}
+const TXPTT = {   // [botón en reposo, mientras se presiona, barra ámbar, regresar]
+  es:["Mantén presionado y habla","Habla... suelta para traducir","Botón funcionando: hablando para traducir","Regresar a traducir"],
+  en:["Press and hold, then speak","Speak... release to translate","Button active: speaking to translate","Back to translate"],
+  fr:["Maintenez appuyé et parlez","Parlez... relâchez pour traduire","Bouton actif : parlez pour traduire","Retour à la traduction"],
+  de:["Gedrückt halten und sprechen","Sprechen... zum Übersetzen loslassen","Taste aktiv: Sprechen zum Übersetzen","Zurück zum Übersetzen"],
+  ja:["長押しして話してください","話してください… 離すと翻訳します","ボタン作動中：翻訳する内容を話してください","翻訳に戻る"],
+  ko:["길게 누르고 말하세요","말하세요... 손을 떼면 번역합니다","버튼 작동 중: 번역할 말을 하세요","번역으로 돌아가기"],
+  hi:["दबाकर रखें और बोलें","बोलें... अनुवाद के लिए छोड़ें","बटन चालू है: अनुवाद के लिए बोलें","अनुवाद पर वापस जाएँ"],
+  "zh-CN":["按住说话","请说话… 松开即翻译","按钮已启用：正在说话翻译","返回翻译"],
+  ru:["Удерживайте и говорите","Говорите... отпустите для перевода","Кнопка работает: говорите для перевода","Назад к переводу"],
+  pt:["Mantenha pressionado e fale","Fale... solte para traduzir","Botão ativo: falando para traduzir","Voltar para traduzir"],
+  it:["Tieni premuto e parla","Parla... rilascia per tradurre","Pulsante attivo: parla per tradurre","Torna a tradurre"],
+  ar:["اضغط مع الاستمرار وتحدّث","تحدّث... ارفع إصبعك للترجمة","الزر يعمل: تحدّث للترجمة","العودة إلى الترجمة"],
+  nl:["Ingedrukt houden en spreken","Spreek... laat los om te vertalen","Knop actief: spreek om te vertalen","Terug naar vertalen"],
+  sv:["Håll intryckt och prata","Prata... släpp för att översätta","Knappen är aktiv: prata för att översätta","Tillbaka till översättning"],
+  tr:["Basılı tutun ve konuşun","Konuşun... çeviri için bırakın","Düğme etkin: çeviri için konuşun","Çeviriye dön"]
+};
+let txDicho = "", txIni = 0;
+function txMicUI() {
+    const txt = TXPTT[txUI()] || TXPTT.en;
+  $("txMic").classList.toggle("rec", txRecOn);
+  $("txMicLbl").textContent = txt[txRecOn ? 1 : 0];
+  $("txBar").textContent = "🎙️ " + txt[2];
+  $("txBar").hidden = !txRecOn;
+}
+function txEscuchar() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const r = new SR();
+  r.lang = LOCALE[txSrc.code] || "en-US";
+  r.continuous = false; r.interimResults = false; r.maxAlternatives = 1;
+  r.onresult = ev => { if (txRec === r) txDicho += " " + ev.results[0][0].transcript; };
+  r.onerror = ev => {
+    if (txRec !== r || ev.error === "no-speech" || ev.error === "aborted") return;
+    txStopVoice(); txRestaurar(); toast(txT("nomic"));
+  };
+  r.onend = () => {
+    if (txRec !== r) return;
+    if (txRecOn) txEscuchar(); else txTerminar();   // si sigue presionado, sigue escuchando
+  };
+  txRec = r;
+  try { r.start(); } catch (e) { txStopVoice(); }
+}
+function txTerminar() {
+  txRec = null;
+  const dicho = txDicho.trim(); txDicho = "";
+  if (!dicho || !$("txModal").classList.contains("open")) { txRestaurar(); return; }
+  $("txIn").value = dicho;
+  txTranslate();
+}
+function txPresionar(e) {
+  e.preventDefault();
+  if (txRecOn) return;
+  if (!(window.SpeechRecognition || window.webkitSpeechRecognition)) { toast(txT("nomic")); return; }
+  try { $("txMic").setPointerCapture(e.pointerId); } catch (x) {}
+  clearTimeout(txTimer); txStopVoice(); stopVoice();
+  if (window.speechSynthesis) speechSynthesis.cancel();
+  $("txIn").blur(); $("txIn").value = ""; txSet("");
+  txIni = Date.now(); txRecOn = true; txMicUI();
+  txEscuchar();
+}
+function txSoltar() {
+  if (!txRecOn) return;
+  if (Date.now() - txIni < 350) {   // toque muy corto: solo avisa
+        txStopVoice(); toast((TXPTT[txUI()] || TXPTT.en)[0]); return;
+  }
+  txRecOn = false; txMicUI();
+  if (txRec) txRec.stop(); else txTerminar();
+}
+function txStopVoice() {   // cancela sin traducir
+  const r = txRec;
+  txRec = null; txRecOn = false; txDicho = "";
+  if (r) { try { r.abort(); } catch (e) {} }
+  txMicUI();
+}
+$("txMic").addEventListener("pointerdown", txPresionar);
+$("txMic").addEventListener("pointerup", txSoltar);
+$("txMic").addEventListener("pointercancel", txStopVoice);
+$("txMic").addEventListener("contextmenu", e => e.preventDefault());
+function txPopAbrir() {
+  if (!$("txModal").classList.contains("open")) return;
+  $("txPopDe").textContent = $("txIn").value.trim();
+  $("txPopText").textContent = txResult;
+  $("txPopLang").textContent = txDst.flag + " " + txDst.name;
+  $("txPopListen").textContent = "🔊 " + txT("listen");
+  $("txPopCopy").textContent = "📋 " + txT("copy");
+  $("txPopWa").textContent = "💬 " + txT("wa");
+  $("txPopBack").textContent = "← " + (TXPTT[txUI()] || TXPTT.en)[3];
+  if ($("txPop").hidden) history.pushState({ tx: "pop" }, "");
+  $("txPop").hidden = false;
+  $("txIn").blur();
+}
+  
+function txListen() { clearTimeout(window.txVoz); if (txResult) speak(txResult, LOCALE[txDst.code] || "es-MX"); }
+function txCopy() {
+  if (!txResult) { toast(txT("none")); return; }
+  const done = () => toast(txT("copied"));
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txResult).then(done).catch(() => fallbackCopy(txResult, done));
+  } else fallbackCopy(txResult, done);
+}
+function txWhatsapp() {   // envía SOLO la traducción; el contacto se elige dentro de WhatsApp
+  if (!txResult) { toast(txT("none")); return; }
+  const url = "https://wa.me/?text=" + encodeURIComponent(txResult);
+  if (!window.open(url, "_blank")) location.href = url;
+}
+$("txIn").addEventListener("input", () => clearTimeout(txTimer));
+let txNav = false;
+function txBack() { if (txNav) return; txNav = true; history.back(); }
+function txHide() {
+  clearTimeout(txTimer); txStopVoice();
+  $("txPick").style.display = "none"; $("txMain").style.display = "";
+  $("txModal").classList.remove("open");
+}
+window.addEventListener("popstate", e => {
+    txNav = false; $("txPop").hidden = true;
+  if (!$("txModal").classList.contains("open")) return;
+  if (e.state && e.state.tx === "main") {
+    $("txPick").style.display = "none"; $("txMain").style.display = "";
+  } else txHide();
+});
+if (history.state && history.state.tx) history.replaceState(null, "");
+/* ===== rebanada escalonada del botón flotante ===== */
+const TXAVISO = {
+  es:["PRESIONA","PARA TRADUCCIÓN EXPRÉS"], en:["PRESS","FOR EXPRESS TRANSLATION"],
+  fr:["APPUYEZ","TRADUCTION EXPRESS"], de:["DRÜCKEN","FÜR EXPRESS-ÜBERSETZUNG"],
+  ja:["押して","クイック翻訳"], ko:["누르세요","빠른 번역"],
+  hi:["दबाएँ","त्वरित अनुवाद के लिए"], "zh-CN":["请按","快速翻译"],
+  ru:["НАЖМИТЕ","ДЛЯ БЫСТРОГО ПЕРЕВОДА"], pt:["PRESSIONE","PARA TRADUÇÃO EXPRESSA"],
+  it:["PREMI","PER TRADUZIONE RAPIDA"], ar:["اضغط","للترجمة السريعة"],
+  nl:["DRUK","VOOR SNEL VERTALEN"], sv:["TRYCK","FÖR SNABBÖVERSÄTTNING"],
+  tr:["BASIN","HIZLI ÇEVİRİ İÇİN"]
+};
+const TXCOLOR = [["#FFBF00","#FFD966","#1A1200"],["#ED93B1","#F4C0D1","#4B1528"],["#5DCAA5","#9FE1CB","#04342C"],
+  ["#85B7EB","#B5D4F4","#042C53"],["#AFA9EC","#CECBF6","#26215C"],["#F0997B","#F5C4B3","#4A1B0C"]];
+let txColorN = 0, txAvisoT;
+function txAvisoTexto() {
+  const txt = TXAVISO[uiCode()] || TXAVISO.en;
+  [["txT1", 13, 88], ["txT2", 12, 150]].forEach(([id, size, max], i) => {
+    const e = $(id), p = e.parentNode;
+    e.textContent = txt[i]; p.style.fontSize = size + "px";
+    const w = e.getComputedTextLength();
+    if (w > max) p.style.fontSize = (size * max / w) + "px";
+  });
+}
+function txAvisoColor() {
+  const c = TXCOLOR[txColorN++ % TXCOLOR.length];
+  $("txAviso").querySelectorAll("g").forEach((g, i) => {
+    g.querySelector(".b").style.stroke = c[i];
+    g.querySelector("text").style.fill = c[2];
+  });
+}
+function txAvisoVer() {
+  clearTimeout(txAvisoT);
+  if (!$("txAviso").classList.contains("show")) txAvisoColor();
+  txAvisoTexto();
+  $("txAviso").classList.add("show"); $("txFab").classList.add("destello");
+  txAvisoT = setTimeout(() => { $("txAviso").classList.remove("show"); $("txFab").classList.remove("destello"); }, 4000);
+}
+new MutationObserver(() => { txAvisoTexto(); txAvisoVer(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+setTimeout(txAvisoVer, 1000);
+setInterval(txAvisoVer, 15000);
+  /* ================= MODO FRASES COMERCIALES ================= */
+function openCommercial() {
+  $("commercialScreen").classList.add("open");
+  document.body.classList.add("com-open");
+  $("commercialScreen").scrollTop = 0;
+  renderCategories();
+}
+function closeCommercial() {
+  $("commercialScreen").classList.remove("open");
+  document.body.classList.remove("com-open");
+}
+function comReset(title, sub) {
+  const c = $("comContent");
+  c.textContent = "";
+  c.append(el("div", "com-title", title), el("div", "com-sub", sub));
+  $("commercialScreen").scrollTop = 0;
+  return c;
+}
+function renderCategories() {
+  const c = comReset(t("selectCat"), "Chichén Itzá · Artesanías");
+  const grid = el("div", "cat-grid");
+  const tile = (icon, label, cls, fn) => {
+    const b = el("button", cls);
+    b.append(el("span", "em", icon), document.createTextNode(label));
+    b.onclick = fn;
+    grid.append(b);
+  };
+  CATEGORIES.forEach(cat => tile(cat.icon, t(cat.key), "cat-tile", () => renderPhrases(cat.key)));
+  tile("⭐", t("catMine"), "cat-tile", () => renderPhrases("catMine"));
+  tile("➕", t("addPhrase"), "cat-tile wide dash", renderAddPhrase);
+  c.append(grid);
+}
+function renderPhrases(catKey) {
+  const isMine = catKey === "catMine";
+  const cat = CATEGORIES.find(x => x.key === catKey);
+  const c = comReset((cat ? cat.icon : "⭐") + " " + t(catKey), "");
+  const keys = isMine ? Object.keys(userDB()).filter(k => !DB()[k]) : cat.phrases;
+  if (!keys.length) c.append(el("div", "com-sub", t("noMine")));
+  keys.forEach(k => c.append(phraseCard(k, isMine)));
+  const back = el("button", "chip back-row", "↩ " + t("back"));
+  back.onclick = renderCategories;
+  c.append(back);
+}
+function phraseCard(key, backfillMissing) {
+  const code = uiCode();
+  const e = entryFor(key);
+  const card = el("div", "ph-card");
+  // Frase principal en el idioma del turista (en español si es "es"/maya)
+  const main = el("div", "ph-main", code === "es" ? key : (e[code] || key));
+  card.append(main);
+  if (code !== "es") {
+    const l = el("div", "ph-line");
+    l.append(el("span", "ph-tag", "ES"), document.createTextNode(key));
+    card.append(l);
+  }
+  const ml = el("div", "ph-line maya");
+  const mSpan = el("span", "", e.yua || "—");
+  ml.append(el("span", "ph-tag", "Maya"), mSpan);
+  card.append(ml);
+
+  const btns = el("div", "ph-btns");
+  const bEs = el("button", "chip", "🔊 ES");
+  bEs.onclick = () => speak(key, "es-MX");
+  const bMa = el("button", "chip maya", "🔊 Maya");
+  bMa.onclick = () => { const y = entryFor(key).yua; if (y) speak(y, "es-MX"); };
+  btns.append(bEs, bMa);
+  card.append(btns);
+
+  if (backfillMissing) backfillUser(key, code, main, mSpan);
+  return card;
+}
+// Frases propias: si hay internet, completa la traducción que falte y la guarda.
+async function backfillUser(key, code, mainEl, mayaEl) {
+  if (navigator.onLine === false) return;
+  const got = {};
+  try {
+    const e = entryFor(key);
+    if (code !== "es" && !e[code]) { got[code] = await tr(key, "es", code); mainEl.textContent = got[code]; }
+    if (!e.yua) { got.yua = await tr(key, "es", "yua"); mayaEl.textContent = got.yua; }
+  } catch (x) {}
+  if (Object.keys(got).length) {
+    const u = userDB();
+    u[key] = Object.assign(u[key] || { es: key }, got);
+    saveUserDB(u);
+  }
+}
+function renderAddPhrase() {
+  const c = comReset("➕ " + t("addPhrase"), "");
+  const box = el("div", "add-box");
+  const lab = el("label", "", t("phraseEs"));
+  const ta = el("textarea"); ta.placeholder = t("phraseHint");
+  const save = el("button", "btn-main", t("save"));
+  box.append(lab, ta, save);
+  const back = el("button", "chip back-row", "↩ " + t("back"));
+  back.onclick = renderCategories;
+  c.append(box, back);
+  save.onclick = () => {
+    const es = ta.value.trim();
+    if (!es) return;
+    const u = userDB();
+    u[es] = u[es] || { es };
+    saveUserDB(u);
+    toast(t("saved"));
+    renderPhrases("catMine");
+  };
+}
+
+/* ================= ESTADO DE RED ================= */
+function updateNetState() {
+  const off = navigator.onLine === false;
+  document.body.classList.toggle("offline", off);
+  $("netBanner").textContent = "📴 " + t("offBanner");
+}
+function showNetPrompt(kind) {
+  const comOpen = $("commercialScreen").classList.contains("open");
+  if (kind === "off" && comOpen) return;   // ya está en frases comerciales
+  if (kind === "on" && !comOpen) return;   // no estaba usándolas
+  netKind = kind;
+  $("netText").textContent = (kind === "off" ? "📴 " : "🌐 ") + t(kind === "off" ? "offPrompt" : "onPrompt");
+  $("netModal").classList.add("open");
+}
+function closeNetPrompt() { $("netModal").classList.remove("open"); }
+$("netYes").onclick = () => {
+  closeNetPrompt();
+  if (netKind === "off") { openCommercial(); return; }
+  closeCommercial();
+  if (currentLang && $("screenCapture").classList.contains("active") && $("inputText").value.trim()) doTranslate();
+};
+$("netNo").onclick = closeNetPrompt;
+window.addEventListener("offline", () => { updateNetState(); showNetPrompt("off"); });
+window.addEventListener("online", () => { updateNetState(); showNetPrompt("on"); });
+
+init();
+</script>
+<!-- ===== CUADRITO FLOTANTE: CÓDIGO QR + DIRECTORIO (pegar antes de </body> en el index del traductor) ===== -->
+<style id="qrx-css">
+.qrx-fab{position:fixed;right:0;bottom:0;z-index:85;display:flex;flex-direction:column;align-items:flex-end;max-width:calc(100vw - 8px);transform:translateX(110%);visibility:hidden;transition:transform .35s ease,visibility 0s .35s}
+.qrx-fab.show{transform:translateX(0);visibility:visible;transition:transform .35s ease,visibility 0s}
+.qrx-f{display:flex;flex-direction:row;align-items:center;gap:8px;max-width:100%;padding:11px 14px 11px 13px;background:var(--pri,#0e4f6b);border:0;color:var(--on-pri,#fff);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:13.5px;font-weight:650;line-height:1.2;white-space:nowrap;text-decoration:none;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.26);transform-origin:right center}
+.qrx-f span:last-child{overflow:hidden;text-overflow:ellipsis}
+.qrx-f:first-child{border-radius:16px 0 0 0;padding:11px 12px}
+.qrx-f+.qrx-f{width:140px;padding-bottom:calc(11px + env(safe-area-inset-bottom));white-space:normal;font-size:12.5px;text-align:start;overflow-wrap:anywhere;hyphens:auto;border-radius:0 0 0 16px;border-top:1px solid rgba(255,255,255,.3)}
+.qrx-ic{font-size:18px;line-height:1;flex:none}
+.qrx-fab.show .qrx-f{animation:qrx-pulso .75s ease-in-out 4}
+@keyframes qrx-pulso{0%,100%{transform:scale(1)}40%{transform:scale(1.07)}}
+@media (prefers-reduced-motion:reduce){.qrx-fab.show .qrx-f{animation:none}}
+.qrx-ov{position:fixed;inset:0;z-index:120;display:none;align-items:flex-end;justify-content:center;background:rgba(2,12,17,.58)}
+.qrx-ov.open{display:flex}
+.qrx-sheet{width:100%;max-width:520px;max-height:88dvh;overflow:auto;background:var(--bg,#fff);color:var(--ink,#111);border-radius:30px 30px 0 0;padding:14px 18px calc(22px + env(safe-area-inset-bottom));text-align:center;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.qrx-sheet h3{font-size:20px;margin:6px 0 12px}
+.qrx-box{background:#fff;border-radius:22px;padding:14px;margin:0 auto 10px;max-width:290px}
+.qrx-box svg{display:block;width:100%;height:auto}
+.qrx-url{font-size:12.5px;color:var(--mut,#587079);word-break:break-all;direction:ltr;margin-bottom:6px}
+.qrx-hint{font-size:14.5px;color:var(--mut,#587079);margin:0 0 14px}
+.qrx-acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.qrx-btn{flex:1 1 120px;min-height:48px;padding:0 14px;border-radius:16px;border:1px solid var(--line,#d8e2e0);background:var(--surface,#fff);color:var(--ink,#111);font-family:inherit;font-size:15px;font-weight:650;display:flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer}
+.qrx-btn.pri{background:var(--pri,#0e4f6b);color:var(--on-pri,#fff);border-color:transparent}
+@media print{
+  body.qrx-printing>*:not(#qrx-ov){display:none!important}
+  body.qrx-printing #qrx-ov{position:static;display:block;background:none}
+  body.qrx-printing .qrx-sheet{max-height:none;overflow:visible;border-radius:0;padding:0;background:#fff;color:#000}
+  body.qrx-printing .qrx-acts{display:none}
+  body.qrx-printing .qrx-box{max-width:420px}
+}
+</style>
+<div class="qrx-fab" id="qrx-fab">
+  <button type="button" class="qrx-f" id="qrx-open"><span class="qrx-ic">📲</span><span id="qrx-l1"></span></button>
+  <a class="qrx-f" id="qrx-dir" target="_blank" rel="noopener"><span class="qrx-ic">🏪</span><span id="qrx-l2"></span></a>
+</div>
+<div class="qrx-ov" id="qrx-ov"><div class="qrx-sheet" role="dialog" aria-modal="true">
+  <h3 id="qrx-title"></h3>
+  <div class="qrx-box" id="qrx-box"></div>
+  <div class="qrx-url" id="qrx-url"></div>
+  <p class="qrx-hint" id="qrx-hint"></p>
+  <div class="qrx-acts">
+    <button type="button" class="qrx-btn pri" id="qrx-print"></button>
+    <a class="qrx-btn" id="qrx-dir2" target="_blank" rel="noopener"></a>
+      <a class="qrx-btn" id="qrx-dir3" target="_blank" rel="noopener"></a>
+    <a class="qrx-btn" id="qrx-mio" target="_blank" rel="noopener"></a>
+    <button type="button" class="qrx-btn" id="qrx-close"></button>
+  </div>
+</div></div>
+<script id="qrx-js">
+(function(){
+  /* Enlace del directorio. El idioma del traductor se le agrega solo: ?lang=xx */
+  var DIRECTORIO = 'https://proyectosolaronline.github.io/cenotes-artesanias-gastronomia-y-arqueologia-maya-yucatan/';
+  /* ★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★
+     ★★  CAMBIA AQUÍ TU NEGOCIO  ★★
+     Nombre y link (web o Facebook, con https://).
+     ★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★ */
+  var MI_NEGOCIO = { nombre: '', link: '' };
+  /* Negocio de origen: llega en el QR de la landing (?origen=&n=&u=). Se recuerda ORIGEN_MS. */
+  var HOST_NEGOCIOS = 'proyectosolaronline.github.io';
+  var ORIGEN_MS = 24 * 60 * 60 * 1000;
+  /* Cuándo aparece el cuadrito: primera vez, cada cuánto y cuánto dura (milisegundos) */
+/* ============================================================
+   TIEMPOS DEL CUADRITO QR
+   ============================================================
+   Cambia SOLO los numeros de la linea de abajo.
+   Todos estan en MILISEGUNDOS (1000 = 1 segundo).
+
+   INICIO_MS  = cuanto espera antes de aparecer la PRIMERA vez.
+                4000 = 4 segundos.
+
+   CADA_MS    = cada cuanto vuelve a aparecer despues.
+                60000 = cada 60 segundos (1 minuto).
+
+   VISIBLE_MS = cuanto tiempo permanece visible en pantalla.
+                3000 = 3 segundos.
+
+   EJEMPLOS:
+   - Aparece a los 2 seg, cada 30 seg, dura 5 seg:
+       var INICIO_MS = 2000, CADA_MS = 30000, VISIBLE_MS = 5000;
+   - Aparece a los 5 seg, cada 2 minutos, dura 4 seg:
+       var INICIO_MS = 5000, CADA_MS = 120000, VISIBLE_MS = 4000;
+   - Aparece casi de inmediato, cada 15 seg, dura 3 seg:
+       var INICIO_MS = 500, CADA_MS = 15000, VISIBLE_MS = 3000;
+
+   REGLA FACIL:
+   Segundos x 1000 = milisegundos.
+   1 min = 60000 | 2 min = 120000 | 5 min = 300000
+
+   NO borres las comas ni el punto y coma final (;).
+   NO cambies los nombres INICIO_MS, CADA_MS, VISIBLE_MS.
+   ============================================================ */
+var INICIO_MS = 3000, CADA_MS = 40000, VISIBLE_MS = 6000;
+  
+  /* --- generador de QR (qrcode-generator, MIT) --- */
+  var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1})},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(o*r,n*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}(function(){return qrcode});
+
+  /* [cuadrito: QR, cuadrito: directorio, título, ayuda, imprimir, abrir directorio, cerrar] */
+  var D = {
+    es:['Código QR','Directorio de negocios Yucatán','Compartir por código QR','Escanea el código con la cámara del celular para abrir el enlace.','Imprimir','Ver directorio','Cerrar'],
+    en:['QR code','Yucatán business directory','Share by QR code','Scan the code with your phone camera to open the link.','Print','Open directory','Close'],
+    fr:['Code QR','Annuaire des entreprises du Yucatán','Partager par code QR','Scannez le code avec l’appareil photo de votre téléphone pour ouvrir le lien.','Imprimer','Ouvrir l’annuaire','Fermer'],
+    de:['QR-Code','Unternehmensverzeichnis Yucatán','Per QR-Code teilen','Scannen Sie den Code mit der Handykamera, um den Link zu öffnen.','Drucken','Verzeichnis öffnen','Schließen'],
+    ja:['QRコード','ユカタンのビジネスディレクトリ','QRコードで共有','スマホのカメラでコードを読み取ると、リンクが開きます。','印刷','ディレクトリを開く','閉じる'],
+    ko:['QR 코드','유카탄 업체 디렉터리','QR 코드로 공유','휴대폰 카메라로 코드를 스캔하면 링크가 열립니다.','인쇄','디렉터리 열기','닫기'],
+    hi:['QR कोड','यूकाटन व्यवसाय निर्देशिका','QR कोड से शेयर करें','लिंक खोलने के लिए फ़ोन के कैमरे से कोड स्कैन करें।','प्रिंट करें','निर्देशिका खोलें','बंद करें'],
+    'zh-CN':['二维码','尤卡坦商家目录','通过二维码分享','用手机相机扫描二维码即可打开链接。','打印','打开目录','关闭'],
+    ru:['QR-код','Каталог бизнесов Юкатана','Поделиться через QR-код','Отсканируйте код камерой телефона, чтобы открыть ссылку.','Печать','Открыть каталог','Закрыть'],
+    pt:['QR code','Diretório de negócios de Yucatán','Compartilhar por QR code','Escaneie o código com a câmera do celular para abrir o link.','Imprimir','Abrir diretório','Fechar'],
+    it:['Codice QR','Elenco attività Yucatán','Condividi con codice QR','Inquadra il codice con la fotocamera del telefono per aprire il link.','Stampa','Apri l’elenco','Chiudi'],
+    ar:['رمز QR','دليل أعمال يوكاتان','المشاركة عبر رمز QR','امسح الرمز بكاميرا هاتفك لفتح الرابط.','طباعة','فتح الدليل','إغلاق'],
+    nl:['QR-code','Bedrijvengids Yucatán','Delen via QR-code','Scan de code met de camera van je telefoon om de link te openen.','Afdrukken','Gids openen','Sluiten'],
+    sv:['QR-kod','Företagskatalog Yucatán','Dela med QR-kod','Skanna koden med telefonens kamera för att öppna länken.','Skriv ut','Öppna katalogen','Stäng'],
+    tr:['QR kod','Yucatán işletme rehberi','QR kodla paylaş','Bağlantıyı açmak için kodu telefonunuzun kamerasıyla tarayın.','Yazdır','Rehberi aç','Kapat']
+  };
+
+  /* Palabra delante del nombre del negocio de origen: "Visita Nombre" */
+  var V = {
+    es:'Visita', en:'Visit', fr:'Visiter', de:'Besuche', ja:'訪問：', ko:'방문:', hi:'देखें:',
+    'zh-CN':'访问', ru:'Посетить', pt:'Visite', it:'Visita', ar:'زيارة', nl:'Bezoek', sv:'Besök', tr:'Ziyaret et:'
+  };
+
+  function $(id){ return document.getElementById(id); }
+
+  /* Idioma del traductor: el mismo que usa la app para toda su interfaz */
+  function idioma(){
+    try { if (typeof uiCode === 'function') return uiCode(); } catch(e){}
+    return document.documentElement.lang || 'es';
+  }
+  function textos(c){ return D[c] || D[String(c).slice(0,2)] || D.en; }
+  function enlaceDirectorio(c){ return DIRECTORIO + '?lang=' + encodeURIComponent(c); }
+
+  /* --- negocio de origen (llega en el QR de la landing: ?origen=&n=&u=) --- */
+  var KO = 'qrxOrigen';
+  function urlNegocioOk(u){
+    try { var x = new URL(u); return x.protocol === 'https:' && x.hostname === HOST_NEGOCIOS; } catch(e){ return false; }
+  }
+  (function guardarOrigen(){
+    try {
+      var p = new URLSearchParams(location.search);
+      var u = p.get('u'), n = (p.get('n') || '').trim().slice(0, 60);
+      if (u && n && urlNegocioOk(u)) localStorage.setItem(KO, JSON.stringify({ n: n, u: u, t: Date.now() }));
+    } catch(e){}
+  })();
+  function origen(){
+    try {
+      var o = JSON.parse(localStorage.getItem(KO));
+      if (o && o.n && urlNegocioOk(o.u) && Date.now() - o.t < ORIGEN_MS) return o;
+      if (o) localStorage.removeItem(KO);
+    } catch(e){}
+    return null;
+  }
+  function conLang(u, c){ return u + (u.indexOf('?') < 0 ? '?' : '&') + 'lang=' + encodeURIComponent(c); }
+  /* Con origen: la landing del negocio. Sin origen: el directorio. */
+  function destino(c){ var o = origen(); return o ? conLang(o.u, c) : enlaceDirectorio(c); }
+
+  function actualizar(){
+    var c = idioma(), s = textos(c), l = destino(c), o = origen();
+    var visita = o ? (V[c] || V[String(c).slice(0,2)] || V.en) + ' ' + o.n : '';
+    $('qrx-l1').textContent = s[0];
+    $('qrx-l2').textContent = o ? visita : s[1];  $('qrx-dir').href = l;
+    $('qrx-title').textContent = s[2];
+    $('qrx-hint').textContent  = s[3];
+    $('qrx-print').textContent = '🖨️ ' + s[4];
+    $('qrx-dir2').textContent  = o ? visita : s[5];  $('qrx-dir2').href = l;
+     $('qrx-dir3').textContent = s[5]; $('qrx-dir3').href = enlaceDirectorio(c); $('qrx-dir3').hidden = !o;
+    $('qrx-mio').textContent = (V[c] || V.en) + ' ' + MI_NEGOCIO.nombre; $('qrx-mio').href = MI_NEGOCIO.link || '#'; $('qrx-mio').hidden = !MI_NEGOCIO.link;
+    $('qrx-close').textContent = s[6];
+  }
+
+  /* El QR lleva el mismo enlace que el botón de abajo */
+  function enlaceQR(){ return destino(idioma()); }
+  function dibujarQR(texto){
+    var q = qrcode(0, 'M'); q.addData(texto); q.make();
+    var n = q.getModuleCount(), m = 4, p = '';
+    for (var r = 0; r < n; r++) for (var k = 0; k < n; k++) if (q.isDark(r, k)) p += 'M' + (k + m) + ' ' + (r + m) + 'h1v1h-1z';
+    var t = n + 2 * m;
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + t + ' ' + t + '" shape-rendering="crispEdges" role="img"><rect width="100%" height="100%" fill="#fff"/><path d="' + p + '" fill="#000"/></svg>';
+  }
+
+  var fab = $('qrx-fab');
+  function abrir(){
+    var u = enlaceQR();
+    try { $('qrx-box').innerHTML = dibujarQR(u); } catch(e){ $('qrx-box').textContent = u; }
+    $('qrx-url').textContent = u;
+    fab.classList.remove('show');
+    $('qrx-ov').classList.add('open');
+  }
+  function cerrar(){ $('qrx-ov').classList.remove('open'); document.body.classList.remove('qrx-printing'); }
+
+  $('qrx-open').onclick = abrir;
+  $('qrx-close').onclick = cerrar;
+  $('qrx-ov').onclick = function(e){ if (e.target === this) cerrar(); };
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') cerrar(); });
+  $('qrx-print').onclick = function(){
+    document.body.classList.add('qrx-printing');
+    window.print();
+  };
+  window.addEventListener('afterprint', function(){ document.body.classList.remove('qrx-printing'); });
+
+  /* aparece, se queda VISIBLE_MS y se esconde; se repite cada CADA_MS */
+  function mostrar(){
+    if ($('qrx-ov').classList.contains('open')) return;
+    fab.classList.add('show');
+    setTimeout(function(){ fab.classList.remove('show'); }, VISIBLE_MS);
+  }
+  setTimeout(function(){ mostrar(); setInterval(mostrar, CADA_MS); }, INICIO_MS);
+
+  actualizar();
+  /* cada vez que el traductor cambia de idioma, la app cambia <html lang>: se actualizan textos y enlace */
+  new MutationObserver(actualizar).observe(document.documentElement, {attributes:true, attributeFilter:['lang']});
+})();
+</script>
+<!-- ===== PREGUNTA DE PANTALLA COMPLETA (primer toque) ===== -->
+<div class="sheet-ov" id="fsModal" style="z-index:200">
+  <div class="sheet">
+    <div class="sheet-head"><h3 id="fsText"></h3></div>
+    <div class="sheet-actions">
+      <button class="btn-main" id="fsYes"></button>
+      <button class="btn-main btn-ghost" id="fsNo"></button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  const T = {   // [pregunta, sí, no]
+    es:["¿Quieres ver en pantalla completa?","Sí","No"], en:["View in full screen?","Yes","No"],
+    fr:["Afficher en plein écran ?","Oui","Non"], de:["Im Vollbild anzeigen?","Ja","Nein"],
+    ja:["全画面で表示しますか？","はい","いいえ"], ko:["전체 화면으로 보시겠어요?","예","아니요"],
+    hi:["क्या पूरी स्क्रीन पर देखना चाहते हैं?","हाँ","नहीं"], "zh-CN":["要全屏显示吗？","是","否"],
+    ru:["Открыть на весь экран?","Да","Нет"], pt:["Ver em tela cheia?","Sim","Não"],
+    it:["Vuoi vedere a schermo intero?","Sì","No"], ar:["هل تريد العرض بملء الشاشة؟","نعم","لا"],
+    nl:["Op volledig scherm bekijken?","Ja","Nee"], sv:["Visa i helskärm?","Ja","Nej"],
+    tr:["Tam ekran görmek ister misiniz?","Evet","Hayır"]
+  };
+  const raiz = document.documentElement, caja = document.getElementById("fsModal");
+  const pedir = raiz.requestFullscreen || raiz.webkitRequestFullscreen;
+  // No pregunta si el teléfono no lo permite o si ya está en pantalla completa / instalada
+  if (!pedir || matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches) return;
+  function primerToque() {
+    document.removeEventListener("click", primerToque, true);
+    setTimeout(() => {   // primero se cumple el toque (p. ej. elegir idioma)
+      const t = T[uiCode()] || T.en;
+      document.getElementById("fsText").textContent = "📱 " + t[0];
+      document.getElementById("fsYes").textContent = "✓ " + t[1];
+      document.getElementById("fsNo").textContent = "✗ " + t[2];
+      caja.classList.add("open");
+    }, 50);
+  }
+  document.addEventListener("click", primerToque, true);
+  document.getElementById("fsYes").onclick = () => {
+    caja.classList.remove("open");
+    try { const p = pedir.call(raiz); if (p) p.catch(() => {}); } catch (e) {}
+  };
+  document.getElementById("fsNo").onclick = () => caja.classList.remove("open");
+})();
+</script>
+  <!-- ===== TECLADOS POR PAÍS (pegar antes de </body>) ===== -->
+<style>
+.kbxBtn{display:block;margin:4px 0 4px auto;border:0;border-radius:999px;padding:6px 12px;background:#FFBF00;color:#1A1200;font-weight:700;font-size:13px;animation:kbxP 1.4s ease-in-out infinite}
+.kbxBtn.on{animation:none}
+@keyframes kbxP{50%{opacity:.45}}
+@media(prefers-reduced-motion:reduce){.kbxBtn{animation:none}}.kbx-r{display:flex;gap:2px;margin-bottom:3px}
+.kbx-r button{flex:1;min-width:0;padding:9px 0;font-size:16px;border:1px solid #9996;border-radius:6px;background:#fff;color:#111;touch-action:manipulation}
+</style>
+<script>
+function tecladosPorPais(id, idioma, gancho, pantalla, clase) {
+  const Q = ["qwertyuiop","asdfghjkl","zxcvbnm"];
+  const K = {
+    es:["Toca para escribir",["qwertyuiop","asdfghjklñ","zxcvbnm","áéíóúü¿¡"]],
+    en:["Tap to type",Q],
+    fr:["Touchez pour écrire",["azertyuiop","qsdfghjklm","wxcvbn'","éèàçùêîô"]],
+    de:["Zum Schreiben tippen",["qwertzuiopü","asdfghjklöä","yxcvbnmß"]],
+    it:["Tocca per scrivere",[...Q,"àèéìòù'"]],
+    pt:["Toque para escrever",["qwertyuiop","asdfghjklç","zxcvbnm","áàâãéêíóôõú"]],
+    nl:["Tik om te typen",[...Q,"éëïóöü'"]],
+    sv:["Tryck för att skriva",["qwertyuiopå","asdfghjklöä","zxcvbnm"]],
+    tr:["Yazmak için dokun",["qwertyuıopğü","asdfghjklşi","zxcvbnmöç"]],
+    ru:["Нажмите, чтобы писать",["йцукенгшщзх","фывапролджэ","ячсмитьбю","ъё"]],
+    ar:["اضغط للكتابة",["ضصثقفغعهخحجد","شسيبلاتنمكط","ئءؤرىةوزظذ","أإآ"]],
+    hi:["लिखने के लिए दबाएँ",["ौैाीूबहगदजड","ोे्िुपरकतचट","ंमनवलसय"],["औऐआईऊभङघधझढ","ओएअइउफऱखथछठ","ँणशषळऋञ"]],
+    ja:["タップして入力",["あいうえおかきくけこ","さしすせそたちつてと","なにぬねのはひふへほ","まみむめもやゆよ","らりるれろわをん","゛゜ぁぃぅぇぉっゃゅょー"]],
+    ko:["눌러서 입력하세요",["ㅂㅈㄷㄱㅅㅛㅕㅑㅐㅔ","ㅁㄴㅇㄹㅎㅗㅓㅏㅣ","ㅋㅌㅊㅍㅠㅜㅡ"],["ㅃㅉㄸㄲㅆㅛㅕㅑㅒㅖ","ㅁㄴㅇㄹㅎㅗㅓㅏㅣ","ㅋㅌㅊㅍㅠㅜㅡ"]],
+    "zh-CN":["请点麦克风说话",null]
+  };
+  // coreano: unir las letras en sílabas
+  const Lc="ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ", Vc="ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ", Tc=" ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ";
+  const VV={"ㅗㅏ":"ㅘ","ㅗㅐ":"ㅙ","ㅗㅣ":"ㅚ","ㅜㅓ":"ㅝ","ㅜㅔ":"ㅞ","ㅜㅣ":"ㅟ","ㅡㅣ":"ㅢ"};
+  const TT={"ㄱㅅ":"ㄳ","ㄴㅈ":"ㄵ","ㄴㅎ":"ㄶ","ㄹㄱ":"ㄺ","ㄹㅁ":"ㄻ","ㄹㅂ":"ㄼ","ㄹㅅ":"ㄽ","ㄹㅌ":"ㄾ","ㄹㅍ":"ㄿ","ㄹㅎ":"ㅀ","ㅂㅅ":"ㅄ"};
+  const isV = c => !!c && Vc.includes(c);
+  const split = (m, c) => Object.keys(m).find(k => m[k] === c) || c;
+  const sueltas = s => [...s].map(ch => {
+    const n = ch.charCodeAt(0) - 44032;
+    if (n < 0 || n > 11171) return ch;
+    const t = n % 28;
+    return Lc[Math.floor(n / 588)] + split(VV, Vc[Math.floor(n / 28) % 21]) + (t ? split(TT, Tc[t]) : "");
+  }).join("");
+  function unir(s) {
+    let o = "", i = 0;
+    while (i < s.length) {
+      const l = Lc.indexOf(s[i]);
+      if (l < 0 || !isV(s[i+1])) { o += s[i++]; continue; }
+      let v = s[i+1], t = 0; i += 2;
+      if (VV[v+s[i]]) v = VV[v+s[i++]];
+      const a = s[i], b = s[i+1];
+      if (a && Tc.indexOf(a) > 0 && !isV(b)) {
+        t = Tc.indexOf(a); i++;
+        if (TT[a+b] && !isV(s[i+1])) { t = Tc.indexOf(TT[a+b]); i++; }
+      }
+      o += String.fromCharCode(44032 + (l*21 + Vc.indexOf(v))*28 + t);
+    }
+    return o;
+  }
+
+    const inp = document.getElementById(id);  const btn = document.createElement("button"), kb = document.createElement("div");
+    btn.className = "kbxBtn"; btn.type = "button";  inp.after(btn, kb);
+  let open = false, shift = false, last = "";
+    const code = () => { const l = idioma(); return (l && K[l.code]) ? l.code : "en"; };
+  function escribir(c) {
+    let a = inp.selectionStart, b = inp.selectionEnd;
+    if (code() === "ko") {
+      let s = sueltas(inp.value);
+      inp.value = unir(c === "⌫" ? s.slice(0, -1) : s + c);
+    } else if (c === "⌫") {
+      inp.setRangeText("", a === b ? Math.max(0, a-1) : a, b, "end");
+    } else if (c === "゛" || c === "゜") {
+      const x = (inp.value.slice(a-1, a) + (c === "゛" ? "\u3099" : "\u309A")).normalize("NFC");
+      if (a && x.length === 1) inp.setRangeText(x, a-1, a, "end");
+    } else inp.setRangeText(c, a, b, "end");
+    inp.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+  function fila(teclas, rtl) {
+    const r = document.createElement("div"); r.className = "kbx-r"; r.dir = rtl ? "rtl" : "ltr";
+    teclas.forEach(([txt, fn, ancho]) => {
+      const k = document.createElement("button"); k.type = "button"; k.textContent = txt;
+      if (ancho) k.style.flexGrow = ancho;
+      k.onpointerdown = e => e.preventDefault();
+      k.onclick = fn; r.appendChild(k);
+    });
+    kb.appendChild(r);
+  }
+  function pintar() {
+    const c = code(), d = K[c];
+    if (c !== last) { last = c; open = false; shift = false; }
+            const u = id === "txIn" ? txUI() : uiCode(); btn.textContent = "⌨️ " + (d[1] && u === "zh-CN" ? "点击输入" : (K[u] || d)[0]);
+    btn.classList.toggle("on", open);
+    kb.innerHTML = "";
+    if (open && d[1]) inp.setAttribute("inputmode", "none"); else inp.removeAttribute("inputmode");
+    if (!open || !d[1]) return;
+    ["1234567890", ...(shift && d[2] ? d[2] : d[1])].forEach(s => fila([...s].map(x => [x, () => escribir(x)]), c === "ar"));
+    const abajo = [["␣", () => escribir(" "), 4], [".", () => escribir(".")], ["?", () => escribir("?")], ["⌫", () => escribir("⌫"), 2]];
+    if (d[2]) abajo.unshift(["⇧", () => { shift = !shift; pintar(); }]);
+    fila(abajo);
+  }
+  btn.onclick = () => { open = !open; inp.blur(); pintar(); if (open && K[code()][1]) inp.focus(); };
+
+  // se actualiza solo cuando cambia el idioma o se sale de la pantalla
+  const original = window[gancho];
+  window[gancho] = function () { original.apply(this, arguments); pintar(); };
+  const caja = document.getElementById(pantalla);
+  new MutationObserver(() => {
+    if (!caja.classList.contains(clase) && open) { open = false; pintar(); }
+  }).observe(caja, { attributes: true, attributeFilter: ["class"] });
+}
+tecladosPorPais("txIn", () => txSrc, "txShow", "txModal", "open");
+tecladosPorPais("inputText", () => currentLang, "setInputLang", "screenCapture", "active");
+</script>
+  <!-- ===== WHATSAPP CON NÚMERO ===== -->
+<style>
+#waBox{position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center}
+#waBox.open{display:flex}
+#waCard{background:#fff;color:#111;width:100%;max-width:460px;max-height:90%;overflow:auto;border-radius:20px 20px 0 0;padding:16px;box-sizing:border-box}
+#waCard button,#waCard select,#waCard input{font-size:16px;padding:11px;border-radius:10px;border:1px solid #bbb;background:#fff;color:#111;box-sizing:border-box}
+#waCard .f{display:flex;gap:8px;margin:8px 0}
+#waCard .f>*{flex:1;min-width:0}
+#waCard .f select{flex:0 0 120px}
+#waCard button.on{border:2px solid #128C4A;font-weight:700}
+#waCard #waGo{width:100%;background:#25D366;border:0;font-weight:700}
+#waL{padding-inline-start:24px}
+</style>
+<div id="waBox"><div id="waCard">
+  <div class="f"><b id="waT"></b><button type="button" id="waX" style="flex:0 0 48px">✕</button></div>
+  <div class="f"><button type="button" id="waV"></button><button type="button" id="waU"></button></div>
+  <div class="f" dir="ltr"><select id="waC"></select><input id="waN" type="tel" autocomplete="off"></div>
+  <p id="waP" dir="ltr" style="text-align:center;font-weight:700"></p>
+  <details><summary id="waH"></summary><ol id="waL"></ol></details>
+  <p id="waE" style="color:#b00020"></p>
+  <button type="button" id="waGo"></button>
+</div></div>
+<script>
+(function () {
+  // título | al vendedor | al turista | número | ¿cómo? | paso 1 | paso 2 | paso 3 | abrir | número incompleto
+  const T = {
+    es:"Enviar por WhatsApp|Al vendedor|Al turista|Número de teléfono|¿Cómo escribo el número?|Elige el país del número.|Escribe solo números.|Quita el 0 inicial (en Italia se deja).|Abrir chat|Escribe el número completo.",
+    en:"Send by WhatsApp|To the seller|To the tourist|Phone number|How do I write the number?|Choose the number's country.|Type digits only.|Remove the leading 0 (keep it in Italy).|Open chat|Enter the full number.",
+    fr:"Envoyer par WhatsApp|Au vendeur|Au touriste|Numéro de téléphone|Comment écrire le numéro ?|Choisissez le pays du numéro.|Tapez seulement des chiffres.|Enlevez le 0 initial (sauf en Italie).|Ouvrir le chat|Saisissez le numéro complet.",
+    de:"Per WhatsApp senden|An den Verkäufer|An den Touristen|Telefonnummer|Wie schreibe ich die Nummer?|Wählen Sie das Land der Nummer.|Nur Ziffern eingeben.|Die erste 0 weglassen (außer Italien).|Chat öffnen|Bitte die ganze Nummer eingeben.",
+    it:"Invia con WhatsApp|Al venditore|Al turista|Numero di telefono|Come scrivo il numero?|Scegli il paese del numero.|Scrivi solo cifre.|Togli lo 0 iniziale (in Italia resta).|Apri chat|Inserisci il numero completo.",
+    pt:"Enviar por WhatsApp|Ao vendedor|Ao turista|Número de telefone|Como escrevo o número?|Escolha o país do número.|Digite só números.|Tire o 0 inicial (na Itália fica).|Abrir conversa|Digite o número completo.",
+    nl:"Versturen via WhatsApp|Naar de verkoper|Naar de toerist|Telefoonnummer|Hoe schrijf ik het nummer?|Kies het land van het nummer.|Typ alleen cijfers.|Laat de eerste 0 weg (niet in Italië).|Chat openen|Vul het hele nummer in.",
+    sv:"Skicka via WhatsApp|Till säljaren|Till turisten|Telefonnummer|Hur skriver jag numret?|Välj numrets land.|Skriv bara siffror.|Ta bort första 0 (behåll i Italien).|Öppna chatten|Skriv hela numret.",
+    tr:"WhatsApp ile gönder|Satıcıya|Turiste|Telefon numarası|Numarayı nasıl yazarım?|Numaranın ülkesini seçin.|Yalnızca rakam yazın.|Baştaki 0'ı silin (İtalya hariç).|Sohbeti aç|Numarayı eksiksiz yazın.",
+    ru:"Отправить в WhatsApp|Продавцу|Туристу|Номер телефона|Как написать номер?|Выберите страну номера.|Вводите только цифры.|Уберите первый 0 (кроме Италии).|Открыть чат|Введите номер полностью.",
+    ar:"إرسال عبر واتساب|إلى البائع|إلى السائح|رقم الهاتف|كيف أكتب الرقم؟|اختر بلد الرقم.|اكتب الأرقام فقط.|احذف الصفر الأول (إلا في إيطاليا).|فتح المحادثة|اكتب الرقم كاملاً.",
+    hi:"WhatsApp से भेजें|विक्रेता को|पर्यटक को|फ़ोन नंबर|नंबर कैसे लिखें?|नंबर का देश चुनें।|केवल अंक लिखें।|शुरू का 0 हटाएँ (इटली को छोड़कर)।|चैट खोलें|पूरा नंबर लिखें।",
+    ja:"WhatsAppで送る|お店の人へ|旅行者へ|電話番号|番号の書き方は？|番号の国を選びます。|数字だけを入力します。|最初の0を省きます（イタリアは除く）。|チャットを開く|番号をすべて入力してください。",
+    ko:"WhatsApp으로 보내기|판매자에게|여행자에게|전화번호|번호는 어떻게 쓰나요?|번호의 국가를 선택하세요.|숫자만 입력하세요.|맨 앞의 0은 빼세요 (이탈리아 제외).|채팅 열기|전체 번호를 입력하세요.",
+        "zh-CN":"用 WhatsApp 发送|发给卖家|发给游客|电话号码|号码怎么写？|选择号码所属国家。|只输入数字。|去掉开头的0（意大利除外）。|打开聊天|请输入完整号码。"
+  };
+  const LADA = {es:"52",en:"1",fr:"33",de:"49",it:"39",pt:"55",nl:"31",sv:"46",tr:"90",ru:"7",ar:"966",hi:"91",ja:"81",ko:"82","zh-CN":"86"};
+  const PAISES = "🇲🇽52 🇺🇸1 🇨🇦1 🇫🇷33 🇩🇪49 🇮🇹39 🇪🇸34 🇬🇧44 🇧🇷55 🇵🇹351 🇦🇷54 🇨🇴57 🇳🇱31 🇧🇪32 🇨🇭41 🇦🇹43 🇸🇪46 🇹🇷90 🇷🇺7 🇸🇦966 🇦🇪971 🇮🇳91 🇯🇵81 🇰🇷82 🇨🇳86 🇦🇺61".split(" ");
+  const g = id => document.getElementById(id);
+  let para = "v", t;
+  PAISES.forEach(p => {
+    const n = p.replace(/\D/g, ""), o = document.createElement("option");
+    o.value = n; o.textContent = p.replace(n, "") + " +" + n; g("waC").appendChild(o);
+  });
+      const idioma = () => { const l = txSrc && (txSrc.code === "es" ? txDst : txSrc); return (l && T[l.code]) ? l.code : "en"; };
+  const numero = () => {
+    let n = g("waN").value.replace(/\D/g, "");
+    if (g("waC").value !== "39") n = n.replace(/^0+/, "");
+    return n;
+  };
+  const ver = () => { g("waP").textContent = numero() ? "+" + g("waC").value + " " + numero() : ""; g("waE").textContent = ""; };
+  function destino(d) {
+    para = d;
+    g("waV").classList.toggle("on", d === "v");
+    g("waU").classList.toggle("on", d === "u");
+    g("waC").value = d === "v" ? "52" : LADA[idioma()];
+    ver();
+  }
+  window.txWhatsapp = function () {
+    if (!txResult) { toast(txT("none")); return; }
+        const c = T[txUI()] ? txUI() : "en"; t = T[c].split("|");
+    g("waCard").dir = c === "ar" ? "rtl" : "ltr";
+    ["waT","waV","waU"].forEach((id, i) => g(id).textContent = t[i]);
+    g("waN").placeholder = t[3]; g("waN").value = "";
+    g("waH").textContent = t[4];
+    g("waL").innerHTML = "";
+    t.slice(5, 8).forEach(x => { const li = document.createElement("li"); li.textContent = x; g("waL").appendChild(li); });
+    g("waGo").textContent = t[8];
+    destino("v");
+    g("waBox").classList.add("open");
+  };
+  g("waV").onclick = () => destino("v");
+  g("waU").onclick = () => destino("u");
+  g("waC").onchange = g("waN").oninput = ver;
+  g("waX").onclick = () => g("waBox").classList.remove("open");
+  g("waGo").onclick = () => {
+    const n = numero();
+    if (n.length < 7) { g("waE").textContent = t[9]; return; }
+    // se envía el texto en el idioma de quien lo recibe
+    const quiere = para === "v" ? "es" : idioma();
+    const msg = (txSrc && txSrc.code === quiere && g("txIn").value.trim()) || txResult;
+    window.open("https://wa.me/" + g("waC").value + n + "?text=" + encodeURIComponent(msg), "_blank");
+    g("waBox").classList.remove("open");
+  };
+})();
+</script>
+<!-- ===== LEYENDA: LAS TRADUCCIONES PUEDEN TENER ERRORES ===== -->
+<style>
+.leyenda{display:block;font-size:12px;line-height:1.35;margin:6px 0;opacity:.8}
+.res-text.empty + .leyenda{display:none}
+</style>
+<script>
+(function () {
+  const T = {
+    es:"Estas traducciones pueden contener errores.", en:"These translations may contain errors.",
+    fr:"Ces traductions peuvent contenir des erreurs.", de:"Diese Übersetzungen können Fehler enthalten.",
+    it:"Queste traduzioni possono contenere errori.", pt:"Estas traduções podem conter erros.",
+    nl:"Deze vertalingen kunnen fouten bevatten.", sv:"Dessa översättningar kan innehålla fel.",
+    tr:"Bu çeviriler hata içerebilir.", ru:"Эти переводы могут содержать ошибки.",
+    ar:"قد تحتوي هذه الترجمات على أخطاء.", hi:"इन अनुवादों में गलतियाँ हो सकती हैं।",
+    ja:"この翻訳には誤りが含まれる場合があります。", ko:"이 번역에는 오류가 있을 수 있습니다.",
+    "zh-CN":"这些翻译可能有错误。"
+  };
+  const texto = () => T[uiCode()] || T.en;
+        const pintar = () => document.querySelectorAll(".leyenda").forEach(n => n.textContent = "⚠️ " + (n.closest("#txPop") && txDst ? (T[txDst.code === "yua" ? "es" : txDst.code] || T.en) : n.closest("#txModal") ? (T[txUI()] || T.en) : texto()));
+  ["resultEs","resultMaya","tempResultText","txOut","txPopText","comContent"].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const n = document.createElement("small"); n.className = "leyenda";
+    el.after(n);
+  });
+  new MutationObserver(pintar).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+  pintar();
+    new MutationObserver(pintar).observe(document.getElementById("txModal"), { attributes: true, attributeFilter: ["dir"] });
+    new MutationObserver(pintar).observe(document.getElementById("txPop"), { attributes: true, attributeFilter: ["hidden"] });
+  // también viaja en los mensajes de WhatsApp
+  const abrir = window.open;
+  window.open = function (url, ...r) {
+    if (typeof url === "string" && url.startsWith("https://wa.me/") && url.includes("?text="))
+                  url += encodeURIComponent("\n\n⚠️ " + T.es + (x => x && x !== T.es ? " / " + x : "")(T[(txSrc.code === "es" ? txDst : txSrc).code]));
+    return abrir.call(window, url, ...r);
+  };
+})();
+</script>
+  <!-- ===== TUTORIAL RÁPIDO 1-2-3 ===== -->
+<style>
+#tuBox{position:fixed;inset:0;z-index:2147482000;display:none;align-items:center;justify-content:center;padding:14px;box-sizing:border-box;background:linear-gradient(rgba(3,12,16,.45),rgba(3,12,16,.65)),url("imagen/fondo_boton.jpg") center/cover,url("fondo_boton.jpg") center/cover,#061318}
+#tuBox.open{display:flex}
+.tuMarco{width:100%;max-width:400px;max-height:100%;overflow:auto;padding:24px;box-sizing:border-box;border:2px solid #f4b63c;border-radius:6px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Crect width='24' height='24' fill='%230b4260'/%3E%3Cpath d='M2 22V2h20v15H8V9h8v3' fill='none' stroke='%23f4b63c' stroke-width='2.6'/%3E%3C/svg%3E");background-size:24px 24px;background-repeat:round;-webkit-mask:linear-gradient(#000,#000) content-box,linear-gradient(#000,#000)}
+.tuDentro{background:rgba(8,46,67,.55);border:2px solid #22b5a6;color:#fff;text-align:center;padding:16px;text-shadow:0 1px 4px #000}
+#tuMsg{min-height:190px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;color:#ffd966}
+#tuMsg.bandera{font-size:96px}
+.tuPulso{animation:tuPulso .7s ease-in-out}
+@keyframes tuPulso{0%{opacity:.3;transform:scale(.9)}50%{opacity:1;transform:scale(1.06)}100%{opacity:.8;transform:scale(1)}}
+#tuFlag{font-size:52px;line-height:1.2}
+#tuTitle{color:#ffd966;font-size:20px}
+.tuPaso{display:flex;gap:10px;align-items:center;text-align:start;background:rgba(6,30,42,.75);border-radius:12px;padding:11px;margin-top:8px;font-size:15px;line-height:1.35}
+#tuPriv{font-size:13px;margin-top:10px}
+#tuEx{width:100%;min-height:64px;margin-top:12px;border:2px solid #f4b63c;border-radius:14px;background:rgba(15,76,92,.85);color:#fff;font-size:17px;font-weight:800}
+#tuOk{width:100%;margin-top:10px;padding:13px;border:0;border-radius:12px;background:#f4b63c;color:#3a2600;font-size:16px;font-weight:800}
+</style>
+<div id="tuBox" role="dialog" aria-modal="true">
+  <div class="tuMarco" id="tuAl"><div class="tuDentro" id="tuMsg"></div></div>
+  <div class="tuMarco" id="tuCard" hidden><div class="tuDentro">
+    <div id="tuFlag"></div>
+    <h3 id="tuTitle"></h3>
+    <div class="tuPaso">🎤 <span id="tu1"></span></div>
+    <div class="tuPaso">🌐 <span id="tu2"></span></div>
+    <div class="tuPaso">🔊 <span id="tu3"></span></div>
+    <p id="tuPriv"></p>
+    <button type="button" id="tuEx"></button>
+    <button type="button" id="tuOk"></button>
+  </div></div>
+</div>
+<script>
+(function () {
+  // alerta | título | paso 1 | paso 2 | paso 3 | privado | botón express | entendido
+  const T = {
+    es:"Tutorial express|Tutorial de uso|Escribe tu texto o toca Hablar.|Toca Traducir.|Muestra el maya o toca Escuchar.|Si ya no necesitas el maya, o quieres comunicación privada, usa el Traductor Express.|Traductor Express|Entendido",
+    en:"Express tutorial|How to use|Type your text or tap Speak.|Tap Translate.|Show the Maya text or tap Listen.|If you no longer need Maya, or want private communication, use the Express Translator.|Express Translator|Got it",
+    fr:"Tutoriel express|Mode d’emploi|Écrivez ou touchez Parler.|Touchez Traduire.|Montrez le maya ou touchez Écouter.|Si vous n’avez plus besoin du maya, ou voulez communiquer en privé, utilisez la Traduction express.|Traduction express|Compris",
+    de:"Express-Anleitung|Kurzanleitung|Text eingeben oder auf Sprechen tippen.|Auf Übersetzen tippen.|Maya-Text zeigen oder auf Anhören tippen.|Wenn Sie kein Maya mehr brauchen oder privat kommunizieren möchten, nutzen Sie die Express-Übersetzung.|Express-Übersetzung|Verstanden",
+    it:"Tutorial rapido|Come si usa|Scrivi il testo o tocca Parla.|Tocca Traduci.|Mostra il maya o tocca Ascolta.|Se non ti serve più il maya, o vuoi comunicare in privato, usa la Traduzione rapida.|Traduzione rapida|Ho capito",
+    pt:"Tutorial rápido|Como usar|Escreva o texto ou toque em Falar.|Toque em Traduzir.|Mostre o maia ou toque em Ouvir.|Se já não precisa do maia, ou quer conversar em privado, use a Tradução expressa.|Tradução expressa|Entendi",
+    nl:"Snelle uitleg|Zo werkt het|Typ je tekst of tik op Spreken.|Tik op Vertalen.|Toon de Maya-tekst of tik op Luisteren.|Heb je geen Maya meer nodig of wil je privé praten, gebruik dan Snel vertalen.|Snel vertalen|Begrepen",
+    sv:"Snabbguide|Så här gör du|Skriv din text eller tryck på Tala.|Tryck på Översätt.|Visa mayatexten eller tryck på Lyssna.|Behöver du inte maya längre, eller vill prata privat, använd Snabböversättning.|Snabböversättning|Jag förstår",
+    tr:"Hızlı rehber|Nasıl kullanılır|Metni yazın veya Konuş’a dokunun.|Çevir’e dokunun.|Maya metnini gösterin veya Dinle’ye dokunun.|Artık Maya’ya gerek yoksa ya da özel konuşmak istiyorsanız Hızlı çeviri’yi kullanın.|Hızlı çeviri|Anladım",
+    ru:"Краткое обучение|Как пользоваться|Напишите текст или нажмите «Говорить».|Нажмите «Перевести».|Покажите текст на майя или нажмите «Слушать».|Если майя больше не нужен или нужен личный разговор, используйте Быстрый перевод.|Быстрый перевод|Понятно",
+    ar:"دليل سريع|طريقة الاستخدام|اكتب النص أو اضغط تحدّث.|اضغط ترجم.|اعرض نص المايا أو اضغط استمع.|إذا لم تعد بحاجة إلى المايا، أو أردت محادثة خاصة، استخدم الترجمة السريعة.|ترجمة سريعة|فهمت",
+    hi:"त्वरित ट्यूटोरियल|कैसे इस्तेमाल करें|अपना पाठ लिखें या बोलें दबाएँ।|अनुवाद करें दबाएँ।|माया पाठ दिखाएँ या सुनें दबाएँ।|अगर अब माया की ज़रूरत नहीं है, या निजी बातचीत चाहिए, तो त्वरित अनुवाद इस्तेमाल करें।|त्वरित अनुवाद|समझ गया",
+    ja:"クイックガイド|使い方|文章を入力するか「話す」を押します。|「翻訳する」を押します。|マヤ語を見せるか「聞く」を押します。|マヤ語が不要なときや、個人的な会話には、クイック翻訳を使ってください。|クイック翻訳|わかりました",
+    ko:"빠른 안내|사용 방법|글을 입력하거나 말하기를 누르세요.|번역을 누르세요.|마야어를 보여 주거나 듣기를 누르세요.|마야어가 더 필요 없거나 사적인 대화를 원하면 빠른 번역을 사용하세요.|빠른 번역|알겠어요",
+    "zh-CN":"快速教程|使用方法|输入文字或点击说话。|点击翻译。|出示玛雅语文字或点击收听。|如果不再需要玛雅语，或想私下交流，请使用快速翻译。|快速翻译|知道了"
+  };
+  const g = id => document.getElementById(id);
+  const vistos = new Set();   // una vez por idioma en cada visita
+  let relojes = [];
+  const parar = () => { relojes.forEach(clearTimeout); relojes = []; };
+  function mostrar(lang) {
+    parar();
+    const c = T[uiCode()] ? uiCode() : "en", t = T[c].split("|");
+    g("tuBox").dir = c === "ar" ? "rtl" : "ltr";
+    g("tuAl").hidden = false; g("tuCard").hidden = true;
+    g("tuBox").classList.add("open");
+    [lang.flag, t[0], lang.flag, t[0]].forEach((x, i) => relojes.push(setTimeout(() => {
+      const m = g("tuMsg");
+      m.textContent = x;
+      m.classList.toggle("bandera", i % 2 === 0);
+      g("tuAl").classList.remove("tuPulso"); void g("tuAl").offsetWidth; g("tuAl").classList.add("tuPulso");
+    }, i * 700)));
+    relojes.push(setTimeout(() => {
+      g("tuAl").hidden = true; g("tuCard").hidden = false;
+      g("tuFlag").textContent = lang.flag;
+      ["tuTitle","tu1","tu2","tu3","tuPriv","tuEx","tuOk"].forEach((id, i) => g(id).textContent = t[i + 1]);
+    }, 2800));
+  }
+  const cerrar = () => { parar(); g("tuBox").classList.remove("open"); };
+  g("tuOk").onclick = cerrar;
+  g("tuEx").onclick = () => { cerrar(); txOpen(); };
+  const elegir = window.selectLanguage;
+  window.selectLanguage = function (lang) {
+    elegir(lang);
+    if (!vistos.has(lang.code)) { vistos.add(lang.code); mostrar(lang); }
+  };
+})();
+</script>
+  <script>
+/* ===== TEXTOS SEGÚN EL IDIOMA EN USO ===== */
+uiCode = function () {
+  const l = document.body.classList.contains("com-open") ? touristLang : (currentLang || touristLang);
+  const c = l ? l.code : "en";
+  return c === "yua" ? "es" : c;
+};
+const ponerIdioma = setInputLang;
+setInputLang = function (l) { currentLang = l; applyI18n(); ponerIdioma(l); };
+const abrirCom = openCommercial, cerrarCom = closeCommercial;
+openCommercial = function () { abrirCom(); applyI18n(); abrirCom(); };
+closeCommercial = function () { cerrarCom(); applyI18n(); };
+const cambiarTx = txSwap, abrirTx = txOpen;
+txSwap = function () { window.txCambio = true; cambiarTx(); };
+txOpen = function () { if (txSync !== touristLang) window.txCambio = false; abrirTx(); };
+</script>
+  <style>
+.icon-btn{width:auto;min-width:112px;height:46px;padding:0 18px;border:0;border-radius:999px;background:#FFBF00;color:#1A1200;font-size:16px;font-weight:800;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.usa-voz{--uso:#d62839}
+.usa-texto{--uso:#0f8f80}
+.lang-banner.usa-voz,.lang-banner.usa-texto,.tx-lang.usa-voz,.tx-lang.usa-texto{background:var(--uso);border-color:var(--uso);color:#fff}
+.lang-banner.usa-voz .lang-banner-country,.lang-banner.usa-texto .lang-banner-country{color:#fff}
+.input-card.usa-voz,.input-card.usa-texto,#txIn.usa-voz,#txIn.usa-texto{border:3px solid var(--uso)}
+#voiceBtn.recording,#txModal .tx-row .chip.ptt.rec{border:3px solid #d62839}
+#voiceBtn.recording{background:#d62839}
+</style>
+<script>
+(function () {
+  const V = {es:"Volver",en:"Back",fr:"Retour",de:"Zurück",ja:"戻る",ko:"뒤로",hi:"वापस","zh-CN":"返回",ru:"Назад",pt:"Voltar",it:"Indietro",ar:"رجوع",nl:"Terug",sv:"Tillbaka",tr:"Geri"};
+  const q = s => document.querySelector(s);
+  function volver() {
+    document.querySelectorAll(".icon-btn").forEach(b => {
+      const c = b.closest("#txModal") ? txUI() : uiCode();
+      b.textContent = (c === "ar" ? "→ " : "← ") + (V[c] || V.en);
+    });
+  }
+  const mirar = (el, attr, fn) => new MutationObserver(fn).observe(el, { attributes: true, attributeFilter: [attr] });
+  mirar(document.documentElement, "lang", volver);
+  mirar(q("#txModal"), "dir", volver);
+  volver();
+  function color(campo, boton, clase, etiqueta, caja) {
+    const pintar = () => {
+      const voz = boton.classList.contains(clase);
+      const texto = !voz && document.activeElement === campo;
+      [etiqueta, caja].forEach(e => { e.classList.toggle("usa-voz", voz); e.classList.toggle("usa-texto", texto); });
+    };
+    ["focus", "blur", "input"].forEach(ev => campo.addEventListener(ev, pintar));
+    mirar(boton, "class", pintar);
+  }
+  color(q("#inputText"), q("#voiceBtn"), "recording", q(".lang-banner"), q(".input-card"));
+  color(q("#txIn"), q("#txMic"), "rec", q("#txSrcName").parentNode, q("#txIn"));
+})();
+    </script>
+  <script>
+/* Groserías: no se traducen, salen como **** */
+(function () {
+  const MALAS = /^(verga\p{L}*|vergazo\p{L}*|ching\p{L}+|pendej\p{L}*|pinches?|culer[oa]s?|culos?|cabr[oó]n\p{L}*|put[oa]s?|putazos?|putiza|mamadas?|mam[oó]n(es)?|jot[oa]s?|fuck\p{L}*|motherfuck\p{L}*|shit\p{L}*|bitch\p{L}*|assholes?)$/iu;
+  const original = window.tr;
+  if (!original) return;
+  window.tr = async function (text, from, to) {
+    if (from === to) return text;
+    const marcado = String(text).replace(/[\p{L}\p{M}*]+/gu,
+      p => (p.includes("*") || MALAS.test(p)) ? "\u0001" : p);
+    if (!marcado.includes("\u0001")) return original(text, from, to);
+    const partes = [];
+    for (const trozo of marcado.split("\u0001")) {
+      const t = trozo.trim();
+      partes.push(/\p{L}|\p{N}/u.test(t) ? await original(t, from, to) : t);
+    }
+    return partes.join(" **** ").replace(/\s+/g, " ").replace(/ ([.,!?;:])/g, "$1").trim();
+  };
+})();
+</script>
+  <script>
+/* ===== CÁMARA: FOTO → TEXTO → TRADUCCIÓN (archivo aparte) =====
+   En index.html, antes del último </body>:  (script de cámara) */
+(function () {
+  // botón|título|tomar foto|galería|leyendo|elige textos|usar texto|sin texto|corrige|traducir|escuchar|copiar|otra foto|sin conexión o error
+  const T = {
+    es:"Cámara|Traducir con foto|Tomar foto|Elegir de galería|Buscando texto|Toca los cuadros para quitar o poner texto|Usar texto|No encontré texto. Acércate y busca buena luz|Corrige si hace falta|Traducir|Escuchar|Copiar|Otra foto|No se pudo. Revisa tu internet",
+    en:"Camera|Translate a photo|Take photo|Choose from gallery|Looking for text|Tap the boxes to remove or add text|Use text|No text found. Get closer, with good light|Correct it if needed|Translate|Listen|Copy|New photo|It failed. Check your internet",
+    fr:"Appareil photo|Traduire une photo|Prendre une photo|Choisir dans la galerie|Recherche du texte|Touchez les cadres pour retirer ou ajouter du texte|Utiliser le texte|Aucun texte. Approchez-vous, avec une bonne lumière|Corrigez si besoin|Traduire|Écouter|Copier|Autre photo|Échec. Vérifiez votre internet",
+    de:"Kamera|Foto übersetzen|Foto aufnehmen|Aus Galerie wählen|Text wird gesucht|Felder antippen, um Text zu entfernen oder hinzuzufügen|Text verwenden|Kein Text. Näher herangehen, gutes Licht|Bei Bedarf korrigieren|Übersetzen|Anhören|Kopieren|Neues Foto|Fehlgeschlagen. Internet prüfen",
+    ja:"カメラ|写真を翻訳|写真を撮る|ギャラリーから選ぶ|文字を探しています|枠をタップして文字を選びます|この文字を使う|文字がありません。明るい場所で近づいてください|必要なら修正してください|翻訳する|聞く|コピー|撮り直す|失敗しました。通信を確認してください",
+    ko:"카메라|사진 번역|사진 찍기|갤러리에서 선택|글자 찾는 중|상자를 눌러 글자를 빼거나 넣으세요|글자 사용|글자가 없습니다. 밝은 곳에서 가까이 찍으세요|필요하면 고치세요|번역|듣기|복사|다시 찍기|실패했습니다. 인터넷을 확인하세요",
+    hi:"कैमरा|फ़ोटो का अनुवाद|फ़ोटो लें|गैलरी से चुनें|पाठ खोजा जा रहा है|पाठ हटाने या जोड़ने के लिए बॉक्स दबाएँ|पाठ इस्तेमाल करें|कोई पाठ नहीं मिला। पास जाएँ, अच्छी रोशनी में|ज़रूरत हो तो सुधारें|अनुवाद करें|सुनें|कॉपी करें|नई फ़ोटो|नहीं हो सका। इंटरनेट जाँचें",
+    "zh-CN":"相机|拍照翻译|拍照|从相册选择|正在识别文字|点击方框以删除或添加文字|使用文字|未发现文字。请靠近并保证光线充足|如需要请修改|翻译|收听|复制|重新拍照|失败。请检查网络",
+    ru:"Камера|Перевод по фото|Сделать фото|Выбрать из галереи|Ищу текст|Нажимайте на рамки, чтобы убрать или добавить текст|Использовать текст|Текст не найден. Подойдите ближе, при хорошем свете|Исправьте при необходимости|Перевести|Слушать|Копировать|Новое фото|Не получилось. Проверьте интернет",
+    pt:"Câmera|Traduzir uma foto|Tirar foto|Escolher da galeria|Procurando texto|Toque nos quadros para tirar ou pôr texto|Usar texto|Sem texto. Aproxime-se, com boa luz|Corrija se precisar|Traduzir|Ouvir|Copiar|Outra foto|Falhou. Verifique sua internet",
+    it:"Fotocamera|Traduci una foto|Scatta foto|Scegli dalla galleria|Cerco il testo|Tocca i riquadri per togliere o aggiungere testo|Usa il testo|Nessun testo. Avvicinati, con buona luce|Correggi se serve|Traduci|Ascolta|Copia|Altra foto|Non riuscito. Controlla internet",
+    ar:"الكاميرا|ترجمة صورة|التقط صورة|اختر من المعرض|جارٍ البحث عن نص|اضغط على المربعات لحذف النص أو إضافته|استخدم النص|لا يوجد نص. اقترب مع إضاءة جيدة|صحّح إذا لزم|ترجم|استمع|نسخ|صورة أخرى|تعذر ذلك. تحقق من الإنترنت",
+    nl:"Camera|Foto vertalen|Foto maken|Kies uit galerij|Tekst zoeken|Tik op de kaders om tekst weg te halen of toe te voegen|Tekst gebruiken|Geen tekst. Kom dichterbij, met goed licht|Verbeter indien nodig|Vertalen|Luisteren|Kopiëren|Nieuwe foto|Mislukt. Controleer je internet",
+    sv:"Kamera|Översätt ett foto|Ta foto|Välj från galleriet|Söker text|Tryck på rutorna för att ta bort eller lägga till text|Använd texten|Ingen text. Gå närmare, i bra ljus|Rätta vid behov|Översätt|Lyssna|Kopiera|Nytt foto|Det gick inte. Kontrollera internet",
+    tr:"Kamera|Fotoğraf çevir|Fotoğraf çek|Galeriden seç|Metin aranıyor|Metin eklemek veya çıkarmak için kutulara dokunun|Metni kullan|Metin yok. Yaklaşın, iyi ışıkta|Gerekirse düzeltin|Çevir|Dinle|Kopyala|Yeni fotoğraf|Olmadı. İnternetinizi kontrol edin"
+  };
+  const BORRAR = {es:"Borrar",en:"Clear",fr:"Effacer",de:"Löschen",ja:"消去",ko:"지우기",hi:"मिटाएँ","zh-CN":"清除",ru:"Стереть",pt:"Apagar",it:"Cancella",ar:"مسح",nl:"Wissen",sv:"Rensa",tr:"Sil"};
+  const OCR = {es:"spa",en:"eng",fr:"fra",de:"deu",ja:"jpn",ko:"kor",hi:"hin","zh-CN":"chi_sim",ru:"rus",pt:"por",it:"ita",ar:"ara",nl:"nld",sv:"swe",tr:"tur"};
+  const CDN = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+  const $ = id => document.getElementById(id);
+  const tx = () => (T[uiCode()] || T.en).split("|");
+  let turno = 0;
+
+  document.head.insertAdjacentHTML("beforeend", `<style>
+#camBox{position:fixed;inset:0;z-index:150;display:none;overflow-y:auto;background:var(--bg);color:var(--ink)}
+#camBox.open{display:block}
+#camW{max-width:520px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+#camW h3{font-size:19px;flex:1}
+.camF{display:flex;align-items:center;gap:8px}
+.camF select{flex:1;min-width:0;height:48px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:16px;padding:0 8px}
+.camB{width:100%;min-height:56px;border-radius:18px;font-size:17px;font-weight:800;background:var(--pri);color:var(--on-pri)}
+.camB.sec{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.camB.foto{min-height:120px;background:#FFBF00;color:#1A1200;font-size:21px}
+#camFoto{position:relative;line-height:0;border-radius:16px;overflow:hidden}
+#camFoto img{width:100%}
+#camFoto button{position:absolute;border:2px solid #FFBF00;background:rgba(255,191,0,.3);border-radius:4px;padding:0}
+#camFoto button.no{border:2px dashed #fff;background:rgba(0,0,0,.35)}
+#camTexto,#camSal{width:100%;border-radius:18px;border:2px solid var(--line);background:var(--surface);color:var(--ink);padding:14px;font-size:19px;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere}
+#camTexto{min-height:120px;outline:0}
+#camTexto:focus{border-color:#0f8f80}
+#camSal{font-size:23px;font-weight:700}
+.camR{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.camR .chip{justify-content:center;height:52px;padding:0 4px}
+.camM{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.camM[hidden]{display:none}
+.camM .chip{justify-content:center;height:50px;padding:0 6px}
+#txModal .camM .chip{min-height:50px}
+#camEstado{text-align:center;color:var(--mut);min-height:22px}
+</style>`);
+  document.body.insertAdjacentHTML("beforeend", `
+<div id="camBox" role="dialog" aria-modal="true"><div id="camW">
+  <div class="camF"><button type="button" class="icon-btn" id="camVolver"></button><h3 id="camTit"></h3></div>
+  <div class="camF"><select id="camDe"></select><button type="button" class="tx-swap" id="camCambia">⇄</button><select id="camA"></select></div>
+  <button type="button" class="camB foto" id="camTomar"></button>
+  <button type="button" class="camB sec" id="camGaleria"></button>
+  <input type="file" id="camIn" accept="image/*" capture="environment" hidden>
+  <input type="file" id="camIn2" accept="image/*" hidden>
+  <div id="camFoto" hidden></div>
+  <div id="camEstado" aria-live="polite"></div>
+  <button type="button" class="camB" id="camUsar" hidden></button>
+  <textarea id="camTexto" hidden></textarea>
+  <div class="camM" id="camAcc1" hidden><button type="button" class="chip" id="camCopiar1"></button><button type="button" class="chip" id="camBorrar"></button><button type="button" class="chip" id="camExp1">🔁 Express</button><button type="button" class="chip" id="camMaya1">🌿 Maya</button></div>
+  <button type="button" class="camB" id="camTrad" hidden></button>
+  <div id="camSal" dir="auto" hidden></div>
+  <small class="camAviso" id="camAviso" hidden></small>
+  <div class="camR" id="camAcc" hidden><button type="button" class="chip" id="camOir"></button><button type="button" class="chip" id="camCopiar"></button><button type="button" class="chip tx-wa" id="camWa">💬 WhatsApp</button><button type="button" class="chip" id="camExp2">🔁 Express</button><button type="button" class="chip" id="camMaya2" style="grid-column:span 2">🌿 Maya</button></div>
+</div></div>`);
+  const boton = document.createElement("button");
+  boton.type = "button"; boton.className = "chip"; boton.id = "camAbrir";
+  boton.style.cssText = "grid-column:1/-1;background:#FFBF00;color:#1A1200;font-weight:800";
+  document.querySelector("#txModal .tx-row-mic").appendChild(boton);
+  const rotulo = () => { boton.textContent = "📷 " + (T[txUI()] || T.en).split("|")[0]; };
+  [[document.documentElement, "lang"], [$("txModal"), "dir"], [$("txModal"), "class"]].forEach(([el, a]) =>
+    new MutationObserver(rotulo).observe(el, { attributes: true, attributeFilter: [a] }));
+  rotulo();
+
+  const ocultar = ids => ids.forEach(i => $(i).hidden = true);
+  function limpiar() {
+    turno++;
+    ocultar(["camFoto","camUsar","camTexto","camTrad","camSal","camAviso","camAcc","camAcc1"]);
+    $("camEstado").textContent = "";
+  }
+  function abrir() {
+    const t = tx(), c = uiCode();
+    $("camBox").dir = c === "ar" ? "rtl" : "ltr";
+    $("camVolver").textContent = (c === "ar" ? "→ " : "← ") + ({es:"Volver",en:"Back",fr:"Retour",de:"Zurück",ja:"戻る",ko:"뒤로",hi:"वापस","zh-CN":"返回",ru:"Назад",pt:"Voltar",it:"Indietro",ar:"رجوع",nl:"Terug",sv:"Tillbaka",tr:"Geri"}[c] || "Back");
+    $("camTit").textContent = "📷 " + t[1];
+    $("camTomar").textContent = "📷 " + t[2]; $("camGaleria").textContent = "🖼️ " + t[3];
+    $("camUsar").textContent = t[6] + " ↓"; $("camTrad").textContent = t[9] + " →";
+    $("camOir").textContent = "🔊 " + t[10]; $("camCopiar").textContent = $("camCopiar1").textContent = "📋 " + t[11];
+    $("camBorrar").textContent = "🗑️ " + (BORRAR[c] || BORRAR.en);
+    const todos = mainLanguages.concat(otherLanguages.filter(l => l.code !== "yua"));
+    [$("camDe"), $("camA")].forEach(s => { s.textContent = ""; todos.forEach(l => s.add(new Option(l.flag + " " + l.name, l.code))); });
+    // letreros en español → idioma del turista (si el turista es hispano: inglés → español)
+    const turista = touristLang && !["es","yua"].includes(touristLang.code) ? touristLang.code : null;
+    $("camDe").value = turista ? "es" : "en"; $("camA").value = turista || "es";
+    limpiar(); $("camBox").classList.add("open");
+    history.pushState({ tx: "cam" }, "");
+  }
+  window.addEventListener("popstate", () => { turno++; $("camBox").classList.remove("open"); });
+
+  const cargarMotor = () => window.Tesseract ? Promise.resolve() : new Promise((ok, mal) => {
+    const s = document.createElement("script"); s.src = CDN;
+    s.onload = ok; s.onerror = () => { s.remove(); mal(); };
+    document.head.appendChild(s);
+  });
+  const reducir = archivo => new Promise((ok, mal) => {
+    const img = new Image(), url = URL.createObjectURL(archivo);
+    img.onload = () => {
+      const k = Math.min(1, 1800 / Math.max(img.width, img.height)), c = document.createElement("canvas");
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); ok(c);
+    };
+    img.onerror = mal; img.src = url;
+  });
+  // descarta lo que salga de dibujos y adornos
+  const util = l => l.confidence >= 55 && /[\p{L}\p{N}]{2,}/u.test(l.text);
+
+  async function leer(archivo) {
+    if (!archivo) return;
+    limpiar();
+    const mio = turno, t = tx();
+    let w;
+    try {
+      const lienzo = await reducir(archivo);
+      if (mio !== turno) return;
+      const img = new Image(); img.src = lienzo.toDataURL("image/jpeg", .9);
+      $("camFoto").replaceChildren(img); $("camFoto").hidden = false;
+      $("camEstado").textContent = t[4] + "…";
+      await cargarMotor();
+      w = await Tesseract.createWorker(OCR[$("camDe").value] || "spa", 1, {
+        logger: m => { if (mio === turno && m.status === "recognizing text") $("camEstado").textContent = t[4] + "… " + Math.round(m.progress * 100) + "%"; }
+      });
+      let { data } = await w.recognize(lienzo);
+      if (!data.lines.some(util)) { await w.setParameters({ tessedit_pageseg_mode: "11" }); data = (await w.recognize(lienzo)).data; }
+      if (mio !== turno) return;
+      const lineas = data.lines.filter(util);
+      lineas.forEach(l => {
+        const b = document.createElement("button"); b.type = "button";
+        b.dataset.texto = l.text.trim(); b.setAttribute("aria-label", l.text.trim()); b.setAttribute("aria-pressed", "true");
+        const p = (v, total) => (100 * v / total) + "%";
+        b.style.left = p(l.bbox.x0, lienzo.width); b.style.top = p(l.bbox.y0, lienzo.height);
+        b.style.width = p(l.bbox.x1 - l.bbox.x0, lienzo.width); b.style.height = p(l.bbox.y1 - l.bbox.y0, lienzo.height);
+        b.onclick = () => b.setAttribute("aria-pressed", String(!b.classList.toggle("no")));
+        $("camFoto").appendChild(b);
+      });
+      $("camEstado").textContent = lineas.length ? t[5] : t[7];
+      $("camUsar").hidden = !lineas.length;
+    } catch (e) {
+      if (mio === turno) $("camEstado").textContent = t[13];
+    } finally { if (w) w.terminate(); }
+  }
+
+  boton.onclick = abrir;
+  $("camVolver").onclick = () => history.back();
+  $("camTomar").onclick = () => $("camIn").click();
+  $("camGaleria").onclick = () => $("camIn2").click();
+  ["camIn","camIn2"].forEach(id => $(id).onchange = e => { leer(e.target.files[0]); e.target.value = ""; });
+  $("camDe").onchange = $("camA").onchange = limpiar;
+  $("camCambia").onclick = () => { const a = $("camDe").value; $("camDe").value = $("camA").value; $("camA").value = a; limpiar(); };
+  $("camUsar").onclick = () => {
+    $("camTexto").value = [...$("camFoto").querySelectorAll("button:not(.no)")].map(b => b.dataset.texto).join("\n");
+    $("camTexto").hidden = $("camTrad").hidden = $("camAcc1").hidden = false;
+    $("camEstado").textContent = tx()[8];
+    $("camTexto").scrollIntoView({ behavior: "smooth", block: "center" });
+  };
+  $("camTexto").oninput = () => ocultar(["camSal","camAviso","camAcc"]);
+  $("camTrad").onclick = async () => {
+    const texto = $("camTexto").value.trim(), de = $("camDe").value, a = $("camA").value, mio = turno;
+    if (!texto) return;
+    $("camTrad").disabled = true;
+    try {
+      const k = localLookup(texto, de);
+      const r = (k && (a === "es" ? k : entryFor(k)[a])) || await tr(texto, de, a);
+      if (mio !== turno) return;
+      $("camSal").textContent = r;
+      $("camAviso").textContent = (document.querySelector("#txOut + .leyenda") || {}).textContent || "";
+      $("camSal").hidden = $("camAviso").hidden = $("camAcc").hidden = false;
+      clearTimeout(window.txVoz); window.txVoz = setTimeout(() => { if (mio === turno && !$("camSal").hidden && $("camBox").classList.contains("open")) $("camOir").click(); }, 1000);
+      $("camEstado").textContent = "";
+      $("camSal").scrollIntoView({ behavior: "smooth", block: "center" });
+    } catch (e) { $("camEstado").textContent = tx()[13]; }
+    finally { $("camTrad").disabled = false; }
+  };
+  $("camOir").onclick = () => clearTimeout(window.txVoz) || speak($("camSal").textContent, LOCALE[$("camA").value] || "es-MX");
+  const copiar = texto => {
+    if (!texto.trim()) return;
+    const listo = () => toast(txT("copied"));
+    navigator.clipboard ? navigator.clipboard.writeText(texto).then(listo).catch(() => fallbackCopy(texto, listo)) : fallbackCopy(texto, listo);
+  };
+  const idiomaDe = codigo => mainLanguages.concat(otherLanguages).find(l => l.code === codigo);
+  // pasa el texto al traductor exprés
+  function aExpress(texto, de, a) {
+    if (!texto.trim()) return;
+    txSrc = idiomaDe(de); txDst = idiomaDe(a);
+    $("txIn").value = texto; txSet(""); txShow();
+    history.back();
+  }
+  // pasa el texto a la traducción maya (cierra cámara y exprés)
+  function aMaya(texto, de) {
+    if (!texto.trim()) return;
+    window.addEventListener("popstate", () => {
+      if (!touristLang) selectLanguage(idiomaDe(de));
+      setInputLang(idiomaDe(de));
+      $("screenHome").classList.remove("active"); $("screenResult").classList.remove("active");
+      $("screenCapture").classList.add("active");
+      $("inputText").value = texto;
+      doTranslate();
+    }, { once: true });
+    history.go(-2);
+  }
+  $("camCopiar").onclick = () => copiar($("camSal").textContent);
+  $("camCopiar1").onclick = () => copiar($("camTexto").value);
+  $("camBorrar").onclick = () => { $("camTexto").value = ""; ocultar(["camSal","camAviso","camAcc"]); $("camTexto").focus(); };
+  $("camExp1").onclick = () => aExpress($("camTexto").value, $("camDe").value, $("camA").value);
+  $("camExp2").onclick = () => aExpress($("camSal").textContent, $("camA").value, $("camDe").value);
+  $("camMaya1").onclick = () => aMaya($("camTexto").value, $("camDe").value);
+  $("camMaya2").onclick = () => aMaya($("camSal").textContent, $("camA").value);
+
+  // copiar y borrar en lo que se escribe o se habla (pantalla maya y exprés)
+  const filas = [["inputText", document.querySelector("#screenCapture .input-card"), () => uiCode()], ["txIn", document.querySelector("#txModal .tx-row-mic"), () => txUI()]].map(([id, ancla, cod]) => {
+    const f = document.createElement("div"), c = document.createElement("button"), x = document.createElement("button");
+    f.className = "camM"; c.type = x.type = "button"; c.className = x.className = "chip"; f.append(c, x);
+    id === "txIn" ? ancla.before(f) : ancla.after(f);
+    c.onclick = () => copiar($(id).value);
+    x.onclick = () => { $(id).value = ""; $(id).dispatchEvent(new Event("input", { bubbles: true })); if (id === "txIn") txSet(""); };
+    return () => { const k = cod(); c.textContent = "📋 " + (T[k] || T.en).split("|")[11]; x.textContent = "🗑️ " + (BORRAR[k] || BORRAR.en); };
+  });
+  const rotular = () => filas.forEach(f => f());
+  [[document.documentElement, "lang"], [$("txModal"), "dir"]].forEach(([el, a]) =>
+    new MutationObserver(rotular).observe(el, { attributes: true, attributeFilter: [a] }));
+  rotular();
+  $("camWa").onclick = () => window.open("https://wa.me/?text=" + encodeURIComponent($("camSal").textContent), "_blank");
+})();
+
+/* Cámara en medio + pantallas fijas. Va DESPUÉS de camara.js */
+(function () {
+  const $ = id => document.getElementById(id);
+  const boton = $("camAbrir"), W = $("camW");
+  if (!boton || !W) return;
+
+  const T = {es:"Ver foto|Reintentar extraer texto",en:"View photo|Try reading text again",fr:"Voir la photo|Relire le texte",de:"Foto ansehen|Text erneut lesen",ja:"写真を見る|文字をもう一度読み取る",ko:"사진 보기|글자 다시 읽기",hi:"फ़ोटो देखें|पाठ फिर से पढ़ें","zh-CN":"查看照片|重新识别文字",ru:"Показать фото|Распознать текст ещё раз",pt:"Ver foto|Ler o texto de novo",it:"Vedi foto|Rileggi il testo",ar:"عرض الصورة|إعادة قراءة النص",nl:"Foto bekijken|Tekst opnieuw lezen",sv:"Visa foto|Läs texten igen",tr:"Fotoğrafı gör|Metni yeniden oku"};
+
+  const P = "#camW:has(#camFoto:not([hidden]))", X = "#camW:has(#camTexto:not([hidden]))", F = "#camW:has(#camSal:not([hidden]))";
+  document.head.insertAdjacentHTML("beforeend", `<style>
+#txModal #txGo{flex:0 0 auto!important;height:56px!important;min-height:56px!important}
+#txModal #txOut+.leyenda{display:none!important}
+#camBox{overscroll-behavior:contain}
+#camW{display:flex;flex-direction:row;flex-wrap:wrap;align-content:flex-start;gap:8px;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+#camW>*{width:100%}
+#camVer,#camRe{display:none}
+${P} #camTomar,${P} #camGaleria{width:calc(50% - 4px);min-height:48px;font-size:14px}
+${P} #camRe{display:block}
+#camW #camFoto{width:fit-content;max-width:100%;margin:0 auto}
+#camW #camFoto img{width:auto;max-width:100%;max-height:34dvh}
+${X} #camTomar,${X} #camGaleria,${X} #camUsar{display:none}
+${X} #camFoto img{max-height:18dvh}
+#camW #camTexto{min-height:80px;height:14dvh;resize:none}
+#camW #camSal{max-height:32dvh;overflow-y:auto}
+#camW .camM{margin:0}
+${F} #camVer{display:block}
+${F} #camEstado{display:none}
+${F}:not(.ver) :is(#camFoto,#camTexto,#camAcc1,#camTrad){display:none}
+</style>`);
+
+  const nuevo = id => {
+    const b = document.createElement("button");
+    b.type = "button"; b.id = id; b.className = "camB sec"; b.style.minHeight = "46px";
+    return b;
+  };
+  const ver = nuevo("camVer"), re = nuevo("camRe");
+  $("camFoto").before(ver);
+  $("camAcc").after(re);
+  ver.onclick = () => W.classList.toggle("ver");
+  boton.addEventListener("click", () => { W.classList.remove("ver"); rotular(); });
+
+  const rotular = () => {
+    const t = (T[uiCode()] || T.en).split("|");
+    ver.textContent = "🖼️ " + t[0]; re.textContent = "🔄 " + t[1];
+  };
+
+  // guarda la última foto para poder volver a leerla
+  let foto = null, veces = 0, repitiendo = false;
+  document.addEventListener("change", e => {
+    if (!/^camIn2?$/.test(e.target.id) || !e.target.files[0]) return;
+    if (!repitiendo) { foto = e.target.files[0]; veces = 0; }
+    W.classList.remove("ver"); rotular();
+  }, true);
+  $("camTrad").addEventListener("click", () => W.classList.remove("ver"));
+
+  // alterna foto con más contraste (blanco y negro) y foto original
+  const contraste = archivo => new Promise((ok, mal) => {
+    const img = new Image(), url = URL.createObjectURL(archivo);
+    img.onload = () => {
+      const k = Math.min(1, 1800 / Math.max(img.width, img.height)), c = document.createElement("canvas");
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      const g = c.getContext("2d"); g.drawImage(img, 0, 0, c.width, c.height);
+      const d = g.getImageData(0, 0, c.width, c.height), p = d.data;
+      for (let i = 0; i < p.length; i += 4) {
+        const v = (.3 * p[i] + .59 * p[i + 1] + .11 * p[i + 2] - 128) * 1.6 + 128;
+        p[i] = p[i + 1] = p[i + 2] = v;
+      }
+      g.putImageData(d, 0, 0); URL.revokeObjectURL(url);
+      c.toBlob(b => b ? ok(new File([b], "foto.jpg", { type: "image/jpeg" })) : mal(), "image/jpeg", .92);
+    };
+    img.onerror = mal; img.src = url;
+  });
+  re.onclick = async () => {
+    if (!foto) return;
+    re.disabled = true;
+    try {
+      const dt = new DataTransfer();
+      dt.items.add(++veces % 2 ? await contraste(foto) : foto);
+      const entrada = $("camIn2");
+      entrada.files = dt.files;
+      repitiendo = true;
+      entrada.dispatchEvent(new Event("change"));
+    } finally { repitiendo = false; re.disabled = false; }
+  };
+})();
+
+</script>
+<script>
+/* ===== ACOMODO EXPRÉS: idioma tocado = posición A ===== */
+(function () {
+  const langs = document.querySelector("#txMain .tx-langs"), fila = document.querySelector("#txMain .tx-row-mic");
+  const copiar = document.querySelector("#txMain .camM");
+  if (copiar) langs.before(copiar);
+  fila.before(langs);
+  const [a, b] = langs.querySelectorAll(".tx-lang");
+  [a, b].forEach(n => { n.setAttribute("role", "button"); n.tabIndex = 0; n.style.cursor = "pointer"; });
+  b.onclick = () => txSwap();   // el de la derecha pasa a la izquierda
+  document.head.insertAdjacentHTML("beforeend", "<style>#txMain .tx-langs .tx-lang:first-child:not(.usa-voz):not(.usa-texto){background:#0f8f80;border-color:#0f8f80;color:#fff}#txMain .tx-langs .tx-lang{min-height:52px}</style>");
+})();
+</script>
+<script>
+/* ===== SOLO TRADUCCIÓN EXPRÉS (artesanos) ===== */
+(function () {
+  const $ = id => document.getElementById(id);
+  const F = {es:"Traducir desde foto",en:"Translate from a photo",fr:"Traduire depuis une photo",de:"Aus Foto übersetzen",ja:"写真から翻訳",ko:"사진으로 번역",hi:"फ़ोटो से अनुवाद","zh-CN":"拍照翻译",ru:"Перевод с фото",pt:"Traduzir de uma foto",it:"Traduci da foto",ar:"الترجمة من صورة",nl:"Vertalen vanaf foto",sv:"Översätt från foto",tr:"Fotoğraftan çevir"};
+  document.head.insertAdjacentHTML("beforeend", `<style>
+#txModal .sheet-head .icon-btn,#txModal #camAbrir,#camMaya1,#camMaya2{display:none!important}
+#txModal .tx-row-mic{grid-template-columns:1fr 1fr!important}
+#camW #camExp2{grid-column:1/-1}
+#fotoFab{margin:0 auto;min-height:48px;padding:0 22px;border:0;border-radius:999px;background:#FFBF00;color:#1A1200;font-size:16px;font-weight:800;box-shadow:0 6px 16px rgba(0,0,0,.28)}
+</style>`);
+  // no hay salida a las banderas: el exprés siempre queda abierto
+  window.txClose = () => {};
+  const abrir = () => { if (!$("txModal").classList.contains("open")) txOpen(); };
+  window.addEventListener("popstate", () => setTimeout(abrir, 0));
+  abrir();
+})();
+</script>
+<script>
+/* ===== CONVERSACIÓN POR TURNOS + DISEÑO CON FONDOS =====
+   Fondo de la pantalla: imagen/fondo_pantalla.jpg
+   Fondo de los botones: imagen/fondo_boton.jpg                      */
+(function () {
+  const $ = id => document.getElementById(id);
+  const ES = otherLanguages.find(l => l.code === "es");
+  const FP = 'linear-gradient(rgba(4,20,28,.55),rgba(4,20,28,.86)),url("imagen/fondo_pantalla.jpg") center/cover,linear-gradient(160deg,#126487,#082e43)';
+  const FB = a => 'linear-gradient(' + a + '),url("imagen/fondo_boton.jpg") center/cover,url("fondo_boton.jpg") center/cover,#0f4c5c';
+
+  document.head.insertAdjacentHTML("beforeend", `<style>
+#txModal{--bg:#082533;--surface:rgba(255,255,255,.13);--surface-2:rgba(255,255,255,.18);--ink:#fff;--mut:#c8e0e3;--line:rgba(255,255,255,.24)}
+#txModal .sheet,#txModal .tx-pop{background:${FP};color:var(--ink)}
+#txModal .sheet-head{position:static;background:none;justify-content:center}
+#txModal .sheet-head h3{text-shadow:0 2px 8px #000}
+#txModal .chip,#txModal .tx-in,#txModal .tx-lang{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#txModal .tx-in{border-radius:22px;color:#fff}
+#txModal .tx-in::placeholder{color:var(--mut)}
+#txModal #txMain{height:auto;min-height:calc(100dvh - 20px - env(safe-area-inset-bottom))}
+#txModal #txGo{background:#22b5a6;color:#03231f;border-radius:999px}
+#txModal .tx-row .chip.ptt,#txModal .tx-row .chip.ptt.rec,.turno{border:2px solid rgba(255,255,255,.55);border-radius:32px;color:#fff;font-size:21px;font-weight:800;text-shadow:0 1px 6px #000;animation:anillo 1.4s ease-in-out infinite}
+#txModal .tx-row .chip.ptt{background:${FB("rgba(0,0,0,.15),rgba(0,0,0,.6)")}}
+#txModal .tx-row .chip.ptt.rec,.turno.rec{background:${FB("rgba(214,40,57,.5),rgba(214,40,57,.85)")};animation-duration:.6s}
+.turno{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:100%;min-height:180px;padding:14px;background:${FB("rgba(0,0,0,.15),rgba(0,0,0,.6)")};user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+.turno svg{width:76px;height:76px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;pointer-events:none}
+.turno span{pointer-events:none}
+@keyframes anillo{0%,100%{box-shadow:0 0 0 0 rgba(244,182,60,.8)}50%{box-shadow:0 0 0 10px rgba(244,182,60,0)}}
+#txModal .tx-pop-text{flex:0 0 auto;background:rgba(255,255,255,.95);color:#0d2230;border:0;font-size:clamp(26px,7.6vw,36px)}
+#txModal .tx-pop-back{background:var(--surface);color:#fff;border:1px solid var(--line)}
+#txResp{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:18px;border-radius:26px;background:rgba(255,255,255,.95);color:#0d2230;text-align:center}
+#txResp small{font-size:14px;font-weight:700;color:#4b6670}
+#txRespTxt{font-size:clamp(24px,7vw,32px);font-weight:800;line-height:1.25;overflow-wrap:anywhere}
+#txRespOrig{font-size:14px;color:#4b6670;overflow-wrap:anywhere}
+#txRespOir{align-self:center;min-height:52px;padding:0 22px;border-radius:999px;background:#0e4f6b;color:#fff;font-weight:800;font-size:16px}
+#txResp[hidden]~#txIn{display:block}
+#txResp:not([hidden])~#txIn,#txResp:not([hidden])~.kbxBtn,#txResp:not([hidden])~#txGo{display:none!important}
+</style>`);
+
+  /* cuadrito con la respuesta del turista, en la pantalla del vendedor */
+  $("txIn").insertAdjacentHTML("beforebegin",
+    '<div id="txResp" hidden><small id="txRespTit"></small><div id="txRespTxt" aria-live="polite"></div><div id="txRespOrig" dir="auto"></div><button type="button" id="txRespOir">🔊 Volver a escuchar</button></div>');
+
+  /* botón de respuesta en la pantalla de traducción */
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "turno"; b.id = "txTurno";
+  b.append($("txMic").querySelector("svg").cloneNode(true), document.createElement("span"));
+  $("txPop").querySelector(".tx-pop-row").before(b);
+
+  const texto = (code, i) => (TXPTT[code === "yua" ? "es" : code] || TXPTT.en)[i];
+  let antes = null, pendiente = null, turno = 0, reloj = null;
+  const parar = () => { turno++; clearTimeout(reloj); };
+  const borrar = () => { $("txResp").hidden = true; pendiente = null; };
+
+  function ponerBoton() {
+    b.hidden = !txDst || txDst.code === "es";   // en español se regresa solo
+    b.classList.remove("rec");
+    if (!b.hidden) b.lastChild.textContent = txDst.flag + " " + texto(txDst.code, 0);
+  }
+
+  /* se llama en cuanto aparece la traducción */
+  window.txHablar = function () {
+    antes = null; parar(); ponerBoton();
+    const mio = turno, aEspanol = txDst.code === "es";
+    if (aEspanol) {
+      pendiente = txSrc;
+      $("txRespTit").textContent = txSrc.flag + " El turista dijo:";
+      $("txRespTxt").textContent = txResult;
+      $("txRespOrig").textContent = $("txIn").value.trim();
+      $("txResp").hidden = false;
+    } else borrar();
+    let listo = false;
+    const fin = () => {
+      if (listo || mio !== turno) return;
+      listo = true; clearTimeout(reloj);
+      if (aEspanol) reloj = setTimeout(() => { if (mio === turno && !$("txPop").hidden) txBack(); }, 700);
+    };
+    speak(txResult, LOCALE[txDst.code] || "es-MX", fin);
+    reloj = setTimeout(fin, 3500 + txResult.length * 110);   // por si el teléfono no avisa que terminó
+  };
+
+  /* si no se escuchó nada o falló, todo queda como estaba */
+  window.txRestaurar = function () {
+    if (!antes) return;
+    [txSrc, txDst] = antes;
+    txSet(antes[2]); antes = null; txShow(); ponerBoton();
+  };
+
+  /* al volver a la pantalla principal, habla el vendedor */
+  function ladoVendedor(turista) {
+    if (turista) { txSrc = ES; txDst = turista; }
+    window.txCambio = true; $("txIn").value = ""; txSet(""); txShow();
+  }
+  new MutationObserver(() => {
+    if (!$("txPop").hidden) return;
+    parar();
+    if (window.speechSynthesis && !pendiente) speechSynthesis.cancel();
+    if (pendiente) { const t = pendiente; pendiente = null; ladoVendedor(t); }
+  }).observe($("txPop"), { attributes: true, attributeFilter: ["hidden"] });
+
+  b.addEventListener("pointerdown", e => {
+    e.preventDefault();
+    if (txRecOn || txBusy) return;
+    if (!(window.SpeechRecognition || window.webkitSpeechRecognition)) { toast(txT("nomic")); return; }
+    parar();
+    antes = [txSrc, txDst, txResult];
+    const quien = txDst; txDst = txSrc; txSrc = quien;
+    window.txCambio = true; txShow();
+    try { b.setPointerCapture(e.pointerId); } catch (x) {}
+    b.classList.add("rec"); b.lastChild.textContent = texto(txSrc.code, 1);
+    txPresionar({ preventDefault() {} });
+  });
+  b.addEventListener("pointerup", () => {
+    if (!txRecOn) return;
+    const corto = Date.now() - txIni < 350;
+    b.classList.remove("rec"); if (!corto) b.lastChild.textContent = "⏳";
+    txSoltar();
+    if (corto) txRestaurar();
+  });
+  b.addEventListener("pointercancel", () => { txStopVoice(); txRestaurar(); });
+  b.addEventListener("contextmenu", e => e.preventDefault());
+
+  /* cualquier acción nueva del vendedor borra el cuadrito */
+  $("txMic").addEventListener("pointerdown", () => { parar(); borrar(); });
+  $("txModal").addEventListener("click", e => {
+    if (e.target.closest("#txPaste,#txOther,.tx-swap,.tx-lang,.camM")) borrar();
+  }, true);
+  $("txRespOir").onclick = () => speak($("txRespTxt").textContent, "es-MX");
+
+  /* ===== DISTINCIÓN: verde = vendedor, morado = turista ===== */
+  const tinte = c => 'linear-gradient(' + c + '),url("imagen/fondo_pantalla.jpg") center/cover,#061318';
+  document.head.insertAdjacentHTML("beforeend", `<style>
+#txModal .sheet,#txModal .tx-pop.vendedor{background:${tinte("rgba(6,95,70,.82),rgba(3,40,32,.95)")};box-shadow:inset 0 0 0 6px #34d399}
+#txModal .tx-pop.turista{background:${tinte("rgba(91,33,182,.85),rgba(38,12,82,.96)")};box-shadow:inset 0 0 0 6px #c4a1ff}
+#txModal .sheet-head{display:none}
+.cara{flex:none;display:flex;align-items:center;justify-content:center;gap:14px;padding:12px;border-radius:24px;color:#fff;text-align:center;line-height:1.15}
+.cara i{font-style:normal;font-size:64px;line-height:1}
+.cara b{display:block;font-size:26px;font-weight:800}
+.cara small{display:block;font-size:14px;font-weight:700;opacity:.9}
+.vendedor>.cara,#txCaraMain.vendedor{background:#047857}
+.turista>.cara,#txCaraMain.turista{background:#6d28d9}
+.turista>.cara{flex-direction:column;gap:6px}
+.turista>.cara i{font-size:72px}
+#txCaraMain{margin:calc(10px + env(safe-area-inset-top)) 0 10px}
+#txModal #txPopLang{display:none}
+#txModal .turno{min-height:160px}
+#txPop .turno{order:2;margin-top:auto}
+#txModal #txMain .tx-row-mic{order:2;margin:auto 0 0}#txModal #txMain .ptt{order:2}#txModal #txMain #txGo{margin-top:8px}
+</style>`);
+  const cara = id => {
+    const d = document.createElement("div"); d.className = "cara"; d.id = id;
+    d.innerHTML = "<i></i><div><small></small><b></b></div>";
+    return d;
+  };
+  const llenar = (d, l, rotulo) => {
+    d.querySelector("i").textContent = l.flag;
+    d.querySelector("small").textContent = rotulo;
+    d.querySelector("b").textContent = l.name;
+  };
+  const caraMain = cara("txCaraMain"), caraPop = cara("txCara");
+  $("txMain").prepend(caraMain); $("txPop").prepend(caraPop);
+  function pintarMain() {
+    const v = txSrc.code === "es";
+    caraMain.className = "cara " + (v ? "vendedor" : "turista");
+    llenar(caraMain, txSrc, v ? "VENDEDOR · Idioma de origen" : "TURISTA · Idioma de origen");
+  }
+  const mostrar = window.txShow;
+  window.txShow = function () { mostrar.apply(this, arguments); pintarMain(); };
+  const abrirPop = window.txPopAbrir;
+  window.txPopAbrir = function () {
+    abrirPop.apply(this, arguments);
+    const v = txDst.code === "es";   // quién va a escuchar esta pantalla
+    $("txPop").classList.toggle("vendedor", v);
+    $("txPop").classList.toggle("turista", !v);
+    llenar(caraPop, txDst, v ? "VENDEDOR · Escucha" : "");
+    $("txPop").scrollTop = 0;
+  };
+  pintarMain();
+
+  /* la pantalla principal empieza con el vendedor hablando en español */
+  if (txSrc && txSrc.code !== "es") ladoVendedor(txSrc);
+})();
+</script>
+  <!-- ===== COMPARTIR: 2 toques en la bandera ===== -->
+<script>
+(function compartirTraductor() {
+  // título|número|enviar WhatsApp|escribe el número completo|imprimir|texto de arriba|texto de abajo|cerrar|mensaje
+  const T = {
+    es:"Compartir traductor|Número de WhatsApp|Enviar por WhatsApp|Escribe el número completo|Imprimir|Texto de arriba (nombre del negocio)|Texto de abajo (descripción)|Cerrar|Usa este traductor:",
+    en:"Share the translator|WhatsApp number|Send by WhatsApp|Enter the full number|Print|Top text (business name)|Bottom text (description)|Close|Use this translator:",
+    fr:"Partager le traducteur|Numéro WhatsApp|Envoyer par WhatsApp|Saisissez le numéro complet|Imprimer|Texte du haut|Texte du bas|Fermer|Utilisez ce traducteur :",
+    de:"Übersetzer teilen|WhatsApp-Nummer|Per WhatsApp senden|Ganze Nummer eingeben|Drucken|Text oben|Text unten|Schließen|Nutze diesen Übersetzer:",
+    it:"Condividi il traduttore|Numero WhatsApp|Invia con WhatsApp|Inserisci il numero completo|Stampa|Testo in alto|Testo in basso|Chiudi|Usa questo traduttore:",
+    pt:"Compartilhar o tradutor|Número do WhatsApp|Enviar por WhatsApp|Digite o número completo|Imprimir|Texto de cima|Texto de baixo|Fechar|Use este tradutor:",
+    nl:"Vertaler delen|WhatsApp-nummer|Via WhatsApp sturen|Vul het hele nummer in|Afdrukken|Tekst boven|Tekst onder|Sluiten|Gebruik deze vertaler:",
+    sv:"Dela översättaren|WhatsApp-nummer|Skicka via WhatsApp|Skriv hela numret|Skriv ut|Text överst|Text nederst|Stäng|Använd den här översättaren:",
+    tr:"Çevirmeni paylaş|WhatsApp numarası|WhatsApp ile gönder|Numarayı eksiksiz yazın|Yazdır|Üst metin|Alt metin|Kapat|Bu çevirmeni kullan:",
+    ru:"Поделиться переводчиком|Номер WhatsApp|Отправить в WhatsApp|Введите номер полностью|Печать|Текст сверху|Текст снизу|Закрыть|Используйте этот переводчик:",
+    ar:"شارك المترجم|رقم واتساب|إرسال عبر واتساب|اكتب الرقم كاملاً|طباعة|النص العلوي|النص السفلي|إغلاق|استخدم هذا المترجم:",
+    hi:"अनुवादक साझा करें|WhatsApp नंबर|WhatsApp से भेजें|पूरा नंबर लिखें|प्रिंट करें|ऊपर का पाठ|नीचे का पाठ|बंद करें|यह अनुवादक इस्तेमाल करें:",
+    ja:"翻訳アプリを共有|WhatsApp番号|WhatsAppで送る|番号をすべて入力してください|印刷|上の文字|下の文字|閉じる|この翻訳アプリを使ってください：",
+    ko:"번역기 공유|WhatsApp 번호|WhatsApp으로 보내기|전체 번호를 입력하세요|인쇄|위쪽 글|아래쪽 글|닫기|이 번역기를 사용하세요:",
+    "zh-CN":"分享翻译器|WhatsApp 号码|用 WhatsApp 发送|请输入完整号码|打印|上方文字|下方文字|关闭|请使用这个翻译器："
+  };
+  const LADA = {es:"52",en:"1",fr:"33",de:"49",it:"39",pt:"55",nl:"31",sv:"46",tr:"90",ru:"7",ar:"966",hi:"91",ja:"81",ko:"82","zh-CN":"86"};
+  const MI_LINK = "https://proyectosolaronline.github.io/Balam-traductor-/";   // ← PEGA AQUÍ EL LINK PUBLICADO, entre las comillas
+  const enlace = MI_LINK || (window.TX_TURISTA ? location.origin + location.pathname : new URL("turista.html", location.href).href);
+  const $ = id => document.getElementById(id);
+  let t = [], qrListo = null, abierto = 0, toques = 0, ultimo = 0;
+
+  document.head.insertAdjacentHTML("beforeend", `<style>
+.cara{cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#cmpOv{position:fixed;inset:0;z-index:2147483200;display:none;overflow-y:auto;background:#fff;color:#111}
+#cmpOv.open{display:block}
+#cmpCaja{max-width:420px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;text-align:center}
+#cmpOv input{width:100%;min-width:0;height:48px;padding:0 12px;border:1.5px solid #999;border-radius:12px;font-size:16px;background:#fff;color:#111}
+#cmpOv button{min-height:50px;border:0;border-radius:14px;font-size:16px;font-weight:800;background:#e5e7eb;color:#111}
+#cmpOv #cmpWa{background:#25D366}
+#cmpOv #cmpImp{background:#FFBF00}
+#cmpQR svg{display:block;width:min(70%,30dvh);height:auto;margin:0 auto}
+#cmpArriba{font-size:24px;font-weight:800;overflow-wrap:anywhere}
+#cmpAbajo{font-size:17px;overflow-wrap:anywhere}
+#cmpNum{display:flex;gap:8px;direction:ltr}
+#cmpNum #cmpLada{width:80px;flex:none}
+#cmpErr{color:#b00020;font-size:14px}
+@media print{
+  body.cmp-print>*:not(#cmpOv){display:none!important}
+  body.cmp-print{background:#fff!important}
+  body.cmp-print #cmpOv{position:static;overflow:visible}
+  body.cmp-print #cmpCaja>*:not(#cmpArriba):not(#cmpQR):not(#cmpAbajo){display:none!important}
+  body.cmp-print #cmpQR svg{width:min(12cm,85%)}
+  body.cmp-print #cmpArriba{font-size:34px}
+  body.cmp-print #cmpAbajo{font-size:22px}
+}
+</style>`);
+  document.body.insertAdjacentHTML("beforeend", `<div id="cmpOv" role="dialog" aria-modal="true"><div id="cmpCaja">
+  <h3 id="cmpTit"></h3>
+  <div id="cmpArriba" dir="auto"></div>
+  <div id="cmpQR"></div>
+  <div id="cmpAbajo" dir="auto"></div>
+  <div id="cmpNum"><input id="cmpLada" type="tel" inputmode="numeric" aria-label="+"><input id="cmpTel" type="tel" autocomplete="off"></div>
+  <div id="cmpErr"></div>
+  <button type="button" id="cmpWa"></button>
+  <input id="cmpT1" maxlength="60">
+  <input id="cmpT2" maxlength="140">
+  <button type="button" id="cmpImp"></button>
+  <button type="button" id="cmpX"></button>
+</div></div>`);
+
+  // usa el generador de QR que ya trae tu index (funciona sin internet)
+  function dibujar() {
+    if (!qrListo) {
+      const linea = $("qrx-js").textContent.split("\n").find(l => l.trim().startsWith("var qrcode=function"));
+      qrListo = new Function(linea + ";return qrcode")();
+    }
+    const q = qrListo(0, "M"); q.addData(enlace); q.make();
+    return q.createSvgTag({ cellSize: 4, margin: 16, scalable: true });
+  }
+  const textos = () => {
+    $("cmpArriba").textContent = $("cmpT1").value;
+    $("cmpAbajo").textContent = $("cmpT2").value;
+    try { localStorage.setItem("cmpTextos", JSON.stringify([$("cmpT1").value, $("cmpT2").value])); } catch (e) {}
+  };
+  function abrir(codigo) {
+    const c = T[codigo] ? codigo : "en";
+    t = T[c].split("|");
+    $("cmpOv").dir = c === "ar" ? "rtl" : "ltr";
+    $("cmpTit").textContent = t[0];
+    $("cmpTel").placeholder = t[1]; $("cmpTel").value = "";
+    $("cmpLada").value = LADA[c];
+    $("cmpWa").textContent = "💬 " + t[2];
+    $("cmpImp").textContent = "🖨️ " + t[4];
+    $("cmpT1").placeholder = t[5]; $("cmpT2").placeholder = t[6];
+    $("cmpX").textContent = "← " + t[7];
+    $("cmpErr").textContent = "";
+    ["cmpT1","cmpT2"].forEach(id => $(id).hidden = true);
+    try { const g = JSON.parse(localStorage.getItem("cmpTextos")) || []; $("cmpT1").value = g[0] || ""; $("cmpT2").value = g[1] || ""; } catch (e) {}
+    textos();
+    try { $("cmpQR").innerHTML = dibujar(); } catch (e) { $("cmpQR").textContent = enlace; }
+    abierto = Date.now();
+    $("cmpOv").classList.add("open"); $("cmpOv").scrollTop = 0;
+  }
+
+  // 2 o 3 toques en la bandera
+  document.addEventListener("click", e => {
+    const cara = e.target.closest(".cara");
+    if (!cara) return;
+    const ahora = Date.now();
+    toques = ahora - ultimo < 500 ? toques + 1 : 1; ultimo = ahora;
+    if (toques < 2) return;
+    toques = 0;
+    const bandera = cara.querySelector("i").textContent;
+    const l = mainLanguages.concat(otherLanguages).find(x => x.flag === bandera);
+    abrir(l ? l.code : "es");
+  }, true);
+  // ignora el tercer toque justo al abrir
+  $("cmpOv").addEventListener("click", e => { if (Date.now() - abierto < 600) { e.preventDefault(); e.stopPropagation(); } }, true);
+
+  $("cmpWa").onclick = () => {
+    const lada = $("cmpLada").value.replace(/\D/g, ""), tel = $("cmpTel").value.replace(/\D/g, "");
+        const sinNumero = /^0*$/.test(tel);
+    if (!sinNumero && (!lada || tel.length < 7)) { $("cmpErr").textContent = t[3]; return; }
+    $("cmpErr").textContent = "";  const a = document.createElement("a");
+        a.href = "https://wa.me/" + (sinNumero ? "" : lada + tel) + "?text=" + encodeURIComponent(t[8] + " " + enlace);
+    a.target = "_blank"; a.rel = "noopener"; a.click();
+  };
+  // primer toque: pide los textos; segundo: imprime
+  $("cmpImp").onclick = () => {
+    if ($("cmpT1").hidden) {
+      $("cmpT1").hidden = $("cmpT2").hidden = false;
+      $("cmpT1").focus(); return;
+    }
+    textos();
+    document.body.classList.add("cmp-print");
+    window.print();
+  };
+  $("cmpT1").oninput = $("cmpT2").oninput = textos;
+  $("cmpX").onclick = () => $("cmpOv").classList.remove("open");
+  window.addEventListener("afterprint", () => document.body.classList.remove("cmp-print"));
+})();
+</script>
+
+<style>
+/* botón de hablar siempre abajo */
+#txModal .sheet{padding-bottom:0}
+#txModal #txMain .tx-row-mic{position:sticky;bottom:0;z-index:3;background:#04281f;padding:8px 0 calc(10px + env(safe-area-inset-bottom))}
+#txModal #txPop .turno{position:sticky;bottom:8px;z-index:3}
+/* texto largo: scroll dentro de su cuadro */
+#txModal .tx-pop-text{max-height:36dvh;overflow-y:auto}
+#txRespTxt{max-height:30dvh;overflow-y:auto}
+</style>
+<script>
+/* letra más chica si el texto es largo */
+(function () {
+  const hablar = window.txHablar;
+  window.txHablar = function () {
+    hablar.apply(this, arguments);   // pronunciación automática, igual que antes
+    const n = txResult.length;
+    const t = n > 220 ? "18px" : n > 90 ? "22px" : "";
+    ["txPopText", "txRespTxt"].forEach(id => {
+      const e = document.getElementById(id);
+      e.style.fontSize = t;
+      e.scrollTop = 0;
+    });
+  };
+})();
+</script>
+<style>
+/* bandera de arriba a la mitad (mobile first) */
+#txModal .cara{flex-direction:row;gap:8px;padding:6px 10px;border-radius:16px}
+#txModal .cara i{font-size:32px}
+#txModal .cara b{font-size:18px}
+#txModal .cara small{font-size:12px}
+#txModal #txCaraMain{margin:calc(6px + env(safe-area-inset-top)) 0 6px}
+</style>
+  <style>
+#txPickList .pais-en{margin-inline-start:auto;padding-inline-start:8px;font-size:14px;font-weight:700;text-align:end;direction:ltr}
+</style>
+<script>
+/* país en inglés a la derecha, en "Otro idioma" */
+(function () {
+  const EN = {"🇺🇸":"United States","🇫🇷":"France","🇩🇪":"Germany","🇯🇵":"Japan","🇰🇷":"South Korea","🇮🇳":"India","🇨🇳":"China","🇷🇺":"Russia","🇲🇽":"Mexico","🇧🇷":"Brazil","🇮🇹":"Italy","🇸🇦":"Saudi Arabia","🇳🇱":"Netherlands","🇸🇪":"Sweden","🇹🇷":"Turkey"};
+  const lista = document.getElementById("txPickList");
+  new MutationObserver(() => {
+    lista.querySelectorAll(".lang-option").forEach(f => {
+      if (f.querySelector(".pais-en")) return;
+      const s = document.createElement("span");
+      s.className = "pais-en";
+      s.textContent = EN[f.querySelector(".lang-flag").textContent] || "";
+      f.append(s);
+    });
+  }).observe(lista, { childList: true });
+})();
+</script>
+  <style>
+/* fondo de pantalla visible en las dos pantallas */
+#txModal .sheet,#txModal .tx-pop.vendedor{background:linear-gradient(rgba(6,95,70,.55),rgba(3,40,32,.75)),url("imagen/fondo_pantalla.jpg") center/cover,#061318}
+#txModal .tx-pop.turista{background:linear-gradient(rgba(91,33,182,.55),rgba(38,12,82,.75)),url("imagen/fondo_pantalla.jpg") center/cover,#061318}
+#txModal #txMain .tx-row-mic{background:linear-gradient(rgba(3,40,32,.75),rgba(3,40,32,.9)),url("imagen/fondo_pantalla.jpg") center bottom/cover,#061318}
+  </style>
+  <style>
+#txPickList .pais-en{margin-inline-start:auto;padding-inline-start:8px;font-size:14px;font-weight:700;text-align:end;direction:ltr}
+</style>
+<script>
+/* idiomas nuevos + país en inglés en "Otro idioma" */
+otherLanguages.push(
+  { code: "pl", name: "Polski", country: "Polska", flag: "🇵🇱" },
+  { code: "he", name: "עברית", country: "ישראל", flag: "🇮🇱" },
+  { code: "cs", name: "Čeština", country: "Česko", flag: "🇨🇿" },
+  { code: "el", name: "Ελληνικά", country: "Ελλάδα", flag: "🇬🇷" }
+);
+Object.assign(LOCALE, { pl: "pl-PL", he: "he-IL", cs: "cs-CZ", el: "el-GR" });
+(function () {
+  const EN = {"🇺🇸":"United States","🇫🇷":"France","🇩🇪":"Germany","🇯🇵":"Japan","🇰🇷":"South Korea","🇮🇳":"India","🇨🇳":"China","🇷🇺":"Russia","🇲🇽":"Mexico","🇧🇷":"Brazil","🇮🇹":"Italy","🇸🇦":"Saudi Arabia","🇳🇱":"Netherlands","🇸🇪":"Sweden","🇹🇷":"Turkey","🇵🇱":"Poland","🇮🇱":"Israel","🇨🇿":"Czechia","🇬🇷":"Greece"};
+  const lista = document.getElementById("txPickList");
+  new MutationObserver(() => {
+    lista.querySelectorAll(".lang-option").forEach(f => {
+      if (f.querySelector(".pais-en")) return;
+      const s = document.createElement("span");
+      s.className = "pais-en";
+      s.textContent = EN[f.querySelector(".lang-flag").textContent] || "";
+      f.append(s);
+    });
+  }).observe(lista, { childList: true });
+})();
+</script>
+  <script>
+/* completa el país en inglés de los idiomas nuevos */
+(function () {
+  const EN = {"🇵🇱":"Poland","🇮🇱":"Israel","🇨🇿":"Czechia","🇬🇷":"Greece"};
+  const lista = document.getElementById("txPickList");
+  new MutationObserver(() => {
+    lista.querySelectorAll(".lang-option").forEach(f => {
+      const nombre = EN[f.querySelector(".lang-flag").textContent];
+      if (!nombre) return;
+      let s = f.querySelector(".pais-en");
+      if (!s) { s = document.createElement("span"); s.className = "pais-en"; f.append(s); }
+      s.textContent = nombre;
+      s.style.marginInlineStart = "auto";
+    });
+  }).observe(lista, { childList: true });
+})();
+  </script>
+
+  <style>
+.qrx-fab{display:none!important}
+.barraQR{flex:none;display:grid;grid-template-columns:1fr 1.4fr;gap:8px;width:100%;visibility:hidden}
+.barraQR.ver{visibility:visible}
+.barraQR>*{display:flex;align-items:center;justify-content:center;min-height:48px;padding:4px 8px;border:0;border-radius:14px;background:#FFBF00;color:#1A1200;font-size:13px;font-weight:800;text-align:center;line-height:1.2;text-decoration:none}
+</style>
+<!-- ===== MEDIA LUNA: QR + DIRECTORIO (al abrir y cada 20 s, dura 5 s) ===== -->
+<style>
+.barraQR{display:none!important}
+#lunaQR{position:fixed;z-index:110;height:32px;display:grid;grid-template-columns:1fr 1fr;direction:ltr;visibility:hidden;opacity:0;transform:translateY(8px);transition:opacity .3s,transform .3s,visibility 0s .3s}
+#lunaQR.ver{visibility:visible;opacity:1;transform:none;transition:opacity .3s,transform .3s}
+#lunaQR>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#lunaQR>button,#lunaQR>a{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:6px;min-width:0;padding:0 8px 3px;border:0;background:none;color:#fff;font:700 11px/1.1 system-ui,sans-serif;text-align:center;text-decoration:none;text-shadow:0 1px 4px #000;cursor:pointer}
+#lunaQR>button{padding-left:28px}
+#lunaQR>a{padding-right:28px}
+#lunaQR i{flex:none;width:18px;height:18px}
+#lunaQR i svg{width:18px;height:18px;fill:none;stroke:#FFC233;stroke-width:2;stroke-linejoin:round}
+#lunaQR span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+</style>
+<div id="lunaQR">
+  <svg viewBox="0 0 304 56" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 56C12 20 74 1 152 1s140 19 152 55Z" fill="rgba(6,30,42,.82)"/>
+    <path d="M0 56C12 20 74 1 152 1s140 19 152 55" fill="none" stroke="#FFC233" stroke-width="3" vector-effect="non-scaling-stroke"/>
+    <path d="M152 14v34" stroke="rgba(255,255,255,.4)" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+  </svg>
+  <button type="button"><i><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM21 14v.1M17 21h4v-3"/></svg></i><span></span></button>
+  <a target="_blank" rel="noopener"><i><svg viewBox="0 0 24 24"><path d="M4 11v10h16V11M2 10l3-7h14l3 7zM10 21v-6h4v6"/></svg></i><span></span></a>
+</div>
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const T = {
+    es:["Código QR","Directorio de negocios","Visita"], en:["QR code","Business directory","Visit"],
+    fr:["Code QR","Annuaire","Visiter"], de:["QR-Code","Verzeichnis","Besuche"],
+    ja:["QRコード","ディレクトリ","訪問："], ko:["QR 코드","업체 디렉터리","방문:"],
+    hi:["QR कोड","निर्देशिका","देखें:"], "zh-CN":["二维码","商家目录","访问"],
+    ru:["QR-код","Каталог","Посетить"], pt:["QR code","Diretório","Visite"],
+    it:["Codice QR","Elenco attività","Visita"], ar:["رمز QR","دليل الأعمال","زيارة"],
+    nl:["QR-code","Bedrijvengids","Bezoek"], sv:["QR-kod","Företagskatalog","Besök"],
+    tr:["QR kod","İşletme rehberi","Ziyaret et:"]
+  };
+  const luna = $("lunaQR"), qr = luna.querySelector("button"), dir = luna.querySelector("a");
+  const idioma = () => {
+    const c = $("txPop").hidden ? txUI() : txDst.code;
+    return c === "yua" ? "es" : c;
+  };
+
+  qr.onclick = () => {
+    const c = idioma(), antes = window.uiCode, h = document.documentElement;
+    window.uiCode = () => c;
+    h.setAttribute("lang", h.lang);
+    setTimeout(() => { $("qrx-open").click(); window.uiCode = antes; }, 0);
+  };
+
+  function textos() {
+    const c = idioma(), t = T[c] || T.en;
+    let nombre = "";
+    try { if (!$("qrx-dir3").hidden) nombre = JSON.parse(localStorage.getItem("qrxOrigen")).n; } catch (e) {}
+    qr.querySelector("span").textContent = t[0];
+    dir.querySelector("span").textContent = nombre ? t[2] + " " + nombre : t[1];
+    const u = new URL($("qrx-dir").href);
+    u.searchParams.set("lang", c);
+    dir.href = u.href;
+  }
+
+  let hasta = 0;
+  function colocar() {
+    const b = $($("txPop").hidden ? "txMic" : "txTurno"), r = b && b.getBoundingClientRect();
+    const ver = Date.now() < hasta && r && r.width && !txRecOn;
+    if (ver) {
+      luna.style.left = (r.left + 4) + "px";
+      luna.style.width = (r.width - 8) + "px";
+      luna.style.top = Math.min(r.bottom - 20, innerHeight - 32) + "px";
+    }
+    luna.classList.toggle("ver", !!ver);
+    if (Date.now() < hasta) requestAnimationFrame(colocar);
+  }
+  function mostrar() { textos(); hasta = Date.now() + 5000; colocar(); }
+  mostrar(); setInterval(mostrar, 20000);
+})();
+</script>
+<!-- ===== TECLADO SEGÚN EL IDIOMA (flotante, no mueve la pantalla) ===== -->
+<style>
+#txMain .kbxBtn.on+div:not(:empty){position:fixed;left:0;right:0;bottom:0;z-index:120;max-height:62dvh;overflow-y:auto;padding:8px 6px calc(8px + env(safe-area-inset-bottom));background:#0b2b3a;box-shadow:0 -6px 20px rgba(0,0,0,.5)}
+body:has(#txMain .kbxBtn.on) #lunaQR{display:none}
+.kbxTop{display:flex;gap:5px;margin-bottom:6px;direction:ltr}
+.kbxTop button{flex:1;min-width:0;min-height:40px;border:0;border-radius:10px;background:#31505f;color:#fff;font-weight:700;font-size:13px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.kbxTop .sel{background:#22b5a6;color:#03231f}
+.kbxTop .ir{background:#FFBF00;color:#1A1200}
+.kbxTop .x{flex:0 0 42px}
+</style>
+<script>
+(function () {
+  const inp = document.getElementById("txIn"), btn = document.querySelector("#txIn ~ .kbxBtn");
+  if (!btn) return;
+  const kb = btn.nextElementSibling;
+  const EXTRA = {
+    pl:["qwertyuiop","asdfghjkl","zxcvbnm","ąćęłńóśźż"],
+    cs:["qwertzuiop","asdfghjkl","yxcvbnm","áčďéěíňóř","šťúůýž"],
+    el:["ςερτυθιοπ","ασδφγηξκλ","ζχψωβνμ","άέήίόύώ"],
+    he:["קראטוןםפ","שדגכעיחלךף","זסבהנמצתץ"]
+  };
+  const turista = () => txSrc.code !== "es" ? txSrc : txDst;
+  let directo = false;
+
+  btn.addEventListener("click", () => {
+    if (!directo && !btn.classList.contains("on") && txSrc.code === "es" && txDst.code !== "es") txSwap();
+    setTimeout(() => { if (txSrc.code === "zh-CN") inp.focus(); }, 0);
+  }, true);
+
+  const boton = (texto, clase, fn) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = clase; b.textContent = texto;
+    b.onpointerdown = e => e.preventDefault();
+    b.onclick = e => { e.stopPropagation(); fn(); };
+    return b;
+  };
+  function cambiar(code) {
+    if (txSrc.code === code) return;
+    txSwap(); inp.value = "";
+    directo = true; btn.click(); directo = false;
+  }
+  function filaExtra(letras, rtl) {
+    const r = document.createElement("div");
+    r.className = "kbx-r"; r.dir = rtl ? "rtl" : "ltr"; r.dataset.extra = "1";
+    [...letras].forEach(x => r.appendChild(boton(x, "", () => {
+      inp.setRangeText(x, inp.selectionStart, inp.selectionEnd, "end");
+      inp.dispatchEvent(new Event("input", { bubbles: true }));
+    })));
+    return r;
+  }
+  function arreglar() {
+    if (!btn.classList.contains("on") || !kb.children.length || kb.querySelector(".kbxTop")) return;
+    const filas = [...kb.children];
+    if (EXTRA[txSrc.code]) {
+      const abajo = filas[filas.length - 1];
+      filas.slice(1, -1).forEach(f => f.remove());
+      EXTRA[txSrc.code].forEach(s => kb.insertBefore(filaExtra(s, txSrc.code === "he"), abajo));
+    }
+    const top = document.createElement("div"), es = otherLanguages[0], t = turista();
+    top.className = "kbxTop";
+    [es, t].filter((l, i) => i === 0 || l.code !== "es").forEach(l =>
+      top.appendChild(boton(l.flag + " " + l.name, txSrc.code === l.code ? "sel" : "", () => cambiar(l.code))));
+    top.appendChild(boton(txT("go") + " →", "ir", () => { btn.click(); txTranslate(); }));
+    top.appendChild(boton("✕", "x", () => btn.click()));
+    kb.prepend(top);
+  }
+  new MutationObserver(arreglar).observe(btn, { attributes: true, attributeFilter: ["class"], childList: true });
+})();
+        </script>
+</body>
+
+
+</html>
