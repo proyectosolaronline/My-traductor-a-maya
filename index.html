@@ -460,8 +460,8 @@ body.com-open .tx-aviso{display:none}
   </div>
 </div>
 <!-- ===== TRADUCCIÓN EXPRÉS (botón flotante) ===== -->
-<button class="tx-fab" id="txFab" onclick="txOpen()" aria-label="Traducción exprés">🔁</button>
-<svg class="tx-aviso" id="txAviso" viewBox="0 0 140 140" onclick="txOpen()" role="button" aria-label="Traducción exprés">
+<button class="tx-fab" id="txFab" onclick="irExpress()" aria-label="Traducción exprés">🔁</button>
+<svg class="tx-aviso" id="txAviso" viewBox="0 0 140 140" onclick="irExpress()" role="button" aria-label="Traducción exprés">
   <g><path class="b" d="M32.4 54.7 A44 44 0 0 1 83.8 101.8"/><path id="txP1" fill="none" d="M23.3 62.2 A39.5 39.5 0 0 1 77.1 111.5"/><text><textPath id="txT1" href="#txP1" startOffset="50%"></textPath></text></g>
   <g><path class="b" d="M22.9 23.9 A76 76 0 0 1 115.9 102"/><path id="txP2" fill="none" d="M4.3 36.1 A71.5 71.5 0 0 1 107.2 122.5"/><text><textPath id="txT2" href="#txP2" startOffset="50%"></textPath></text></g>
 </svg>
@@ -1925,6 +1925,7 @@ tecladosPorPais("inputText", () => currentLang, "setInputLang", "screenCapture",
   const cerrar = () => { parar(); g("tuBox").classList.remove("open"); };
   g("tuOk").onclick = cerrar;
   g("tuEx").onclick = () => { cerrar(); txOpen(); };
+  g("tuEx").onclick = () => { cerrar(); irExpress(); };
   const elegir = window.selectLanguage;
   window.selectLanguage = function (lang) {
     elegir(lang);
@@ -1987,6 +1988,17 @@ txOpen = function () { if (txSync !== touristLang) window.txCambio = false; abri
     </script>
   <script src="groserias.js"></script>
   <script src="camara.js"></script>
+<script>
+function irExpress() {
+  let url = "https://proyectosolaronline.github.io/Balam-traductor-/";
+  try {
+    const o = JSON.parse(localStorage.getItem("qrxOrigen"));
+    if (o && o.n && o.u && Date.now() - o.t < 86400000)
+      url += "?n=" + encodeURIComponent(o.n) + "&u=" + encodeURIComponent(o.u);
+  } catch (e) {}
+  location.href = url;
+}
+</script>
 </body>
 
 
